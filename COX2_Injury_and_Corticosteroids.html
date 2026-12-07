@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COX-2 after tissue injury</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#20313d;font:17px/1.5 system-ui,sans-serif}
+main{max-width:830px;margin:auto;padding:clamp(18px,5vw,50px)}
+h1{font-size:clamp(30px,5vw,47px);line-height:1.1;letter-spacing:-.035em;margin:0}
+header p{margin:10px 0 22px;color:#53616a}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+button{font:inherit;font-weight:650;color:#20313d;background:#fff;border:1px solid #adb9c1;border-radius:8px;padding:9px 13px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible{outline:3px solid #a55331;outline-offset:3px}
+#injure,#steroid[aria-pressed="true"]{background:#24566a;color:white;border-color:#24566a}
+#steroid span{font-size:.88em;margin-left:.35em}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:#faf4ef}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.readouts label{font-size:.9rem;font-weight:650;display:block}
+.readouts output{font-size:.85rem;color:#53616a;display:block}
+meter{width:100%;height:12px;display:block;margin:4px 0}
+meter::-webkit-meter-bar{background:#e9edef;border:none;border-radius:8px}
+meter::-webkit-meter-optimum-value{background:#24566a;border-radius:8px}
+meter::-moz-meter-bar{background:#24566a;border-radius:8px}
+#status{min-height:3em;margin:20px 0 6px}
+small{display:block;color:#53616a}
+@media(max-width:430px){.readouts{gap:9px} .readouts label{font-size:.82rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>COX‑2 after tissue injury</h1>
+<p>Injure the tissue, then switch dexamethasone on and off to see what happens.</p>
+</header>
+<div class="controls">
+<button id="injure">Injure tissue</button>
+<button id="steroid" aria-pressed="false">Dexamethasone <span id="switch-state">Off</span></button>
+<button id="reset">Reset</button>
+</div>
+<canvas id="scene" width="700" height="310" role="img" aria-label="A blood vessel beneath tissue, with white blood cells that move from the vessel towards the injury. Red shading represents local inflammation."></canvas>
+<div class="readouts">
+<div><label for="cox">COX‑2 protein</label><meter id="cox" min="0" max="1" value=".05"></meter><output id="cox-name" for="cox">Low</output></div>
+<div><label for="pg">Prostaglandins</label><meter id="pg" min="0" max="1" value=".05"></meter><output id="pg-name" for="pg">Low</output></div>
+<div><label for="infl">Inflammation</label><meter id="infl" min="0" max="1" value="0"></meter><output id="infl-name" for="infl">Low</output></div>
+</div>
+<p id="status" role="status">Select <strong>Injure tissue</strong> to begin.</p>
+<small>Teaching model. Time is compressed. It shows the prostaglandin pathway, one of several pathways that contribute to inflammation.</small>
+</main>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const canvas = get('scene');
+const ctx = canvas.getContext('2d');
+const scale = Math.min(devicePixelRatio || 1, 3);
+canvas.width = 700 * scale;
+canvas.height = 310 * scale;
+ctx.scale(scale,scale);
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const cells = [
+  {start:210,end:281,y:161,delay:0},
+  {start:368,end:354,y:139,delay:.28},
+  {start:520,end:419,y:169,delay:.57},
+  {start:135,end:310,y:114,delay:.85}
+];
+const initial = () => ({age:0,cox:.05,pg:.05,infl:0});
+let state = initial();
+let injured = false;
+let steroid = false;
+let frame = null;
+let previous = null;
+const clamp = x => Math.max(0,Math.min(1,x));
+const mix = (a,b,t) => a+(b-a)*t;
+const ease = t => t*t*(3-2*t);
+
+function ellipse(x,y,rx,ry,colour) {
+  ctx.fillStyle = colour;
+  ctx.beginPath();
+  ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+  ctx.fill();
+}
+function label(message,x,y,colour='#20313d') {
+  ctx.fillStyle = colour;
+  ctx.font = '600 22px system-ui';
+  ctx.fillText(message,x,y);
+}
+function draw() {
+  ctx.clearRect(0,0,700,310);
+  ctx.fillStyle = '#f2e3d8';
+  ctx.fillRect(0,31,700,180);
+  if (state.infl > .001) {
+    ctx.save();
+    ctx.translate(350,98);
+    ctx.scale(1.45,1);
+    const glow = ctx.createRadialGradient(0,0,5,0,0,139);
+    glow.addColorStop(0,'rgba(205,65,42,'+(.65*state.infl)+')');
+    glow.addColorStop(1,'rgba(205,65,42,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(-150,-70,300,220);
+    ctx.restore();
+  }
+  ctx.strokeStyle = '#b78575';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(0,31);
+  if (injured) {
+    ctx.lineTo(324,31); ctx.lineTo(350,61); ctx.lineTo(376,31);
+  }
+  ctx.lineTo(700,31);
+  ctx.stroke();
+  if (injured) label('Injury',394,66,'#87371f');
+  ctx.fillStyle = '#f5d6d8';
+  ctx.fillRect(0,211,700,70);
+  ctx.fillStyle = '#b77c82';
+  ctx.fillRect(0,211,700,3);
+  ctx.fillRect(0,278,700,3);
+  for (const x of [90,278,465,595,655]) ellipse(x,245,15,7,'#d4868c');
+  for (const cell of cells) {
+    const t = ease(clamp((state.age-0.55-cell.delay)/2.1));
+    const progress = reducedMotion.matches ? Number(t>=1) : t;
+    const x = mix(cell.start,cell.end,progress);
+    const y = mix(244,cell.y,progress);
+    ellipse(x,y,13,13,'#fff');
+    ellipse(x-3,y-1,5,6,'#705190');
+    ellipse(x+4,y+3,5,6,'#705190');
+  }
+  label('Blood vessel',16,302);
+  label('Tissue',16,65);
+  ellipse(484,184,10,10,'#fff');
+  ellipse(484,184,5,5,'#705190');
+  label('White blood cell',502,192);
+}
+function updateReadout(id,value) {
+  get(id).value = value;
+  const name = value < .18 ? 'Low' : value < .6 ? 'Moderate' : 'High';
+  const output = get(id+'-name');
+  if (output.textContent !== name) output.textContent = name;
+}
+function render() {
+  draw();
+  for (const key of ['cox','pg','infl']) updateReadout(key,state[key]);
+  let message = 'Select Injure tissue to begin.';
+  if (!injured && steroid) message = 'Dexamethasone is on. Select Injure tissue to see how it affects the response.';
+  if (injured && state.age < 1.25) message = 'Damaged tissue releases signals that recruit white blood cells from the blood.';
+  else if (injured && steroid) message = 'Dexamethasone reduces COX‑2 production. As existing COX‑2 turns over, prostaglandin levels and inflammation fall.';
+  else if (injured && state.age < 4.8) message = 'White blood cells enter the tissue. Inflammatory signals increase COX‑2 production in local and recruited cells.';
+  else if (injured) message = 'More COX‑2 supports more prostaglandin production, which contributes to inflammation. Switch dexamethasone on to see what changes.';
+  if (injured && steroid && state.age < 5 && state.cox < .24) {
+    message = 'White blood cells enter the tissue. With dexamethasone on, the rise in COX‑2 and prostaglandins is smaller.';
+  }
+  if (get('status').textContent !== message) get('status').textContent = message;
+}
+function tick(now) {
+  frame = null;
+  const dt = previous === null ? 0 : Math.min((now-previous)/1000,.08);
+  previous = now;
+  state.age += dt;
+  const induction = clamp((state.age-1.15)/2.4);
+  const targetCox = .05 + induction * (steroid ? .17 : .88);
+  const targetInfl = .13 * clamp(state.age/2) + .83 * state.pg;
+  state.cox = mix(state.cox,targetCox,1-Math.exp(-dt/1.12));
+  state.pg = mix(state.pg,state.cox,1-Math.exp(-dt/.58));
+  state.infl = mix(state.infl,targetInfl,1-Math.exp(-dt/.77));
+  render();
+  const settling = Math.max(Math.abs(state.cox-targetCox),Math.abs(state.pg-state.cox),Math.abs(state.infl-targetInfl));
+  if (state.age < 5 || settling > .003) frame = requestAnimationFrame(tick);
+  else previous = null;
+}
+function start() {
+  if (injured && frame === null) frame = requestAnimationFrame(tick);
+}
+function setSteroid(on) {
+  steroid = on;
+  get('steroid').setAttribute('aria-pressed',String(on));
+  get('switch-state').textContent = on ? 'On' : 'Off';
+}
+get('injure').addEventListener('click',() => {
+  injured = true;
+  get('injure').disabled = true;
+  get('steroid').focus();
+  render();
+  start();
+});
+get('steroid').addEventListener('click',() => {
+  setSteroid(!steroid);
+  render();
+  start();
+});
+get('reset').addEventListener('click',() => {
+  if (frame !== null) cancelAnimationFrame(frame);
+  frame = previous = null;
+  injured = false;
+  state = initial();
+  setSteroid(false);
+  get('injure').disabled = false;
+  render();
+  get('injure').focus();
+});
+render();
+</script>
+</body>
+</html>
