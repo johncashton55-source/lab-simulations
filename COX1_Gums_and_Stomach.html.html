@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COX-1 inhibition in the gums and stomach</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #fff; color: #152d3b; font: 16px/1.5 system-ui, sans-serif }
+  main { max-width: 920px; margin: auto; padding: clamp(18px, 4vw, 48px) }
+  h1 { font-size: clamp(1.85rem, 5vw, 3rem); line-height: 1.06; margin: 0; letter-spacing: -.04em }
+  p { margin: .65rem 0 }
+  .intro { color: #465e68 }
+  button { background: #174f80; color: white; border: 0; border-radius: .45rem; padding: .65rem 1rem; margin: .7rem 0; font: inherit; font-weight: 650; cursor: pointer }
+  button:focus-visible { outline: 3px solid #ad521f; outline-offset: 4px }
+  .panels { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 28px; margin-top: 1.2rem }
+  section { border-top: 2px solid #dee7eb; padding-top: .85rem }
+  h2 { font-size: 1.25rem; margin: 0 }
+  .mechanism { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: .5rem; font-size: .88rem }
+  .enzyme { font-weight: 700; background: #e8f0f4; border-radius: 1rem; padding: .35rem .7rem; position: relative; white-space: nowrap }
+  .blocked .enzyme { background: #e4edf9 }
+  .cap { position: absolute; left: 50%; bottom: 80%; width: 13px; height: 13px; border-radius: 3px; background: #2367a2; transform: translate(-50%,-12px); opacity: 0; transition: transform .32s, opacity .25s }
+  .blocked .cap { opacity: 1; transform: translate(-50%,5px) }
+  .output { display: flex; flex-direction: column; align-items: flex-start; min-width: 120px }
+  .dots { display: flex; gap: 7px; margin-bottom: .2rem }
+  .dots i { background: #a75b17; width: 10px; height: 10px; border-radius: 50%; animation: signal 2.3s ease-in-out infinite alternate }
+  .dots i:nth-child(2n) { animation-delay: -.7s }
+  .dots i:nth-child(3n) { animation-delay: -1.45s }
+  .blocked .dots i:nth-child(n+3) { visibility: hidden }
+  @keyframes signal { from { opacity: .45; transform: translateX(-5px) } to { opacity: 1; transform: translateX(4px) } }
+  .picture { height: 145px; position: relative; overflow: hidden; border-bottom: 1px solid #dae4e8 }
+  .gingiva { position: absolute; inset: 51% -5% 0; border-radius: 42% 48% 0 0; background: #e9a5a0 }
+  .tooth { position: absolute; width: 26%; height: 90%; left: 13%; top: 6%; border: 2px solid #e2d7bc; border-radius: 25% 26% 38% 38%; background: #fff7df }
+  .flare { position: absolute; top: 43%; left: 37%; width: 53%; height: 54%; border-radius: 50%; background: radial-gradient(ellipse,#c2374c 2%,#e36e72 35%,transparent 72%); transition: opacity 1.2s }
+  .blocked .flare { opacity: .33 }
+  .nerve { position: absolute; top: 73%; left: 56%; width: 27%; height: 19%; border-top: 3px solid #8f4118; border-radius: 50%; transform: rotate(-16deg) }
+  .acid { position: absolute; inset: 10% 0 36%; border-radius: .5rem .5rem 0 0; background: #fff0d8; padding: .5rem .7rem; color: #784419; font-size: .85rem }
+  .mucus { position: absolute; bottom: 32%; left: 0; width: 100%; height: 27%; background: #a9ddd0; border-radius: 40% 34% 0 0; transition: height 1.2s }
+  .blocked .mucus { height: 10% }
+  .lining { position: absolute; inset: 67% 0 0; background: repeating-linear-gradient(90deg,#e6a6a5 0 19px,#f8dad8 19px 21px); border-top: 2px solid #c87674; padding: .5rem .7rem; font-size: .85rem; font-weight: 650; color: #532d34 }
+  .mucus-label { position: absolute; bottom: 62%; right: .65rem; color: #215c54; font-size: .8rem; font-weight: 650; transition: bottom 1.2s }
+  .blocked .mucus-label { bottom: 45% }
+  .explain { font-size: .92rem; min-height: 4.6em }
+  .context { border-top: 1px solid #dae4e8; margin-top: 1.3rem; padding-top: .7rem; color: #415762; font-size: .88rem }
+  a { color: #175581 }
+  @media (max-width: 650px) { .panels { grid-template-columns: 1fr; gap: 0 } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+</style>
+</head>
+<body>
+<main>
+  <h1>COX-1 inhibition in the gums and stomach</h1>
+  <p class="intro">Watch what happens in both tissues when an NSAID inhibits COX-1.</p>
+  <button id="toggle" type="button">Inhibit COX-1</button>
+  <div class="panels" aria-live="polite">
+    <section aria-labelledby="gum">
+      <h2 id="gum">Inflamed gums</h2>
+      <div class="mechanism"><span class="enzyme"><i class="cap" aria-hidden="true"></i>COX-1</span><span aria-hidden="true">→</span><span class="output"><span class="dots" aria-hidden="true"></span><span class="pg">Prostaglandins</span></span></div>
+      <div class="picture" aria-hidden="true"><div class="gingiva"></div><div class="tooth"></div><div class="flare"></div><div class="nerve"></div></div>
+      <p class="explain" id="gum-text">At an inflamed site, prostaglandins amplify inflammation and make pain-sensing nerves more sensitive.</p>
+    </section>
+    <section aria-labelledby="stomach">
+      <h2 id="stomach">Stomach lining</h2>
+      <div class="mechanism"><span class="enzyme"><i class="cap" aria-hidden="true"></i>COX-1</span><span aria-hidden="true">→</span><span class="output"><span class="dots" aria-hidden="true"></span><span class="pg">Prostaglandins</span></span></div>
+      <div class="picture" aria-hidden="true"><div class="acid">Stomach acid</div><div class="mucus"></div><span class="mucus-label">Protective mucus</span><div class="lining">Stomach lining</div></div>
+      <p class="explain" id="stomach-text">Here, prostaglandins support mucus and bicarbonate secretion and help maintain blood flow to the lining.</p>
+    </section>
+  </div>
+  <p class="context">This model isolates the contribution of COX-1. COX-2 is also an important source of prostaglandins at inflamed sites, and NSAIDs such as ibuprofen inhibit both enzymes. The dots and tissue changes are illustrative. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7835113/">Background reading</a></p>
+</main>
+<script>
+  const button = document.querySelector('#toggle');
+  const labels = document.querySelectorAll('.pg');
+  const gum = document.querySelector('#gum-text');
+  const stomach = document.querySelector('#stomach-text');
+  const normalGum = gum.textContent;
+  const normalStomach = stomach.textContent;
+  let blocked = false;
+  for (const row of document.querySelectorAll('.dots')) {
+    for (let i = 0; i < 6; i++) row.append(document.createElement('i'));
+  }
+  button.addEventListener('click', () => {
+    blocked = !blocked;
+    document.body.classList.toggle('blocked', blocked);
+    button.textContent = blocked ? 'Restore COX-1 activity' : 'Inhibit COX-1';
+    for (const label of labels) label.textContent = blocked ? 'Fewer prostaglandins' : 'Prostaglandins';
+    gum.textContent = blocked
+      ? 'Fewer COX-1-derived prostaglandins can reduce some inflammatory signalling and pain sensitivity.'
+      : normalGum;
+    stomach.textContent = blocked
+      ? 'With fewer protective prostaglandins, the lining is more vulnerable to acid injury.'
+      : normalStomach;
+  });
+</script>
+</body>
+</html>
