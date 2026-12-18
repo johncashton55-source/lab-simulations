@@ -426,7 +426,7 @@
         <ol>
           <li>Below are the structured methods and results excerpts for every record you may have included. Only the trials you included in Stage 2 belong in your extraction.</li>
           <li>Read each excerpt against the five Cochrane <strong>RoB 2</strong> domains: D1 randomisation process, D2 deviations from intended interventions, D3 missing outcome data, D4 measurement of the outcome, D5 selection of the reported result.</li>
-          <li>Use the scratch table to line up sample sizes and 2-hour pain-freedom counts before you transcribe them.</li>
+          <li>Note the sample sizes and 2-hour pain-freedom counts from each Reported results block.</li>
           <li>Highlight the exact phrase in each excerpt that drives your judgement &mdash; you must quote it in the booklet.</li>
         </ol>
       </div>
@@ -446,20 +446,6 @@
       <div id="extraction-records"></div>
     </div>
 
-    <div class="card">
-      <h2>Scratch extraction table</h2>
-      <p class="stage-sub">Optional working space. Type the study codes you included and their counts. Percentages compute as you type.</p>
-      <div class="table-wrap">
-        <table id="extract-table">
-          <tr>
-            <th style="width:7rem">Study code</th>
-            <th class="num">Migra-20 events</th><th class="num">Migra-20 N</th><th class="num">%</th>
-            <th class="num">Placebo events</th><th class="num">Placebo N</th><th class="num">%</th>
-          </tr>
-        </table>
-      </div>
-    </div>
-
   </section>
 
   <!-- ===================== STAGE 4 ===================== -->
@@ -469,10 +455,10 @@
       <div class="ibox ibox-a">
         <h4>Step A &mdash; What to do on screen</h4>
         <ol>
-          <li>Type the <strong>study code</strong> and the four counts for each trial you included: Migra-20 events and N, placebo events and N.</li>
-          <li>The tool computes each study's risk ratio with a 95% confidence interval, its Mantel&ndash;Haenszel weight, the pooled RR, and I&sup2;. The forest plot redraws as you type.</li>
-          <li>Check your entry: the pooled result is only as good as the numbers you typed.</li>
-          <li>For the sensitivity analysis, <strong>untick</strong> the trial you judged to be at high risk of bias and read the new pooled RR.</li>
+          <li>Read the pooled analysis table and the forest plot below. Each study's risk ratio, 95% confidence interval and weight is shown, with the pooled result and I&sup2;.</li>
+          <li>Press the <strong>sensitivity analysis</strong> button to remove the trial at high risk of bias, then read the new pooled result.</li>
+          <li>Press it again to return to all five trials and compare the two estimates.</li>
+          <li>There is nothing to type on this stage. Transcribe the figures into your booklet.</li>
         </ol>
       </div>
       <div class="ibox ibox-b">
@@ -488,12 +474,22 @@
     <div class="card">
       <h2>Mantel&ndash;Haenszel risk ratio pooling</h2>
       <p class="stage-sub">Primary efficacy outcome: complete pain freedom at 2 hours post-dose.</p>
+      <div class="notice">
+        <strong>This stage shows the pooled analysis for the eligible trials.</strong>
+        Complete <strong>Q2</strong> (screening and PRISMA) and <strong>Q3</strong> (extraction and risk of bias) in your booklet
+        <em>before</em> you work here, because this table names the trials that meet the protocol.
+      </div>
+
+      <div class="sandbox-row" style="margin-bottom:1rem">
+        <button class="btn btn-primary" type="button" id="sens-toggle">Sensitivity analysis: exclude high risk-of-bias trial (STD-14)</button>
+        <span id="sens-state" style="font-size:0.85rem;font-weight:600;color:var(--text-muted)">Currently showing: all 5 included trials</span>
+      </div>
+
       <div class="table-wrap">
         <table id="ma-table">
           <tr>
-            <th style="width:3.2rem">In</th><th style="width:7rem">Study</th>
-            <th class="num">M-20 events</th><th class="num">M-20 N</th>
-            <th class="num">Placebo events</th><th class="num">Placebo N</th>
+            <th style="width:7rem">Study</th>
+            <th class="num">Migra-20</th><th class="num">Placebo</th>
             <th class="num">RR</th><th class="num">95% CI</th><th class="num">Weight</th>
           </tr>
         </table>
@@ -526,10 +522,10 @@
       <div class="ibox ibox-a">
         <h4>Step A &mdash; What to do on screen</h4>
         <ol>
-          <li>Enter the 24-hour dizziness or paraesthesia counts for each included trial in the safety table. Column totals add up as you type.</li>
-          <li>Copy your pooled efficacy totals from Stage 4 into the efficacy summary row.</li>
-          <li>Use the column totals as the raw material for your hand calculations.</li>
-          <li>This tool deliberately does <strong>not</strong> compute ARR, NNT or NNH. You must calculate those yourself and show your working.</li>
+          <li>Read the 24-hour dizziness or paraesthesia counts in the safety table below, and the efficacy totals beside them.</li>
+          <li>Copy the four column totals &mdash; harm and benefit, each arm &mdash; onto your booklet calculation page.</li>
+          <li>Work the calculations by hand from those totals.</li>
+          <li>This screen deliberately does <strong>not</strong> compute ARR, NNT or NNH. You must calculate those yourself and show your working.</li>
         </ol>
       </div>
       <div class="ibox ibox-b">
@@ -543,7 +539,7 @@
 
     <div class="card">
       <h2>Safety outcome &mdash; dizziness or paraesthesia within 24 hours</h2>
-      <p class="stage-sub">Transcribe the treatment-emergent adverse event counts from the Stage 3 excerpts.</p>
+      <p class="stage-sub">Treatment-emergent adverse event counts, as reported in the Stage 3 excerpts.</p>
       <div class="table-wrap">
         <table id="safety-table">
           <tr>
@@ -553,6 +549,7 @@
           </tr>
         </table>
       </div>
+      <p class="syntax-note">The safety table always shows all five eligible trials, whatever the Stage 4 sensitivity toggle is set to.</p>
 
       <h3>Pooled totals</h3>
       <div class="metrics-bar">
@@ -1105,218 +1102,142 @@ RECORDS.forEach(function (r) {
   extBox.appendChild(buildRecordCard(r, false));
 });
 
-function buildScratchRows(tableId, prefix, rows) {
-  const table = document.getElementById(tableId);
-  for (let i = 0; i < rows; i++) {
-    const tr = table.insertRow(-1);
-
-    const code = document.createElement('input');
-    code.type = 'text';
-    code.placeholder = 'STD-__';
-    code.value = get(prefix + i + '-code', '');
-    code.addEventListener('input', function () { put(prefix + i + '-code', code.value); });
-    tr.insertCell(-1).appendChild(code);
-
-    const cells = [];
-    ['me', 'mn', 'pe', 'pn'].forEach(function (key, idx) {
-      const input = document.createElement('input');
-      input.type = 'number';
-      input.min = '0';
-      input.value = get(prefix + i + '-' + key, '');
-      input.addEventListener('input', function () { put(prefix + i + '-' + key, input.value); recalcScratch(); });
-      cells.push(input);
-      const td = tr.insertCell(-1);
-      td.className = 'num';
-      td.appendChild(input);
-      if (idx === 1 || idx === 3) {
-        const pct = tr.insertCell(-1);
-        pct.className = 'num';
-        pct.id = prefix + i + (idx === 1 ? '-mpct' : '-ppct');
-        pct.textContent = '\u2013';
-      }
-    });
-  }
-}
-
-buildScratchRows('extract-table', 'ex', 6);
-
 function pct(ev, n) {
   const e = parseFloat(ev), t = parseFloat(n);
   if (!isFinite(e) || !isFinite(t) || t <= 0) return '\u2013';
   return (100 * e / t).toFixed(1) + '%';
 }
 
-function recalcScratch() {
-  for (let i = 0; i < 6; i++) {
-    const mp = document.getElementById('ex' + i + '-mpct');
-    const pp = document.getElementById('ex' + i + '-ppct');
-    if (mp) mp.textContent = pct(get('ex' + i + '-me', ''), get('ex' + i + '-mn', ''));
-    if (pp) pp.textContent = pct(get('ex' + i + '-pe', ''), get('ex' + i + '-pn', ''));
-  }
-}
-recalcScratch();
 
-/* ====================== Stage 4: Mantel-Haenszel pooling ====================== */
-const MA_ROWS = 6;
-const maTable = document.getElementById('ma-table');
+/* ====================== Stage 4: pre-computed Mantel-Haenszel pooling ======================
+   Event counts are the ones reported in the Stage 3 excerpts. Every statistic below is
+   computed from them at run time, so the table, the plot and the excerpts cannot drift apart.
+   Students read these figures; they do not enter them.
+   ========================================================================================== */
+const POOL = [
+  { id: 'STD-01', a: 120, n1: 380, c: 58, n2: 376, sa: 46, sc: 15 },
+  { id: 'STD-03', a: 86,  n1: 268, c: 41, n2: 264, sa: 33, sc: 11 },
+  { id: 'STD-05', a: 52,  n1: 160, c: 25, n2: 158, sa: 20, sc: 6  },
+  { id: 'STD-10', a: 142, n1: 440, c: 70, n2: 438, sa: 55, sc: 18 },
+  { id: 'STD-14', a: 44,  n1: 130, c: 20, n2: 126, sa: 24, sc: 5  }
+];
+const HIGH_ROB_ID = 'STD-14';
 
-for (let i = 0; i < MA_ROWS; i++) {
-  const tr = maTable.insertRow(-1);
+let excludeHighRob = false;
 
-  const chk = document.createElement('input');
-  chk.type = 'checkbox';
-  chk.checked = get('ma' + i + '-in', true);
-  chk.style.width = 'auto';
-  chk.addEventListener('change', function () { put('ma' + i + '-in', chk.checked); recalcMA(); });
-  const c0 = tr.insertCell(-1);
-  c0.style.textAlign = 'center';
-  c0.appendChild(chk);
-
-  const code = document.createElement('input');
-  code.type = 'text';
-  code.placeholder = 'STD-__';
-  code.value = get('ma' + i + '-code', '');
-  code.addEventListener('input', function () { put('ma' + i + '-code', code.value); recalcMA(); });
-  tr.insertCell(-1).appendChild(code);
-
-  ['me', 'mn', 'pe', 'pn'].forEach(function (key) {
-    const input = document.createElement('input');
-    input.type = 'number';
-    input.min = '0';
-    input.value = get('ma' + i + '-' + key, '');
-    input.addEventListener('input', function () { put('ma' + i + '-' + key, input.value); recalcMA(); });
-    const td = tr.insertCell(-1);
-    td.className = 'num';
-    td.appendChild(input);
-  });
-
-  ['rr', 'ci', 'wt'].forEach(function (key) {
-    const td = tr.insertCell(-1);
-    td.className = 'num';
-    td.id = 'ma' + i + '-' + key;
-    td.textContent = '\u2013';
-  });
+function studyStats(t) {
+  const N = t.n1 + t.n2;
+  const rr = (t.a / t.n1) / (t.c / t.n2);
+  const se = Math.sqrt(1 / t.a - 1 / t.n1 + 1 / t.c - 1 / t.n2);
+  return {
+    id: t.id, a: t.a, n1: t.n1, c: t.c, n2: t.n2, N: N, rr: rr, se: se,
+    lo: Math.exp(Math.log(rr) - 1.96 * se),
+    hi: Math.exp(Math.log(rr) + 1.96 * se),
+    R: t.a * t.n2 / N,
+    S: t.c * t.n1 / N,
+    P: (t.n1 * t.n2 * (t.a + t.c) - t.a * t.c * N) / (N * N)
+  };
 }
 
-function maRows() {
-  const rows = [];
-  for (let i = 0; i < MA_ROWS; i++) {
-    const a = parseFloat(get('ma' + i + '-me', ''));
-    const n1 = parseFloat(get('ma' + i + '-mn', ''));
-    const c = parseFloat(get('ma' + i + '-pe', ''));
-    const n2 = parseFloat(get('ma' + i + '-pn', ''));
-    const inc = get('ma' + i + '-in', true);
-    const valid = isFinite(a) && isFinite(n1) && isFinite(c) && isFinite(n2) &&
-                  n1 > 0 && n2 > 0 && a >= 0 && c >= 0 && a <= n1 && c <= n2;
-    rows.push({
-      i: i, a: a, n1: n1, c: c, n2: n2, inc: !!inc, valid: valid,
-      code: get('ma' + i + '-code', '') || ('row ' + (i + 1))
-    });
-  }
-  return rows;
-}
-
-function recalcMA() {
-  const rows = maRows();
-  let sumR = 0, sumS = 0, sumP = 0, k = 0;
-  let sumW = 0, sumWln = 0;
-  const used = [];
-
+function poolSet(trials) {
+  const rows = trials.map(studyStats);
+  let sumR = 0, sumS = 0, sumP = 0, sumW = 0, sumWln = 0;
   rows.forEach(function (r) {
-    const rrCell = document.getElementById('ma' + r.i + '-rr');
-    const ciCell = document.getElementById('ma' + r.i + '-ci');
-    const wtCell = document.getElementById('ma' + r.i + '-wt');
-    if (!r.valid) { rrCell.textContent = '\u2013'; ciCell.textContent = '\u2013'; wtCell.textContent = '\u2013'; return; }
-
-    const N = r.n1 + r.n2;
-    const risk1 = r.a / r.n1, risk2 = r.c / r.n2;
-    let rr = risk2 > 0 ? risk1 / risk2 : NaN;
-    rrCell.textContent = isFinite(rr) ? rr.toFixed(2) : 'n/a';
-
-    // Individual 95% CI by the log method (needs non-zero cells)
-    if (r.a > 0 && r.c > 0) {
-      const se = Math.sqrt(1 / r.a - 1 / r.n1 + 1 / r.c - 1 / r.n2);
-      const lo = Math.exp(Math.log(rr) - 1.96 * se);
-      const hi = Math.exp(Math.log(rr) + 1.96 * se);
-      ciCell.textContent = lo.toFixed(2) + ' to ' + hi.toFixed(2);
-      if (r.inc) {
-        const w = 1 / (se * se);
-        sumW += w;
-        sumWln += w * Math.log(rr);
-      }
-    } else {
-      ciCell.textContent = 'not estimable';
-    }
-
-    if (r.inc) {
-      k++;
-      sumR += r.a * r.n2 / N;
-      sumS += r.c * r.n1 / N;
-      sumP += (r.n1 * r.n2 * (r.a + r.c) - r.a * r.c * N) / (N * N);
-      used.push(r);
-    }
+    sumR += r.R; sumS += r.S; sumP += r.P;
+    const w = 1 / (r.se * r.se);
+    sumW += w; sumWln += w * Math.log(r.rr);
   });
+  rows.forEach(function (r) { r.weight = 100 * r.S / sumS; });
 
-  // Mantel-Haenszel weights as a percentage of the pooled denominator
-  used.forEach(function (r) {
-    const N = r.n1 + r.n2;
-    const share = sumS > 0 ? (100 * (r.c * r.n1 / N) / sumS) : 0;
-    document.getElementById('ma' + r.i + '-wt').textContent = share.toFixed(1) + '%';
-  });
+  const rr = sumR / sumS;
+  const seLn = Math.sqrt(sumP / (sumR * sumS));
+  const ivPooled = sumWln / sumW;
+  let Q = 0;
   rows.forEach(function (r) {
-    if (!r.inc && r.valid) document.getElementById('ma' + r.i + '-wt').textContent = 'excluded';
+    const w = 1 / (r.se * r.se);
+    const d = Math.log(r.rr) - ivPooled;
+    Q += w * d * d;
   });
+  const df = rows.length - 1;
+  const i2 = df > 0 ? Math.max(0, (Q - df) / Q) * 100 : 0;
 
-  document.getElementById('ma-k').textContent = k;
-
-  let pooled = null, lo = null, hi = null, i2 = null;
-  if (k > 0 && sumS > 0) {
-    pooled = sumR / sumS;
-    const varLn = sumP / (sumR * sumS);
-    const seLn = Math.sqrt(varLn);
-    lo = Math.exp(Math.log(pooled) - 1.96 * seLn);
-    hi = Math.exp(Math.log(pooled) + 1.96 * seLn);
-    document.getElementById('ma-rr').textContent = pooled.toFixed(2);
-    document.getElementById('ma-ci').textContent = lo.toFixed(2) + ' to ' + hi.toFixed(2);
-  } else {
-    document.getElementById('ma-rr').textContent = '\u2013';
-    document.getElementById('ma-ci').textContent = '\u2013';
-  }
-
-  if (k > 1 && sumW > 0) {
-    const ivPooled = sumWln / sumW;
-    let Q = 0;
-    used.forEach(function (r) {
-      if (r.a > 0 && r.c > 0) {
-        const se2 = 1 / r.a - 1 / r.n1 + 1 / r.c - 1 / r.n2;
-        const w = 1 / se2;
-        const d = Math.log((r.a / r.n1) / (r.c / r.n2)) - ivPooled;
-        Q += w * d * d;
-      }
-    });
-    const df = k - 1;
-    i2 = Math.max(0, (Q - df) / Q) * 100;
-    document.getElementById('ma-i2').textContent = (isFinite(i2) ? i2.toFixed(0) : '0') + '%';
-  } else {
-    document.getElementById('ma-i2').textContent = k > 0 ? 'n/a' : '\u2013';
-  }
-
-  drawForest(used, pooled, lo, hi, sumS);
-  updateSafetyTotals();
+  return {
+    rows: rows, k: rows.length, rr: rr,
+    lo: Math.exp(Math.log(rr) - 1.96 * seLn),
+    hi: Math.exp(Math.log(rr) + 1.96 * seLn),
+    Q: Q, df: df, i2: i2
+  };
 }
 
-function drawForest(used, pooled, lo, hi, sumS) {
+function renderMA() {
+  const trials = excludeHighRob
+    ? POOL.filter(function (t) { return t.id !== HIGH_ROB_ID; })
+    : POOL.slice();
+  const res = poolSet(trials);
+
+  const table = document.getElementById('ma-table');
+  while (table.rows.length > 1) table.deleteRow(1);
+
+  res.rows.forEach(function (r) {
+    const tr = table.insertRow(-1);
+    tr.insertCell(-1).innerHTML = '<strong>' + r.id + '</strong>';
+    [r.a + ' / ' + r.n1, r.c + ' / ' + r.n2, r.rr.toFixed(2),
+     r.lo.toFixed(2) + ' to ' + r.hi.toFixed(2), r.weight.toFixed(1) + '%'].forEach(function (v) {
+      const td = tr.insertCell(-1);
+      td.className = 'num';
+      td.textContent = v;
+    });
+  });
+
+  let tEv = 0, tN1 = 0, cEv = 0, tN2 = 0;
+  res.rows.forEach(function (r) { tEv += r.a; tN1 += r.n1; cEv += r.c; tN2 += r.n2; });
+  const tot = table.insertRow(-1);
+  tot.style.fontWeight = '700';
+  tot.style.background = '#f1f5f9';
+  tot.insertCell(-1).textContent = 'Pooled (M\u2013H)';
+  [tEv + ' / ' + tN1, cEv + ' / ' + tN2, res.rr.toFixed(2),
+   res.lo.toFixed(2) + ' to ' + res.hi.toFixed(2), '100.0%'].forEach(function (v) {
+    const td = tot.insertCell(-1);
+    td.className = 'num';
+    td.textContent = v;
+  });
+
+  document.getElementById('ma-k').textContent = res.k;
+  document.getElementById('ma-rr').textContent = res.rr.toFixed(2);
+  document.getElementById('ma-ci').textContent = res.lo.toFixed(2) + ' to ' + res.hi.toFixed(2);
+  document.getElementById('ma-i2').textContent = res.i2.toFixed(0) + '%';
+
+  const btn = document.getElementById('sens-toggle');
+  const state = document.getElementById('sens-state');
+  if (excludeHighRob) {
+    btn.textContent = 'Show all 5 included trials';
+    state.textContent = 'Currently showing: 4 trials, ' + HIGH_ROB_ID + ' excluded (Q = ' +
+      res.Q.toFixed(2) + ' on ' + res.df + ' df)';
+  } else {
+    btn.textContent = 'Sensitivity analysis: exclude high risk-of-bias trial (' + HIGH_ROB_ID + ')';
+    state.textContent = 'Currently showing: all 5 included trials (Q = ' +
+      res.Q.toFixed(2) + ' on ' + res.df + ' df)';
+  }
+
+  drawForest(res);
+}
+
+document.getElementById('sens-toggle').addEventListener('click', function () {
+  excludeHighRob = !excludeHighRob;
+  renderMA();
+});
+function drawForest(res) {
   const svg = document.getElementById('forest');
   while (svg.firstChild) svg.removeChild(svg.firstChild);
 
   const W = 760;
   const rowH = 30;
   const top = 46;
-  const H = Math.max(180, top + used.length * rowH + 86);
+  const H = Math.max(190, top + res.rows.length * rowH + 86);
   svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
 
   const plotL = 250, plotR = 650;
-  const LO = Math.log(0.2), HI = Math.log(8);     // fixed log scale 0.2 to 8
+  const LO = Math.log(0.2), HI = Math.log(8);
   const xOf = function (v) {
     const l = Math.max(LO, Math.min(HI, Math.log(v)));
     return plotL + ((l - LO) / (HI - LO)) * (plotR - plotL);
@@ -1331,99 +1252,88 @@ function drawForest(used, pooled, lo, hi, sumS) {
   }
 
   add('text', { x: 8, y: 20, 'font-size': 12, 'font-weight': 700, fill: '#0f172a' }, 'Study');
-  add('text', { x: 150, y: 20, 'font-size': 12, 'font-weight': 700, fill: '#0f172a', 'text-anchor': 'end' }, 'RR (95% CI)');
+  add('text', { x: 240, y: 20, 'font-size': 12, 'font-weight': 700, fill: '#0f172a', 'text-anchor': 'end' }, 'RR (95% CI)');
   add('text', { x: (plotL + plotR) / 2, y: 20, 'font-size': 12, 'font-weight': 700, fill: '#0f172a', 'text-anchor': 'middle' }, 'Risk ratio, pain freedom at 2 hours');
   add('text', { x: W - 8, y: 20, 'font-size': 12, 'font-weight': 700, fill: '#0f172a', 'text-anchor': 'end' }, 'Weight');
 
-  if (!used.length) {
-    add('text', { x: W / 2, y: H / 2, 'font-size': 13, fill: '#94a3b8', 'text-anchor': 'middle' },
-      'Enter study counts above to build the forest plot.');
-    return;
-  }
-
-  // Axis ticks
   [0.2, 0.5, 1, 2, 5].forEach(function (v) {
     const x = xOf(v);
-    add('line', { x1: x, y1: top - 12, x2: x, y2: top + used.length * rowH + 8, stroke: v === 1 ? '#0f172a' : '#e2e8f0', 'stroke-width': v === 1 ? 1.5 : 1 });
-    add('text', { x: x, y: top + used.length * rowH + 24, 'font-size': 10, fill: '#64748b', 'text-anchor': 'middle' }, String(v));
-  });
-  add('text', { x: (plotL + plotR) / 2, y: top + used.length * rowH + 42, 'font-size': 10, fill: '#64748b', 'text-anchor': 'middle' },
-    'favours placebo  \u2190     \u2192  favours Migra-20');
-
-  used.forEach(function (r, idx) {
-    const y = top + idx * rowH;
-    const N = r.n1 + r.n2;
-    const rr = (r.a / r.n1) / (r.c / r.n2);
-    const share = sumS > 0 ? (r.c * r.n1 / N) / sumS : 0;
-
-    add('text', { x: 8, y: y + 4, 'font-size': 11, fill: '#1e293b' }, r.code);
-
-    let label = isFinite(rr) ? rr.toFixed(2) : 'n/a';
-    if (r.a > 0 && r.c > 0) {
-      const se = Math.sqrt(1 / r.a - 1 / r.n1 + 1 / r.c - 1 / r.n2);
-      const l = Math.exp(Math.log(rr) - 1.96 * se);
-      const h = Math.exp(Math.log(rr) + 1.96 * se);
-      label += ' (' + l.toFixed(2) + ' to ' + h.toFixed(2) + ')';
-      add('line', { x1: xOf(l), y1: y, x2: xOf(h), y2: y, stroke: '#6d28d9', 'stroke-width': 1.6 });
-      add('line', { x1: xOf(l), y1: y - 4, x2: xOf(l), y2: y + 4, stroke: '#6d28d9', 'stroke-width': 1.6 });
-      add('line', { x1: xOf(h), y1: y - 4, x2: xOf(h), y2: y + 4, stroke: '#6d28d9', 'stroke-width': 1.6 });
-    }
-    add('text', { x: 150, y: y + 4, 'font-size': 11, fill: '#334155', 'text-anchor': 'end' }, label);
-
-    const side = 6 + 14 * Math.sqrt(share);
-    if (isFinite(rr)) {
-      add('rect', {
-        x: xOf(rr) - side / 2, y: y - side / 2, width: side, height: side,
-        fill: '#6d28d9', opacity: 0.85
-      });
-    }
-    add('text', { x: W - 8, y: y + 4, 'font-size': 11, fill: '#334155', 'text-anchor': 'end' }, (share * 100).toFixed(1) + '%');
-  });
-
-  if (pooled && isFinite(pooled)) {
-    const y = top + used.length * rowH + 2;
-    const xc = xOf(pooled), xl = xOf(lo), xh = xOf(hi);
-    add('polygon', {
-      points: [xl, y, xc, y - 8, xh, y, xc, y + 8].join(' '),
-      fill: '#0f172a'
+    add('line', {
+      x1: x, y1: top - 12, x2: x, y2: top + res.rows.length * rowH + 8,
+      stroke: v === 1 ? '#0f172a' : '#e2e8f0', 'stroke-width': v === 1 ? 1.5 : 1
     });
-    add('text', { x: 8, y: y + 4, 'font-size': 11, 'font-weight': 700, fill: '#0f172a' }, 'Pooled (M\u2013H)');
-    add('text', {
-      x: 150, y: y + 4, 'font-size': 11, 'font-weight': 700, fill: '#0f172a', 'text-anchor': 'end'
-    }, pooled.toFixed(2) + ' (' + lo.toFixed(2) + ' to ' + hi.toFixed(2) + ')');
-    add('text', { x: W - 8, y: y + 4, 'font-size': 11, 'font-weight': 700, fill: '#0f172a', 'text-anchor': 'end' }, '100.0%');
-  }
-}
-
-/* ====================== Stage 5: safety table ====================== */
-buildScratchRows('safety-table', 'sf', 6);
-
-function updateSafetyTotals() {
-  let sm = 0, smn = 0, sp = 0, spn = 0, any = false;
-  for (let i = 0; i < 6; i++) {
-    const me = parseFloat(get('sf' + i + '-me', ''));
-    const mn = parseFloat(get('sf' + i + '-mn', ''));
-    const pe = parseFloat(get('sf' + i + '-pe', ''));
-    const pn = parseFloat(get('sf' + i + '-pn', ''));
-    if (isFinite(me) && isFinite(mn) && mn > 0) { sm += me; smn += mn; any = true; }
-    if (isFinite(pe) && isFinite(pn) && pn > 0) { sp += pe; spn += pn; any = true; }
-    const mp = document.getElementById('sf' + i + '-mpct');
-    const pp = document.getElementById('sf' + i + '-ppct');
-    if (mp) mp.textContent = pct(get('sf' + i + '-me', ''), get('sf' + i + '-mn', ''));
-    if (pp) pp.textContent = pct(get('sf' + i + '-pe', ''), get('sf' + i + '-pn', ''));
-  }
-  document.getElementById('s-m').textContent = any && smn > 0 ? sm + ' / ' + smn : '\u2013';
-  document.getElementById('s-p').textContent = any && spn > 0 ? sp + ' / ' + spn : '\u2013';
-
-  // Efficacy totals mirror whatever is ticked in Stage 4
-  let em = 0, emn = 0, ep = 0, epn = 0, ok = false;
-  maRows().forEach(function (r) {
-    if (r.valid && r.inc) { em += r.a; emn += r.n1; ep += r.c; epn += r.n2; ok = true; }
+    add('text', { x: x, y: top + res.rows.length * rowH + 24, 'font-size': 10, fill: '#64748b', 'text-anchor': 'middle' }, String(v));
   });
-  document.getElementById('e-m').textContent = ok ? em + ' / ' + emn : '\u2013';
-  document.getElementById('e-p').textContent = ok ? ep + ' / ' + epn : '\u2013';
+  add('text', {
+    x: (plotL + plotR) / 2, y: top + res.rows.length * rowH + 42,
+    'font-size': 10, fill: '#64748b', 'text-anchor': 'middle'
+  }, 'favours placebo  \u2190     \u2192  favours Migra-20');
+
+  res.rows.forEach(function (r, idx) {
+    const y = top + idx * rowH;
+    add('text', { x: 8, y: y + 4, 'font-size': 11, fill: '#1e293b' }, r.id);
+    add('text', { x: 240, y: y + 4, 'font-size': 11, fill: '#334155', 'text-anchor': 'end' },
+      r.rr.toFixed(2) + ' (' + r.lo.toFixed(2) + ' to ' + r.hi.toFixed(2) + ')');
+
+    add('line', { x1: xOf(r.lo), y1: y, x2: xOf(r.hi), y2: y, stroke: '#6d28d9', 'stroke-width': 1.6 });
+    add('line', { x1: xOf(r.lo), y1: y - 4, x2: xOf(r.lo), y2: y + 4, stroke: '#6d28d9', 'stroke-width': 1.6 });
+    add('line', { x1: xOf(r.hi), y1: y - 4, x2: xOf(r.hi), y2: y + 4, stroke: '#6d28d9', 'stroke-width': 1.6 });
+
+    const side = 6 + 14 * Math.sqrt(r.weight / 100);
+    add('rect', {
+      x: xOf(r.rr) - side / 2, y: y - side / 2, width: side, height: side,
+      fill: '#6d28d9', opacity: 0.85
+    });
+    add('text', { x: W - 8, y: y + 4, 'font-size': 11, fill: '#334155', 'text-anchor': 'end' }, r.weight.toFixed(1) + '%');
+  });
+
+  const y = top + res.rows.length * rowH + 2;
+  add('polygon', {
+    points: [xOf(res.lo), y, xOf(res.rr), y - 8, xOf(res.hi), y, xOf(res.rr), y + 8].join(' '),
+    fill: '#0f172a'
+  });
+  add('text', { x: 8, y: y + 4, 'font-size': 11, 'font-weight': 700, fill: '#0f172a' }, 'Pooled (M\u2013H)');
+  add('text', { x: 240, y: y + 4, 'font-size': 11, 'font-weight': 700, fill: '#0f172a', 'text-anchor': 'end' },
+    res.rr.toFixed(2) + ' (' + res.lo.toFixed(2) + ' to ' + res.hi.toFixed(2) + ')');
+  add('text', { x: W - 8, y: y + 4, 'font-size': 11, 'font-weight': 700, fill: '#0f172a', 'text-anchor': 'end' }, '100.0%');
 }
 
+/* ====================== Stage 5: safety outcome (read-only) ====================== */
+function renderSafety() {
+  const table = document.getElementById('safety-table');
+  while (table.rows.length > 1) table.deleteRow(1);
+
+  let sm = 0, sp = 0, sn1 = 0, sn2 = 0;
+  POOL.forEach(function (t) {
+    const tr = table.insertRow(-1);
+    tr.insertCell(-1).innerHTML = '<strong>' + t.id + '</strong>';
+    [t.sa, t.n1, null, t.sc, t.n2, null].forEach(function (v, idx) {
+      const td = tr.insertCell(-1);
+      td.className = 'num';
+      if (v === null) td.textContent = idx === 2 ? pct(t.sa, t.n1) : pct(t.sc, t.n2);
+      else td.textContent = v;
+    });
+    sm += t.sa; sn1 += t.n1; sp += t.sc; sn2 += t.n2;
+  });
+
+  const tot = table.insertRow(-1);
+  tot.style.fontWeight = '700';
+  tot.style.background = '#f1f5f9';
+  tot.insertCell(-1).textContent = 'TOTAL';
+  [sm, sn1, pct(sm, sn1), sp, sn2, pct(sp, sn2)].forEach(function (v) {
+    const td = tot.insertCell(-1);
+    td.className = 'num';
+    td.textContent = v;
+  });
+
+  // Column totals only: the absolute measures are calculated by hand in the booklet
+  let em = 0, en1 = 0, ep = 0, en2 = 0;
+  POOL.forEach(function (t) { em += t.a; en1 += t.n1; ep += t.c; en2 += t.n2; });
+  document.getElementById('s-m').textContent = sm + ' / ' + sn1;
+  document.getElementById('s-p').textContent = sp + ' / ' + sn2;
+  document.getElementById('e-m').textContent = em + ' / ' + en1;
+  document.getElementById('e-p').textContent = ep + ' / ' + en2;
+}
 const scratch = document.getElementById('scratch');
 scratch.value = get('scratch', '');
 scratch.addEventListener('input', function () { put('scratch', scratch.value); });
@@ -1435,8 +1345,8 @@ scratch.addEventListener('input', function () { put('scratch', scratch.value); }
   if (btn && s !== '1') btn.click();
 })();
 
-recalcMA();
-updateSafetyTotals();
+renderMA();
+renderSafety();
 
 document.getElementById('reset-all').addEventListener('click', function () {
   if (!window.confirm('Clear every stored answer, tag and timer on this computer? This cannot be undone.')) return;

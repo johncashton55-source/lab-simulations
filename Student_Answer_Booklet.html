@@ -26,8 +26,14 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg);
     color: var(--text-main);
-    line-height: 1.65;
-    font-size: 10.5pt;
+    line-height: 1.5;
+    font-size: 11pt;
+  }
+
+  /* Nothing may overflow the A4 text column */
+  table, svg, .lines, .calcbox, .idgrid, .rules, .plan, .markgrid, .qblock {
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   .sheet {
@@ -75,15 +81,18 @@
 
   .plan { margin: 12px 0; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
-  th, td { border: 1px solid var(--text-main); padding: 4px 6px; text-align: left; vertical-align: top; }
-  th { background: #f1f5f9; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.04em; }
+  table { width: 100%; border-collapse: collapse; font-size: 10pt; table-layout: fixed; }
+  th, td { border: 1px solid var(--text-main); padding: 4px 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  th { background: #f1f5f9; font-size: 9.5pt; text-transform: uppercase; letter-spacing: 0.03em; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   td.fill { height: 10mm; }
   .tight td, .tight th { padding: 3px 5px; }
 
   /* ---------- questions ---------- */
   .qblock { margin-bottom: 14px; page-break-inside: avoid; break-inside: avoid; }
+
+  /* Each question group starts on a fresh page */
+  .qsection { page-break-before: always; break-before: page; }
 
   .qhead {
     display: flex; justify-content: space-between; align-items: baseline;
@@ -96,26 +105,27 @@
     border-radius: 10px; padding: 1px 9px; white-space: nowrap;
   }
 
-  .task { font-size: 10pt; margin-bottom: 6px; }
+  .task { font-size: 10.5pt; margin-bottom: 6px; }
   .task strong { color: #0f172a; }
   .rulebar {
-    font-size: 8.5pt; color: #78350f; background: #fef3c7;
-    border-left: 3px solid #b45309; padding: 3px 7px; border-radius: 3px; margin-bottom: 7px;
+    font-size: 9.5pt; color: #78350f; background: #fef3c7;
+    border-left: 3px solid #b45309; padding: 4px 8px; border-radius: 3px; margin-bottom: 7px;
   }
 
   .lines { margin-top: 4px; }
-  .lines div { height: 8.6mm; border-bottom: 1px solid var(--rule); }
-  .lines.tightlines div { height: 7.4mm; }
+  .lines div { height: 9mm; border-bottom: 1px solid var(--rule); }
+  .lines.tightlines div { height: 8mm; }
 
   .calcbox {
     border: 1.5px solid var(--text-main); border-radius: 3px;
-    padding: 5px 8px; margin-bottom: 8px;
+    padding: 6px 9px; margin-bottom: 9px;
+    page-break-inside: avoid; break-inside: avoid;
   }
-  .calcbox .caption { font-size: 8.5pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); }
-  .calcbox .formula { font-family: "Cambria Math", "Times New Roman", serif; font-size: 10.5pt; color: var(--text-muted); }
-  .calcbox .space { height: 17mm; border-bottom: 1px dotted var(--rule); }
-  .calcbox .answer { font-size: 9pt; margin-top: 3px; }
-  .calcbox .answer .blank { display: inline-block; min-width: 34mm; border-bottom: 1px solid var(--text-main); }
+  .calcbox .caption { font-size: 9.5pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+  .calcbox .formula { font-family: "Cambria Math", "Times New Roman", serif; font-size: 11pt; color: var(--text-muted); margin-bottom: 2px; }
+  .calcbox .worklines div { height: 8.5mm; border-bottom: 1px dotted var(--rule); }
+  .calcbox .answer { font-size: 10pt; margin-top: 5px; }
+  .calcbox .answer .blank { display: inline-block; min-width: 30mm; border-bottom: 1px solid var(--text-main); }
 
   .page-break { page-break-after: always; break-after: page; }
 
@@ -125,14 +135,16 @@
     border-top: 1px solid var(--border); margin-top: 12px; padding-top: 3px;
   }
 
-  svg.prisma { display: block; width: 100%; height: auto; margin: 4px 0; }
+  svg.prisma { display: block; width: 100%; max-height: 155mm; height: auto; margin: 4px 0; }
   svg.prisma text { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
 
   /* ---------- print ---------- */
   @media print {
-    body { background: #fff; font-size: 10pt; }
-    .sheet { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+    body { background: #fff; font-size: 11pt; line-height: 1.5; }
+    .sheet { box-shadow: none; margin: 0; padding: 0; max-width: none; width: 100%; }
     .no-print { display: none !important; }
+    table { font-size: 10pt; }
+    th { font-size: 9.5pt; }
     .rules, .calcbox, .qblock, table, .idgrid, svg.prisma { page-break-inside: avoid; break-inside: avoid; }
     th { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .marks { background: #6d28d9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -216,11 +228,10 @@
     </p>
   </div>
 
-  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 1 of 8 &middot; Cover</span></div>
-  <div class="page-break"></div>
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 1 of 10 &middot; Cover</span></div>
 
   <!-- ==================== PAGE 2: Q1 ==================== -->
-  <div class="qblock">
+  <div class="qblock qsection">
     <div class="qhead"><span class="qnum">Q1a</span><span class="qtitle">Define the review question using PICO(S)</span><span class="marks">4 marks</span></div>
     <div class="task"><strong>Complete</strong> every row of the grid below in full sentences, using the clinical brief on screen. One mark per correctly specified element.</div>
     <table>
@@ -254,11 +265,10 @@
     <div class="lines"><div></div><div></div><div></div><div></div><div></div></div>
   </div>
 
-  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 2 of 8 &middot; Q1a&ndash;Q1c</span></div>
-  <div class="page-break"></div>
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 2 of 10 &middot; Q1a&ndash;Q1c</span></div>
 
   <!-- ==================== PAGE 3: Q2a PRISMA ==================== -->
-  <div class="qblock">
+  <div class="qblock qsection">
     <div class="qhead"><span class="qnum">Q2a</span><span class="qtitle">Complete the PRISMA 2020 flow diagram</span><span class="marks">12 marks</span></div>
     <div class="task"><strong>Write a number in every <code>n = ___</code> box.</strong> Your counts must reconcile at each step.</div>
     <div class="rulebar">Whole numbers only. Identification box: give the per-database split as well as the total.</div>
@@ -351,10 +361,10 @@
     </svg>
   </div>
 
-  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 3 of 8 &middot; Q2a</span></div>
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 3 of 10 &middot; Q2a</span></div>
   <div class="page-break"></div>
 
-  <!-- ==================== PAGE 4: Q2b + Q3a ==================== -->
+  <!-- ==================== PAGE 4: Q2b ==================== -->
   <div class="qblock">
     <div class="qhead"><span class="qnum">Q2b</span><span class="qtitle">Studies excluded at full-text stage, with reasons</span><span class="marks">8 marks</span></div>
     <div class="task"><strong>List</strong> every study you excluded <em>after reading the full text</em>. Give its <code>STD</code> code, the PICO element it failed, and a one-sentence justification.</div>
@@ -368,7 +378,10 @@
     </table>
   </div>
 
-  <div class="qblock">
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 4 of 10 &middot; Q2b</span></div>
+
+  <!-- ==================== PAGE 5: Q3a ==================== -->
+  <div class="qblock qsection">
     <div class="qhead"><span class="qnum">Q3a</span><span class="qtitle">Data extraction: pain freedom at 2 hours</span><span class="marks">10 marks</span></div>
     <div class="task"><strong>Extract</strong> the primary efficacy outcome for every trial you included. Give events, N, and the event rate for each arm.</div>
     <div class="rulebar">Event rates to <strong>1 decimal place</strong>, expressed as a percentage. Use the denominator the trial actually analysed.</div>
@@ -391,28 +404,28 @@
     </table>
   </div>
 
-  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 4 of 8 &middot; Q2b, Q3a</span></div>
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 5 of 10 &middot; Q3a</span></div>
   <div class="page-break"></div>
 
-  <!-- ==================== PAGE 5: Q3b RoB 2 ==================== -->
+  <!-- ==================== PAGE 6: Q3b RoB 2 ==================== -->
   <div class="qblock">
     <div class="qhead"><span class="qnum">Q3b</span><span class="qtitle">Cochrane RoB 2 appraisal</span><span class="marks">15 marks</span></div>
     <div class="task"><strong>Judge every included trial on all five domains.</strong> Write <strong>L</strong> (low), <strong>S</strong> (some concerns) or <strong>H</strong> (high) in each domain cell, give an overall judgement, and quote the wording that justifies it.</div>
     <div class="rulebar">RoB 2 algorithm: overall = <strong>High</strong> if any domain is High; <strong>Some concerns</strong> if no domain is High but at least one is Some concerns; otherwise <strong>Low</strong>.</div>
     <table class="tight">
       <tr>
-        <th style="width:4.6rem">STD code</th>
-        <th class="num" style="width:2.1rem">D1</th><th class="num" style="width:2.1rem">D2</th>
-        <th class="num" style="width:2.1rem">D3</th><th class="num" style="width:2.1rem">D4</th>
-        <th class="num" style="width:2.1rem">D5</th>
-        <th style="width:5.2rem">Overall</th>
-        <th>Key justification: quote or reason</th>
+        <th style="width:14%">STD code</th>
+        <th class="num" style="width:6%">D1</th><th class="num" style="width:6%">D2</th>
+        <th class="num" style="width:6%">D3</th><th class="num" style="width:6%">D4</th>
+        <th class="num" style="width:6%">D5</th>
+        <th style="width:16%">Overall</th>
+        <th style="width:40%">Key justification: quote or reason</th>
       </tr>
-      <tr><td class="fill"></td><td></td><td></td><td></td><td></td><td></td><td></td><td style="height:15mm"></td></tr>
-      <tr><td class="fill"></td><td></td><td></td><td></td><td></td><td></td><td></td><td style="height:15mm"></td></tr>
-      <tr><td class="fill"></td><td></td><td></td><td></td><td></td><td></td><td></td><td style="height:15mm"></td></tr>
-      <tr><td class="fill"></td><td></td><td></td><td></td><td></td><td></td><td></td><td style="height:15mm"></td></tr>
-      <tr><td class="fill"></td><td></td><td></td><td></td><td></td><td></td><td></td><td style="height:15mm"></td></tr>
+      <tr><td class="fill" style="height:19mm"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="fill" style="height:19mm"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="fill" style="height:19mm"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="fill" style="height:19mm"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="fill" style="height:19mm"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
     </table>
     <table class="tight" style="margin-top:6px">
       <tr><th colspan="5" style="text-align:center">Domain key &mdash; do not write in this row</th></tr>
@@ -426,11 +439,10 @@
     </table>
   </div>
 
-  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 5 of 8 &middot; Q3b</span></div>
-  <div class="page-break"></div>
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 6 of 10 &middot; Q3b</span></div>
 
-  <!-- ==================== PAGE 6: Q4a + Q4b ==================== -->
-  <div class="qblock">
+  <!-- ==================== PAGE 7: Q4a + Q4b ==================== -->
+  <div class="qblock qsection">
     <div class="qhead"><span class="qnum">Q4a</span><span class="qtitle">Individual and pooled risk ratios</span><span class="marks">10 marks</span></div>
     <div class="task"><strong>Transcribe</strong> the output of the Mantel&ndash;Haenszel pooling tool for every trial you included, then the pooled result.</div>
     <div class="rulebar">Risk ratios and confidence limits to <strong>2 decimal places</strong>. Weights to <strong>1 decimal place</strong> as a percentage. Weights must sum to 100%.</div>
@@ -452,10 +464,10 @@
     <div class="lines"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
   </div>
 
-  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 6 of 8 &middot; Q4a&ndash;Q4b</span></div>
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 7 of 10 &middot; Q4a&ndash;Q4b</span></div>
   <div class="page-break"></div>
 
-  <!-- ==================== PAGE 7: Q4c + Q5a ==================== -->
+  <!-- ==================== PAGE 8: Q4c ==================== -->
   <div class="qblock">
     <div class="qhead"><span class="qnum">Q4c</span><span class="qtitle">Sensitivity analysis excluding the high risk-of-bias trial</span><span class="marks">7 marks</span></div>
     <div class="task"><strong>Untick</strong> the trial you judged to be at high risk of bias, <strong>record</strong> the new pooled result, and <strong>state</strong> whether your conclusion is robust.</div>
@@ -469,7 +481,10 @@
     <div class="lines"><div></div><div></div><div></div><div></div><div></div></div>
   </div>
 
-  <div class="qblock">
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 8 of 10 &middot; Q4c</span></div>
+
+  <!-- ==================== PAGE 9: Q5a ==================== -->
+  <div class="qblock qsection">
     <div class="qhead"><span class="qnum">Q5a</span><span class="qtitle">Absolute effect measures: ARR, NNT and NNH</span><span class="marks">8 marks</span></div>
     <div class="task"><strong>Calculate</strong> each quantity below from your pooled totals. <strong>Show every step.</strong></div>
     <div class="rulebar">Rates as percentages to <strong>1 decimal place</strong>. NNT and NNH to <strong>1 decimal place</strong>, then the whole number you would quote clinically, <strong>stating your rounding rule</strong>.</div>
@@ -477,41 +492,41 @@
     <div class="calcbox">
       <div class="caption">Step 1 &mdash; Control event rate (CER), pain freedom</div>
       <div class="formula">CER = events<sub>placebo</sub> &divide; N<sub>placebo</sub></div>
-      <div class="space"></div>
+      <div class="worklines"><div></div><div></div><div></div></div>
       <div class="answer">CER = <span class="blank"></span> %</div>
     </div>
 
     <div class="calcbox">
       <div class="caption">Step 2 &mdash; Experimental event rate (EER), pain freedom</div>
       <div class="formula">EER = events<sub>Migra-20</sub> &divide; N<sub>Migra-20</sub></div>
-      <div class="space"></div>
+      <div class="worklines"><div></div><div></div><div></div></div>
       <div class="answer">EER = <span class="blank"></span> %</div>
     </div>
 
     <div class="calcbox">
       <div class="caption">Step 3 &mdash; Absolute risk reduction and NNT (benefit)</div>
       <div class="formula">ARR = | EER &minus; CER | &nbsp;&nbsp;&nbsp; NNT = 1 &divide; ARR</div>
-      <div class="space"></div>
+      <div class="worklines"><div></div><div></div><div></div></div>
       <div class="answer">ARR = <span class="blank"></span> % &nbsp;&nbsp; NNT = <span class="blank"></span> &nbsp;&nbsp; quoted as <span class="blank"></span></div>
     </div>
 
     <div class="calcbox">
       <div class="caption">Step 4 &mdash; Absolute risk increase and NNH (dizziness or paraesthesia)</div>
       <div class="formula">ARI = | EER<sub>harm</sub> &minus; CER<sub>harm</sub> | &nbsp;&nbsp;&nbsp; NNH = 1 &divide; ARI</div>
-      <div class="space"></div>
+      <div class="worklines"><div></div><div></div><div></div></div>
       <div class="answer">ARI = <span class="blank"></span> % &nbsp;&nbsp; NNH = <span class="blank"></span> &nbsp;&nbsp; quoted as <span class="blank"></span></div>
     </div>
 
     <div class="calcbox">
       <div class="caption">Step 5 &mdash; State your rounding rule</div>
-      <div class="space" style="height:11mm"></div>
+      <div class="worklines"><div></div><div></div></div>
     </div>
   </div>
 
-  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 7 of 8 &middot; Q4c, Q5a</span></div>
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 9 of 10 &middot; Q5a</span></div>
   <div class="page-break"></div>
 
-  <!-- ==================== PAGE 8: Q5b ==================== -->
+  <!-- ==================== PAGE 10: Q5b ==================== -->
   <div class="qblock">
     <div class="qhead"><span class="qnum">Q5b</span><span class="qtitle">Benefit&ndash;harm synthesis and formulary recommendation</span><span class="marks">8 marks</span></div>
     <div class="task"><strong>Write</strong> a structured recommendation to the formulary committee. Cover all five points below; one mark is available for each of the first four and four marks for a clear, justified recommendation.</div>
@@ -529,7 +544,7 @@
     </div>
   </div>
 
-  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 8 of 8 &middot; Q5b &middot; END OF PAPER</span></div>
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 10 of 10 &middot; Q5b &middot; END OF PAPER</span></div>
 
 </div>
 
