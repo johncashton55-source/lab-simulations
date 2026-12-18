@@ -46,7 +46,12 @@ button:hover{background:#e1ebf5}a:focus-visible,button:focus-visible,input:focus
   {% endif %}
 {% endfor %}
 {% for pg in site.html_pages %}
- {% unless pg.url == '/' or pg.url == '/index.html' or pg.url == '/404.html' or pg.name == 'CLAUDE.md' %}
+  {% comment %} Only list pages written as HTML simulations. Markdown notes and
+  project documentation are never students' entry points, so they stay off the menu. {% endcomment %}
+  {% assign pgext = pg.name | split: '.' | last | downcase %}
+  {% assign is_sim_page = false %}
+  {% if pgext == 'html' or pgext == 'htm' %}{% assign is_sim_page = true %}{% endif %}
+ {% unless pg.url == '/' or pg.url == '/index.html' or pg.url == '/404.html' or is_sim_page == false %}
     <li><a data-path="{{ pg.url | escape }}" href="{{ pg.url | relative_url | escape }}">{{ pg.title | default: pg.name | escape }}</a></li>
   {% endunless %}
 {% endfor %}
@@ -61,7 +66,7 @@ const groups=[
  ['Pharmacokinetics', /pharmacokinetic|(?:^|\W)pk(?:\W|$)|clearance|drug distribution|volume of distribution|distribution phase|redistribution|(?:^|\W)vd(?:\W|$)|where does the drug go|steady state|maintenance|loading dose|ion trap|ionis|henderson|hasselbalch|renal excretion|routes? of administration|bioavailability|first pass|elimination|half life|absorption|(?:^|\W)css(?:\W|$)/i],
  ['Receptor pharmacology', /receptor occupancy|competitive antagon|ligand binding|dose response|concentration response|receptor binding/i],
  ['Autonomic pharmacology', /adrenoceptor|adrenergic|adrenaline|noradrenaline|anaphylaxis|autonomic|sympathetic|parasympathetic|cholinergic/i],
- ['Cardiovascular pharmacology', /heart|arrhythmia|cardiac|cardiovascular|ecg|atrial fibrillation|antiplatelet|low dose aspirin|nitroglycerin|(?:^|\W)gtn(?:\W|$)/i],
+ ['Cardiovascular pharmacology', /heart|arrhythmia|cardiac|cardiovascular|ecg|atrial fibrillation|antiplatelet|low dose aspirin|nitroglycerin|(?:^|\W)gtn(?:\W|$)|(?:^|\W)ldl|lipid|lipoprotein|cholesterol|statin|atheroscler|pcsk9/i],
  ['Analgesics and inflammation', /cox|nsaid|opioid|codeine|heroin|analges|pain|corticosteroid|inflamm|aspirin|cannabinoid/i],
  ['Cancer pharmacology', /cancer|anticancer|oncolog|srb|cell viability|cell growth|growth rate|gr metric|alectinib|taxane|platinum|checkpoint|h3122|h2228|(?:^|\W)alk(?:\W|$)|egfr/i],
  ['Evidence-based medicine', /evidence|appraisal|systematic review|meta analysis|trial appraisal|(?:^|\W)ebm(?:\W|$)|prisma|critical review|answer booklet|marking rubric/i],
@@ -75,7 +80,8 @@ const aliases={
  'where does the drug go':'Where Does the Drug Go?',
  'adrenoceptor lab':'Adrenoceptor Lab',
  'mini systematic review ebm practical exam':'Mini Systematic Review: Migra-20 (EBM Practical Exam)',
- 'student answer booklet':'Student Answer Booklet: Migra-20 EBM Practical'
+ 'student answer booklet':'Student Answer Booklet: Migra-20 EBM Practical',
+ 'ldl lowering and bliss combinations':'Lipid Transport, LDL-C Lowering & Bliss Combination Pharmacology'
 };
 function basename(path){return path.split('/').filter(Boolean).pop()||''}
 function cleanName(path){return basename(path).replace(/\.html?$/i,'').replace(/(?:\s*\(\d+\))+\s*$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim()}
