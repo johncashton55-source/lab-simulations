@@ -343,6 +343,198 @@
       background: #f1f5f9;
     }
 
+    /* ---- Clinical case, concept check and drawers ---- */
+    .vignette {
+      background: #f1f5f9;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .vignette strong { color: var(--text-main); }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.28rem 0.72rem;
+      border-radius: 999px;
+    }
+
+    .badge.good { background: #dcfce7; color: #166534; }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .badge.bad  { background: #fee2e2; color: #991b1b; }
+
+    .verdict {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      margin-top: 1rem;
+    }
+
+    .verdict p {
+      margin: 0.55rem 0 0 0;
+      font-size: 0.9rem;
+    }
+
+    .reported {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 0.6rem;
+      font-style: italic;
+    }
+
+    .drawer {
+      margin-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1.25rem;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    .mini-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem 0.9rem;
+      cursor: pointer;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .mini-card:hover { background: #eef2f6; }
+    .mini-card.open { border-color: var(--accent); background: #ffffff; }
+
+    .mini-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.15rem;
+    }
+
+    .mini-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+    .mini-body {
+      display: none;
+      margin-top: 0.6rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 0.6rem;
+    }
+
+    .mini-card.open .mini-body { display: block; }
+
+    .sub-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .part-head {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 1.75rem 0 0.5rem 0;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .part-head:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+
+    .model-note {
+      font-size: 0.78rem;
+      color: #64748b;
+      margin-top: 0.6rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quiz { display: grid; gap: 1.25rem; }
+
+    .question {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem 1.2rem;
+    }
+
+    .question h3 {
+      font-size: 1rem;
+      color: #0f172a;
+      margin-bottom: 0.45rem;
+    }
+
+    .question .stem {
+      font-size: 0.93rem;
+      margin-bottom: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .options { display: grid; gap: 0.45rem; }
+
+    .option {
+      font: inherit;
+      font-size: 0.9rem;
+      text-align: left;
+      cursor: pointer;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 0.55rem 0.8rem;
+      color: #334155;
+      transition: background 0.18s ease;
+    }
+
+    .option:hover:enabled { background: #eef2f6; }
+    .option:disabled { cursor: default; }
+    .option.correct { border-color: #16a34a; background: #dcfce7; color: #14532d; font-weight: 600; }
+    .option.wrong { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
+
+    .explain {
+      display: none;
+      margin-top: 0.8rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      background: #ffffff;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      padding: 0.7rem 0.9rem;
+    }
+
+    .explain.show { display: block; }
+    .explain strong { color: var(--text-main); }
+
+    .quiz-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .quiz-score {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    canvas.tall { height: 430px; }
+
     @media (max-width: 900px) {
       header { padding: 2.25rem 1.25rem 2.5rem 1.25rem; }
       header h1 { font-size: 1.8rem; }
@@ -351,6 +543,8 @@
       .metrics-bar, .metrics-bar.three { grid-template-columns: repeat(2, 1fr); }
       canvas { height: 260px; }
       canvas.bilayer { height: 200px; }
+      canvas.tall { height: 380px; }
+      .mini-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -608,6 +802,247 @@
     </div>
   </section>
 
+  <!-- ===================== SECTION 3 ===================== -->
+  <section class="card">
+    <span class="step-tag">03 &middot; Clinical case challenge</span>
+    <h2>Optimising Gastroprotection with Gefitinib</h2>
+
+    <div class="vignette">
+      <strong>Vignette.</strong> A 61-year-old on daily oral <strong>gefitinib 250 mg</strong> for advanced
+      <em>EGFR</em>-mutant non-small-cell lung cancer develops symptomatic dyspepsia and epigastric reflux
+      and asks for something to settle it. Gefitinib is a lipophilic weak base with ionisable amine groups at
+      <strong>p<i>K</i><sub>a</sub> 5.4 and 7.2</strong>. Its aqueous solubility is salt-form dependent, so the
+      tablet must dissolve in gastric fluid at <strong>pH &lt; 4.0</strong> before it empties into the duodenum.
+      Raise the gastric pH through that window and the drug is simply never presented to the absorbing surface
+      in solution. Your job is to relieve the dyspepsia without making the oncology therapy subtherapeutic.
+    </div>
+
+    <div class="field-label">Gastroprotective strategy</div>
+    <div class="mode-bar" id="case-bar">
+      <button class="mode-btn active" type="button" data-case="alone">Gefitinib alone (reference)</button>
+      <button class="mode-btn" type="button" data-case="ppi">Co-administered PPI</button>
+      <button class="mode-btn" type="button" data-case="h2same">Famotidine, same time</button>
+      <button class="mode-btn" type="button" data-case="h2stag">Famotidine, staggered</button>
+      <button class="mode-btn" type="button" data-case="antacid">Antacid, separated &ge;2 h</button>
+    </div>
+
+    <div class="metrics-bar">
+      <div class="metric-card">
+        <div class="metric-label">C<sub>max</sub> (steady state)</div>
+        <div class="metric-val" id="m-case-cmax">&mdash;</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">AUC<sub>&tau;</sub> % of reference</div>
+        <div class="metric-val" id="m-case-auc">100%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Mean gastric pH, 0&ndash;2.5 h</div>
+        <div class="metric-val" id="m-case-ph">1.50</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Dose dissolved in window</div>
+        <div class="metric-val" id="m-case-diss">&mdash;</div>
+      </div>
+    </div>
+
+    <canvas id="caseCanvas" class="tall" height="430"></canvas>
+    <div class="legend">
+      <span class="neutral">Gastric pH below 4.0 &mdash; tablet dissolves</span>
+      <span class="ion">Gastric pH at or above 4.0 &mdash; dissolution blocked</span>
+      <span class="pinned">Reference curve (gefitinib alone)</span>
+    </div>
+
+    <div class="verdict">
+      <span class="badge good" id="case-badge">Therapeutic</span>
+      <p id="case-verdict">Select a strategy to see the predicted consequence.</p>
+      <p class="reported" id="case-reported"></p>
+    </div>
+
+    <div class="drawer">
+      <div class="field-label">Other classic pH-sensitive oral drugs</div>
+      <p style="margin-bottom:0.8rem">The same dissolution trap catches several other orally administered weak bases. Select a card to open it.</p>
+      <div class="mini-grid" id="mini-grid">
+        <button class="mini-card" type="button">
+          <div class="mini-title">Ketoconazole &amp; itraconazole</div>
+          <div class="mini-sub">Azole antifungals &middot; weak bases</div>
+          <div class="mini-body">
+            Both require gastric acid to dissolve as the protonated salt. Co-administration with a proton pump
+            inhibitor can cut exposure to a fraction of control and has been associated with treatment failure.
+            An acidic beverage with the dose partially rescues absorption; the itraconazole oral solution and
+            the newer SUBA formulation were developed specifically to remove the acid dependence.
+            Fluconazole, which is not a dissolution-limited weak base, is unaffected.
+          </div>
+        </button>
+        <button class="mini-card" type="button">
+          <div class="mini-title">Atazanavir &amp; rilpivirine</div>
+          <div class="mini-sub">Antiretrovirals &middot; weak bases</div>
+          <div class="mini-body">
+            Acid suppression produces large falls in exposure for both. Rilpivirine is contraindicated with
+            proton pump inhibitors outright, and atazanavir carries dose-separation and boosting requirements
+            because subtherapeutic troughs risk virological failure and resistance. This is the setting where
+            the consequence of a pharmacokinetic interaction is not just reduced efficacy but a durably
+            resistant virus.
+          </div>
+        </button>
+        <button class="mini-card" type="button">
+          <div class="mini-title">Enteric-coated formulations</div>
+          <div class="mini-sub">The reverse problem</div>
+          <div class="mini-body">
+            An enteric coat is a weak-acid polymer designed to stay unionised and insoluble in acid and to
+            dissolve only once it reaches intestinal pH. Raise gastric pH above the coat&rsquo;s dissolution
+            threshold and the coat opens early, releasing drug into the stomach. For enteric-coated aspirin
+            that defeats the point of the coating; for acid-labile drugs it exposes them to degradation.
+            Here acid suppression causes release that is too <em>early</em>, not too late.
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SECTION 4 ===================== -->
+  <section class="card">
+    <span class="step-tag">04 &middot; Ion trapping in two tissues</span>
+    <h2>Salicylate: Gastric Mucosal Trapping and Renal Clearance</h2>
+    <p>Aspirin is the textbook weak acid (p<i>K</i><sub>a</sub> 3.5). The same equilibrium that drives it into gastric epithelial cells is the one that, run in reverse, lets bicarbonate pull salicylate out of the body.</p>
+
+    <div class="part-head">Part A &middot; Gastric mucosal ion trapping</div>
+
+    <div class="sub-bar" id="mucosa-bar">
+      <button class="mode-btn active" type="button" data-lumen="1.5">Fasting gastric lumen &middot; pH 1.5</button>
+      <button class="mode-btn" type="button" data-lumen="6">Buffered lumen &middot; pH 6.0</button>
+    </div>
+
+    <div class="metrics-bar">
+      <div class="metric-card">
+        <div class="metric-label">Unionised HA in lumen</div>
+        <div class="metric-val" id="m-muc-lumen">99.0%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Ionised A&#8315; in cytoplasm</div>
+        <div class="metric-val" id="m-muc-cyto">99.987%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Apical entry rate (relative)</div>
+        <div class="metric-val" id="m-muc-entry">100%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Intracellular accumulation</div>
+        <div class="metric-val" id="m-muc-trap">&times;7865</div>
+      </div>
+    </div>
+
+    <div class="nephron-wrap">
+      <svg class="nephron-svg" viewBox="0 0 760 300" role="img" aria-label="Cross-section of gastric epithelium showing lumen, apical membrane, cytoplasm, basolateral membrane and submucosal capillary">
+        <defs>
+          <marker id="arrow-apical" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"></path>
+          </marker>
+          <marker id="arrow-baso" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+          </marker>
+        </defs>
+
+        <!-- Lumen -->
+        <rect x="14" y="40" width="168" height="220" rx="10" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"></rect>
+        <text x="98" y="28" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991b1b">Gastric lumen</text>
+        <text x="98" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">pH <tspan id="svg-muc-ph">1.50</tspan></text>
+        <text x="98" y="92" text-anchor="middle" font-size="11" fill="#7f1d1d"><tspan id="svg-muc-ha" font-weight="700">99.0</tspan>% as HA</text>
+        <text x="98" y="110" text-anchor="middle" font-size="11" fill="#7f1d1d">unionised, lipid-soluble</text>
+        <text x="98" y="150" text-anchor="middle" font-size="11" fill="#7f1d1d">Total = 1.0 (reference)</text>
+
+        <!-- Apical membrane -->
+        <rect x="182" y="40" width="26" height="220" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"></rect>
+        <text x="195" y="282" text-anchor="middle" font-size="10" fill="#92400e">apical</text>
+
+        <!-- Cytoplasm -->
+        <rect x="208" y="40" width="300" height="220" rx="10" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"></rect>
+        <text x="358" y="28" text-anchor="middle" font-size="12.5" font-weight="700" fill="#166534">Surface epithelial cell cytoplasm</text>
+        <text x="358" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">pH 7.40</text>
+        <text x="358" y="92" text-anchor="middle" font-size="11" fill="#14532d"><tspan id="svg-muc-anion" font-weight="700">99.987</tspan>% as A&#8315; &mdash; polar, membrane-impermeant</text>
+        <text x="358" y="110" text-anchor="middle" font-size="11" fill="#14532d">the anion cannot diffuse back out</text>
+        <text x="358" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">Total accumulates to <tspan id="svg-muc-total">7865</tspan>&times; the luminal concentration</text>
+        <text x="358" y="176" text-anchor="middle" font-size="11" fill="#166534" id="svg-muc-comment">High local concentration irritates the mucosa directly.</text>
+
+        <!-- Basolateral membrane -->
+        <rect x="508" y="40" width="22" height="220" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"></rect>
+        <text x="519" y="282" text-anchor="middle" font-size="10" fill="#92400e">basolateral</text>
+
+        <!-- Capillary -->
+        <rect x="530" y="40" width="216" height="220" rx="10" fill="#e0e7ff" stroke="#a5b4fc" stroke-width="1.5"></rect>
+        <text x="638" y="28" text-anchor="middle" font-size="12.5" font-weight="700" fill="#3730a3">Submucosal capillary</text>
+        <text x="638" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#3730a3">pH 7.40</text>
+        <text x="638" y="92" text-anchor="middle" font-size="11" fill="#312e81">Same pH as cytoplasm, so there is</text>
+        <text x="638" y="110" text-anchor="middle" font-size="11" fill="#312e81">no trapping gradient to drive exit</text>
+        <text x="638" y="150" text-anchor="middle" font-size="11" fill="#312e81">Clearance into blood is slow</text>
+
+        <!-- Flux arrows -->
+        <line id="muc-apical-arrow" x1="150" y1="200" x2="236" y2="200" stroke="#0f766e" stroke-width="10" marker-end="url(#arrow-apical)"></line>
+        <text x="193" y="226" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e" id="svg-muc-fluxlabel">rapid HA influx</text>
+
+        <line id="muc-baso-arrow" x1="480" y1="200" x2="556" y2="200" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow-baso)"></line>
+        <text x="518" y="226" text-anchor="middle" font-size="10.5" fill="#64748b">slow exit</text>
+      </svg>
+    </div>
+
+    <div class="equation-box">
+      Trapping ratio = f<sub>unionised</sub>(lumen) / f<sub>unionised</sub>(cell)
+      <span class="eq-small">The unionised species equilibrates across the apical membrane until its concentration is equal on both sides. Because only 0.013% of intracellular drug is unionised at pH 7.4, total intracellular drug must rise far above luminal total to satisfy that equality.</span>
+    </div>
+
+    <div class="part-head">Part B &middot; Renal tubular clearance and urinary pH</div>
+
+    <div class="field-label">Compound</div>
+    <div class="sub-bar" id="renal-drug-bar"></div>
+
+    <div class="field-label">Urinary pH modulation</div>
+    <div class="sub-bar" id="renal-ph-bar">
+      <button class="mode-btn" type="button" data-uph="5.0">Acidified urine &middot; pH 5.0</button>
+      <button class="mode-btn active" type="button" data-uph="5.5">Normal acidic urine &middot; pH 5.5</button>
+      <button class="mode-btn" type="button" data-uph="7.8">IV sodium bicarbonate &middot; pH 7.8</button>
+    </div>
+
+    <div class="metrics-bar">
+      <div class="metric-card">
+        <div class="metric-label">Tubular unionised fraction f<sub>u</sub></div>
+        <div class="metric-val" id="m-rb-fu">&mdash;</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Fraction reabsorbed</div>
+        <div class="metric-val" id="m-rb-reab">&mdash;</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Renal k<sub>e</sub></div>
+        <div class="metric-val" id="m-rb-ke">&mdash;</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Elimination t<sub>&frac12;</sub></div>
+        <div class="metric-val" id="m-rb-thalf">&mdash;</div>
+      </div>
+    </div>
+
+    <canvas id="renalCanvas" class="tall" height="430"></canvas>
+    <div class="legend">
+      <span class="neutral">Selected urinary pH</span>
+      <span class="pinned">The other two urinary pH settings</span>
+      <span class="ion">One half-life</span>
+    </div>
+    <p class="model-note" id="renal-model-note"></p>
+  </section>
+
+  <!-- ===================== SECTION 5 ===================== -->
+  <section class="card">
+    <span class="step-tag">05 &middot; Concept check</span>
+    <h2>Interactive Student Concept Check</h2>
+    <p>Four scenario questions. Choose an answer to reveal the worked mechanism &mdash; there is no penalty for a wrong first attempt, and the explanation appears either way.</p>
+
+    <div class="quiz" id="quiz"></div>
+
+    <div class="quiz-foot">
+      <span class="quiz-score" id="quiz-score">0 of 4 answered</span>
+      <button class="hdr-btn" id="quiz-reset" type="button">Reset the concept check</button>
+    </div>
+  </section>
+
 </main>
 
 <footer>
@@ -654,7 +1089,9 @@ function fracUnionised(type, pka, ph) {
 function el(id) { return document.getElementById(id); }
 
 function fmtPct(p) {
-  if (p >= 99.99 && p < 100) return p.toFixed(4) + '%';
+  if (p >= 100) return '100%';
+  if (p >= 99.999) return p.toFixed(5) + '%';
+  if (p >= 99.9) return p.toFixed(3) + '%';
   if (p >= 1) return p.toFixed(1) + '%';
   if (p >= 0.01) return p.toFixed(3) + '%';
   if (p === 0) return '0%';
@@ -1276,6 +1713,726 @@ function loop(ts) {
 seedParticles();
 refresh();
 requestAnimationFrame(loop);
+
+/* ================================================================== *
+ * SECTION 3: Gefitinib gastroprotection case
+ * ================================================================== */
+
+/* Gefitinib is a dibasic weak base. Relative solubility is the sum over
+ * its protonation states, so solubility rises steeply as pH falls. */
+var GEF_PKA_A = 7.2;
+var GEF_PKA_B = 5.4;
+var DISS_K = 30000;     // solubility units needed to dissolve the dose
+var DISS_FLOOR = 0.22;  // pH-independent share of dissolution
+var KDISS_MAX = 1.2;    // h^-1, dissolution rate in full gastric acid
+var T_DISS = 2.5;       // h, residence at the dissolution/absorption site
+var GEF_DOSE = 250;     // mg
+var GEF_V = 1400;       // L
+var GEF_KE = Math.LN2 / 48;
+var GEF_MEC = 250;      // ng/mL, teaching threshold to be held across the interval
+
+function gefSolubility(ph) {
+  return 1 + Math.pow(10, GEF_PKA_A - ph) + Math.pow(10, GEF_PKA_A + GEF_PKA_B - 2 * ph);
+}
+
+function dissolutionRate(ph) {
+  var sat = gefSolubility(ph) / (gefSolubility(ph) + DISS_K);
+  return KDISS_MAX * (DISS_FLOOR + (1 - DISS_FLOOR) * sat);
+}
+
+/* Piecewise-linear gastric pH over the 24 h dosing interval, with the
+ * gefitinib dose taken at t = 0 in every regimen. */
+var CASES = {
+  alone: {
+    name: 'Gefitinib alone',
+    pts: [[0, 1.5], [24, 1.5]],
+    reported: 'Reference arm. All percentages below are expressed against this curve.',
+    verdict: 'The tablet meets a fasting gastric pH of 1.5, dissolves essentially completely within the gastric residence window, and reaches the duodenum in solution. Exposure is full &mdash; but the patient is still dyspeptic, which is the problem we have to solve.',
+    badge: 'good', badgeText: 'Therapeutic'
+  },
+  ppi: {
+    name: 'Omeprazole 40 mg or pantoprazole 40 mg daily',
+    pts: [[0, 5.6], [24, 5.6]],
+    reported: 'Reported clinically: gefitinib C<sub>max</sub> reduced by roughly 70% and AUC by roughly 47% under sustained acid suppression. This model, which varies only gastric pH, reproduces the AUC loss but not the full C<sub>max</sub> loss.',
+    verdict: 'A proton pump inhibitor holds gastric pH above 5 for the entire 24 h interval, so there is no acidic window anywhere to move the dose into. Pump inhibition is covalent and irreversible: the drug clears from plasma in about an hour but acid output only recovers as new H&#8314;/K&#8314;-ATPase is synthesised over several days. <strong>This is precisely why a PPI cannot be staggered.</strong> Exposure falls below the effective threshold.',
+    badge: 'bad', badgeText: 'Subtherapeutic &mdash; avoid'
+  },
+  h2same: {
+    name: 'Famotidine 20 mg taken with the gefitinib dose',
+    pts: [[0, 4.8], [9, 4.8], [12, 2.0], [12.5, 4.8], [21, 4.8], [24, 2.0]],
+    reported: 'Reported clinically: gefitinib AUC reduced by roughly 44% when gastric pH is held above 5 during the absorption window.',
+    verdict: 'On regular famotidine the stomach is already alkalinised when the tablet arrives, so the dissolution window opens at pH 4.8 &mdash; above the 4.0 threshold. H&#8322;-blockade is competitive and reversible, so unlike a PPI it has a genuine trough; taking both at the same time simply throws that advantage away.',
+    badge: 'bad', badgeText: 'Subtherapeutic &mdash; retime it'
+  },
+  h2stag: {
+    name: 'Famotidine 20 mg 6 h after (or 12 h before) gefitinib',
+    pts: [[0, 1.9], [5.5, 1.9], [6.5, 4.8], [15, 4.8], [18, 1.9], [24, 1.9]],
+    reported: 'Reported clinically: separating an H&#8322;-antagonist from the dose preserves roughly 85&ndash;90% of reference AUC. This pH-only model is slightly optimistic because it ignores residual acid suppression between doses.',
+    verdict: 'Gefitinib is taken in the trough of H&#8322;-blockade, when gastric pH is 1.8&ndash;2.5. The tablet dissolves before famotidine takes effect, and the patient still gets overnight symptom relief. Reversible, short-acting acid suppression is what makes this schedule possible at all.',
+    badge: 'good', badgeText: 'Acceptable &mdash; preserves exposure'
+  },
+  antacid: {
+    name: 'Calcium/magnesium carbonate, separated by at least 2 h',
+    pts: [[0, 1.5], [2, 1.5], [2.3, 5.2], [3.2, 5.2], [4.2, 1.5], [24, 1.5]],
+    reported: 'Reported clinically: dose separation of at least 2 h preserves roughly 95&ndash;100% of reference AUC.',
+    verdict: 'The antacid raises gastric pH for only 1&ndash;2 h, and that rise happens after the tablet has already dissolved and emptied. Rapid onset and short duration &mdash; usually a weakness &mdash; are exactly what make an antacid the safest option here. It is the first-line answer for dyspepsia in a patient on gefitinib.',
+    badge: 'good', badgeText: 'Preferred &mdash; full exposure'
+  }
+};
+
+var CASE_ORDER = ['alone', 'ppi', 'h2same', 'h2stag', 'antacid'];
+var caseKey = 'alone';
+var caseResults = {};
+
+function casePh(key, t) {
+  var pts = CASES[key].pts;
+  var tt = ((t % 24) + 24) % 24;
+  for (var i = 0; i < pts.length - 1; i++) {
+    if (tt >= pts[i][0] && tt <= pts[i + 1][0]) {
+      var span = pts[i + 1][0] - pts[i][0];
+      if (span <= 0) return pts[i + 1][1];
+      var frac = (tt - pts[i][0]) / span;
+      return pts[i][1] + frac * (pts[i + 1][1] - pts[i][1]);
+    }
+  }
+  return pts[pts.length - 1][1];
+}
+
+/* Multiple-dose simulation to steady state; returns the final 24 h. */
+function simulateCase(key) {
+  var dt = 0.02, days = 20;
+  var X = 0, A = 0, tauDose = 1e9;
+  var curve = [], dissolvedLast = 0;
+
+  for (var day = 0; day < days; day++) {
+    A = GEF_DOSE;
+    tauDose = 0;
+    dissolvedLast = 0;
+    var isLast = day === days - 1;
+    if (isLast) curve.push({ t: 0, c: (X / GEF_V) * 1000 });
+
+    for (var step = 0; step < Math.round(24 / dt); step++) {
+      var t = step * dt;
+      if (tauDose < T_DISS) {
+        var dAmt = dissolutionRate(casePh(key, t)) * A * dt;
+        if (dAmt > A) dAmt = A;
+        A -= dAmt;
+        X += dAmt;
+        dissolvedLast += dAmt;
+      } else {
+        A = 0; // undissolved drug passes beyond the absorption site
+      }
+      X -= GEF_KE * X * dt;
+      tauDose += dt;
+      if (isLast) curve.push({ t: t + dt, c: (X / GEF_V) * 1000 });
+    }
+  }
+
+  var cmax = 0, cmin = Infinity, auc = 0;
+  for (var k = 0; k < curve.length; k++) {
+    if (curve[k].c > cmax) cmax = curve[k].c;
+    if (curve[k].c < cmin) cmin = curve[k].c;
+    if (k > 0) auc += 0.5 * (curve[k].c + curve[k - 1].c) * (curve[k].t - curve[k - 1].t);
+  }
+
+  var phSum = 0, phN = 0;
+  for (var tp = 0; tp <= T_DISS; tp += 0.05) { phSum += casePh(key, tp); phN++; }
+
+  return {
+    curve: curve, cmax: cmax, cmin: cmin, auc: auc,
+    dissolved: (dissolvedLast / GEF_DOSE) * 100,
+    meanPh: phSum / phN
+  };
+}
+
+CASE_ORDER.forEach(function (k) { caseResults[k] = simulateCase(k); });
+
+var caseCanvas = el('caseCanvas');
+
+function drawCase() {
+  var f = fitCanvas(caseCanvas);
+  var ctx = f.ctx;
+  var w = f.w, h = f.h;
+  if (w < 60) return;
+
+  var gx = 62, gw = w - 82;
+  var topY = 22, topH = Math.max(90, h * 0.30);
+  var botY = topY + topH + 58;
+  var botH = h - botY - 44;
+  if (botH < 60 || gw < 60) return;
+
+  var maxT = 24;
+  function X(t) { return gx + (t / maxT) * gw; }
+
+  var res = caseResults[caseKey];
+  var ref = caseResults.alone;
+
+  /* ---------- Top panel: gastric pH ---------- */
+  var maxPh = 7;
+  function Yp(ph) { return topY + topH - (ph / maxPh) * topH; }
+
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  ctx.font = '11px sans-serif';
+  for (var p = 0; p <= 7; p += 1) {
+    var py = Yp(p);
+    ctx.beginPath(); ctx.moveTo(gx, py); ctx.lineTo(gx + gw, py); ctx.stroke();
+    ctx.fillStyle = '#64748b';
+    ctx.textAlign = 'right';
+    ctx.fillText(String(p), gx - 8, py + 4);
+  }
+
+  // Dissolution window
+  ctx.fillStyle = 'rgba(14, 116, 144, 0.10)';
+  ctx.fillRect(X(0), topY, X(T_DISS) - X(0), topH);
+  ctx.fillStyle = '#0e7490';
+  ctx.font = 'bold 10.5px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('dissolution window', X(0) + 4, topY + 12);
+
+  // pH 4.0 dissolution threshold
+  ctx.strokeStyle = '#dc2626';
+  ctx.setLineDash([5, 4]);
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(gx, Yp(4)); ctx.lineTo(gx + gw, Yp(4)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#dc2626';
+  ctx.font = 'bold 10.5px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('pH 4.0 dissolution threshold', gx + gw - 6, Yp(4) - 5);
+
+  // pH trace, coloured by whether dissolution is possible
+  ctx.lineWidth = 3.2;
+  var prevX = null, prevY = null, prevOk = null;
+  for (var i = 0; i <= 480; i++) {
+    var t = (i / 480) * maxT;
+    var phv = casePh(caseKey, t);
+    var ok = phv < 4;
+    var cxp = X(t), cyp = Yp(phv);
+    if (prevX !== null) {
+      ctx.strokeStyle = (ok && prevOk) ? '#0f766e' : '#dc2626';
+      ctx.beginPath(); ctx.moveTo(prevX, prevY); ctx.lineTo(cxp, cyp); ctx.stroke();
+    }
+    prevX = cxp; prevY = cyp; prevOk = ok;
+  }
+
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('Gastric pH over the dosing interval', gx, topY - 6);
+  ctx.save();
+  ctx.translate(gx - 42, topY + topH / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center';
+  ctx.fillText('Gastric pH', 0, 0);
+  ctx.restore();
+  drawFrame(ctx, gx, topY, gw, topH);
+
+  /* ---------- Bottom panel: plasma gefitinib ---------- */
+  var maxC = Math.max(650, ref.cmax * 1.18);
+  function Yc(c) { return botY + botH - (c / maxC) * botH; }
+
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  ctx.font = '11px sans-serif';
+  for (var cv = 0; cv <= maxC; cv += 200) {
+    var cy = Yc(cv);
+    ctx.beginPath(); ctx.moveTo(gx, cy); ctx.lineTo(gx + gw, cy); ctx.stroke();
+    ctx.fillStyle = '#64748b';
+    ctx.textAlign = 'right';
+    ctx.fillText(String(cv), gx - 8, cy + 4);
+  }
+  for (var tk = 0; tk <= 24; tk += 4) {
+    var tx = X(tk);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.moveTo(tx, botY); ctx.lineTo(tx, botY + botH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(tx, topY); ctx.lineTo(tx, topY + topH); ctx.stroke();
+    ctx.fillStyle = '#64748b';
+    ctx.textAlign = 'center';
+    ctx.fillText(tk + 'h', tx, botY + botH + 16);
+  }
+
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Time after the gefitinib dose (hours)', gx + gw / 2, botY + botH + 36);
+  ctx.save();
+  ctx.translate(gx - 46, botY + botH / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('Plasma gefitinib (ng/mL)', 0, 0);
+  ctx.restore();
+
+  // Minimum effective concentration
+  ctx.strokeStyle = '#dc2626';
+  ctx.setLineDash([6, 4]);
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(gx, Yc(GEF_MEC)); ctx.lineTo(gx + gw, Yc(GEF_MEC)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#dc2626';
+  ctx.font = 'bold 10.5px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('Minimum effective concentration (' + GEF_MEC + ' ng/mL)', gx + 6, Yc(GEF_MEC) - 6);
+
+  // Reference curve
+  if (caseKey !== 'alone') {
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    for (var r = 0; r < ref.curve.length; r++) {
+      var rx = X(ref.curve[r].t), ry = Yc(ref.curve[r].c);
+      if (r === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Selected regimen
+  ctx.strokeStyle = '#0e7490';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  for (var s = 0; s < res.curve.length; s++) {
+    var sx = X(res.curve[s].t), sy = Yc(res.curve[s].c);
+    if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+  }
+  ctx.stroke();
+
+  // Cmax marker
+  var cmaxT = 0;
+  for (var m = 0; m < res.curve.length; m++) if (res.curve[m].c === res.cmax) { cmaxT = res.curve[m].t; break; }
+  ctx.fillStyle = '#0e7490';
+  ctx.beginPath(); ctx.arc(X(cmaxT), Yc(res.cmax), 5.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#0e7490';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('Cmax ' + Math.round(res.cmax) + ' ng/mL', X(cmaxT) + 9, Yc(res.cmax) - 7);
+
+  drawFrame(ctx, gx, botY, gw, botH);
+}
+
+function updateCase() {
+  var res = caseResults[caseKey];
+  var ref = caseResults.alone;
+  var aucPct = (res.auc / ref.auc) * 100;
+  var cmaxPct = (res.cmax / ref.cmax) * 100;
+
+  el('m-case-cmax').textContent = Math.round(res.cmax) + ' ng/mL';
+  el('m-case-auc').textContent = Math.round(aucPct) + '%';
+  el('m-case-ph').textContent = res.meanPh.toFixed(2);
+  el('m-case-diss').textContent = Math.round(res.dissolved) + '%';
+
+  var def = CASES[caseKey];
+  var badge = el('case-badge');
+  badge.className = 'badge ' + def.badge;
+  badge.innerHTML = def.badgeText;
+
+  var belowMec = res.cmin < GEF_MEC;
+  el('case-verdict').innerHTML =
+    '<strong>' + def.name + '.</strong> ' + def.verdict +
+    ' Model output: C<sub>max</sub> ' + Math.round(cmaxPct) + '% and AUC<sub>&tau;</sub> ' +
+    Math.round(aucPct) + '% of reference, with the 24 h trough of ' + Math.round(res.cmin) +
+    ' ng/mL ' + (belowMec ? 'falling below' : 'holding above') +
+    ' the ' + GEF_MEC + ' ng/mL threshold that has to be maintained across the whole interval.';
+  el('case-reported').innerHTML = def.reported;
+
+  drawCase();
+}
+
+el('case-bar').addEventListener('click', function (ev) {
+  var btn = ev.target.closest('.mode-btn');
+  if (!btn) return;
+  caseKey = btn.dataset.case;
+  var btns = this.querySelectorAll('.mode-btn');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i] === btn);
+  updateCase();
+});
+
+el('mini-grid').addEventListener('click', function (ev) {
+  var card = ev.target.closest('.mini-card');
+  if (!card) return;
+  card.classList.toggle('open');
+});
+
+/* ================================================================== *
+ * SECTION 4 Part A: gastric mucosal ion trapping
+ * ================================================================== */
+var ASA_PKA = 3.5;
+var CELL_PH = 7.4;
+var lumenPh = 1.5;
+
+function updateMucosa() {
+  var fLumen = fracUnionised('acid', ASA_PKA, lumenPh);
+  var fCell = fracUnionised('acid', ASA_PKA, CELL_PH);
+  var trap = fLumen / fCell;
+  var entry = (fLumen / fracUnionised('acid', ASA_PKA, 1.5)) * 100;
+
+  el('m-muc-lumen').textContent = fmtPct(fLumen * 100);
+  el('m-muc-cyto').textContent = fmtPct((1 - fCell) * 100);
+  el('m-muc-entry').textContent = entry >= 1 ? Math.round(entry) + '%' : entry.toFixed(2) + '%';
+  el('m-muc-trap').textContent = '\u00d7' + Math.round(trap).toLocaleString('en-NZ');
+
+  el('svg-muc-ph').textContent = lumenPh.toFixed(2);
+  el('svg-muc-ha').textContent = fLumen * 100 >= 1 ? (fLumen * 100).toFixed(1) : (fLumen * 100).toFixed(2);
+  el('svg-muc-anion').textContent = ((1 - fCell) * 100).toFixed(3);
+  el('svg-muc-total').textContent = Math.round(trap).toLocaleString('en-NZ');
+
+  var wArrow = 2 + 13 * (fLumen / 0.9901);
+  el('muc-apical-arrow').setAttribute('stroke-width', wArrow.toFixed(2));
+
+  if (lumenPh < 3) {
+    el('svg-muc-fluxlabel').textContent = 'rapid HA influx';
+    el('svg-muc-comment').textContent = 'High local concentration irritates the mucosa directly.';
+  } else {
+    el('svg-muc-fluxlabel').textContent = 'influx almost stopped';
+    el('svg-muc-comment').textContent = 'Little drug enters, so little accumulates: topical injury is reduced.';
+  }
+}
+
+el('mucosa-bar').addEventListener('click', function (ev) {
+  var btn = ev.target.closest('.mode-btn');
+  if (!btn) return;
+  lumenPh = parseFloat(btn.dataset.lumen);
+  var btns = this.querySelectorAll('.mode-btn');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i] === btn);
+  updateMucosa();
+});
+
+/* ================================================================== *
+ * SECTION 4 Part B: renal clearance simulator
+ * ================================================================== */
+var RENAL_DRUGS = [
+  { key: 'salicylate',    name: 'Salicylate',    type: 'acid', pka: 3.5, kfilt: 0.30, pu: 300 },
+  { key: 'phenobarbital', name: 'Phenobarbital', type: 'acid', pka: 7.4, kfilt: 0.20, pu: 30 },
+  { key: 'quinidine',     name: 'Quinidine',     type: 'base', pka: 8.5, kfilt: 0.10, pu: 12 },
+  { key: 'ephedrine',     name: 'Ephedrine',     type: 'base', pka: 9.6, kfilt: 0.35, pu: 300 }
+];
+
+var URINE_SETTINGS = [
+  { ph: 5.0, label: 'Acidified pH 5.0', colour: '#d97706' },
+  { ph: 5.5, label: 'Normal pH 5.5',    colour: '#475569' },
+  { ph: 7.8, label: 'Bicarbonate pH 7.8', colour: '#be123c' }
+];
+
+var renalDrugKey = 'salicylate';
+var renalUrinePh = 5.5;
+
+function renalDrug() {
+  for (var i = 0; i < RENAL_DRUGS.length; i++) if (RENAL_DRUGS[i].key === renalDrugKey) return RENAL_DRUGS[i];
+  return RENAL_DRUGS[0];
+}
+
+function renalKinetics(drug, uph) {
+  var fu = fracUnionised(drug.type, drug.pka, uph);
+  var pf = drug.pu * fu;
+  var reab = pf / (1 + pf);
+  var ke = drug.kfilt * (1 - reab);
+  return { fu: fu, reab: reab, ke: ke, thalf: Math.LN2 / ke };
+}
+
+var renalCanvas = el('renalCanvas');
+
+function drawRenal() {
+  var f = fitCanvas(renalCanvas);
+  var ctx = f.ctx;
+  var w = f.w, h = f.h;
+  if (w < 60) return;
+
+  var gx = 62, gw = w - 82;
+  var topY = 22, topH = Math.max(90, (h - 110) * 0.5);
+  var botY = topY + topH + 52;
+  var botH = h - botY - 44;
+  if (botH < 60 || gw < 60) return;
+
+  var drug = renalDrug();
+  var longest = 0;
+  URINE_SETTINGS.forEach(function (u) {
+    var k = renalKinetics(drug, u.ph);
+    if (k.thalf > longest) longest = k.thalf;
+  });
+  var maxT = Math.min(168, Math.max(12, longest * 2.2));
+
+  function X(t) { return gx + (t / maxT) * gw; }
+  function Ylin(c) { return topY + topH - (c / 100) * topH; }
+  function Ylog(c) {
+    var lo = -1; // 0.1% floor, two decades below 10%
+    var v = Math.max(Math.log10(c), lo);
+    return botY + botH - ((v - lo) / (2 - lo)) * botH;
+  }
+
+  var tickT = maxT <= 24 ? 4 : (maxT <= 72 ? 12 : 24);
+
+  // Linear panel
+  ctx.font = '11px sans-serif';
+  for (var pc = 0; pc <= 100; pc += 25) {
+    var py = Ylin(pc);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.moveTo(gx, py); ctx.lineTo(gx + gw, py); ctx.stroke();
+    ctx.fillStyle = '#64748b';
+    ctx.textAlign = 'right';
+    ctx.fillText(pc + '%', gx - 8, py + 4);
+  }
+  // Semi-log panel
+  for (var dec = 2; dec >= -1; dec--) {
+    var ly = Ylog(Math.pow(10, dec));
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.moveTo(gx, ly); ctx.lineTo(gx + gw, ly); ctx.stroke();
+    ctx.fillStyle = '#64748b';
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.pow(10, dec) + '%', gx - 8, ly + 4);
+  }
+  for (var tt = 0; tt <= maxT; tt += tickT) {
+    var tx = X(tt);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.moveTo(tx, topY); ctx.lineTo(tx, topY + topH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(tx, botY); ctx.lineTo(tx, botY + botH); ctx.stroke();
+    ctx.fillStyle = '#64748b';
+    ctx.textAlign = 'center';
+    ctx.fillText(tt + 'h', tx, botY + botH + 16);
+  }
+
+  // Curves
+  URINE_SETTINGS.forEach(function (u) {
+    var k = renalKinetics(drug, u.ph);
+    var sel = Math.abs(u.ph - renalUrinePh) < 0.001;
+    ctx.strokeStyle = sel ? '#0e7490' : '#cbd5e1';
+    ctx.lineWidth = sel ? 3.5 : 1.8;
+    if (!sel) ctx.setLineDash([4, 4]);
+
+    ctx.beginPath();
+    for (var i = 0; i <= 300; i++) {
+      var t = (i / 300) * maxT;
+      var c = 100 * Math.exp(-k.ke * t);
+      if (i === 0) ctx.moveTo(X(t), Ylin(c)); else ctx.lineTo(X(t), Ylin(c));
+    }
+    ctx.stroke();
+
+    ctx.beginPath();
+    for (var j = 0; j <= 300; j++) {
+      var t2 = (j / 300) * maxT;
+      var c2 = 100 * Math.exp(-k.ke * t2);
+      if (j === 0) ctx.moveTo(X(t2), Ylog(c2)); else ctx.lineTo(X(t2), Ylog(c2));
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Half-life marker on the linear panel
+    if (k.thalf <= maxT) {
+      ctx.fillStyle = sel ? '#2563eb' : '#cbd5e1';
+      ctx.beginPath(); ctx.arc(X(k.thalf), Ylin(50), sel ? 5.5 : 3.5, 0, Math.PI * 2); ctx.fill();
+      if (sel) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#1d4ed8';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('t\u00bd ' + k.thalf.toFixed(1) + ' h', X(k.thalf) + 9, Ylin(50) - 7);
+      }
+    }
+  });
+
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('Linear decay: plasma ' + drug.name.toLowerCase(), gx, topY - 6);
+  ctx.fillText('Semi-log: a steeper line is faster elimination', gx, botY - 6);
+  ctx.textAlign = 'center';
+  ctx.fillText('Time (hours)', gx + gw / 2, botY + botH + 36);
+
+  drawFrame(ctx, gx, topY, gw, topH);
+  drawFrame(ctx, gx, botY, gw, botH);
+}
+
+function updateRenalSim() {
+  var drug = renalDrug();
+  var k = renalKinetics(drug, renalUrinePh);
+  var kNormal = renalKinetics(drug, 5.5);
+
+  el('m-rb-fu').textContent = fmtPct(k.fu * 100);
+  el('m-rb-reab').textContent = (k.reab * 100).toFixed(1) + '%';
+  el('m-rb-ke').textContent = k.ke.toFixed(3) + ' h\u207b\u00b9';
+  el('m-rb-thalf').textContent = k.thalf.toFixed(1) + ' h';
+
+  var fold = kNormal.thalf / k.thalf;
+  var direction = fold > 1.03 ? 'faster' : (fold < 0.97 ? 'slower' : 'essentially unchanged');
+  el('renal-model-note').innerHTML =
+    drug.name + ' (' + (drug.type === 'acid' ? 'weak acid' : 'weak base') +
+    ', p<i>K</i><sub>a</sub> ' + drug.pka.toFixed(1) + ') &middot; excreted ' +
+    ((1 - k.reab) * 100).toFixed(1) + '% of the filtered load &middot; elimination is ' +
+    (direction === 'essentially unchanged' ? direction : fold.toFixed(1) + '\u00d7 ' + direction) +
+    ' than at urinary pH 5.5. Teaching constants for this compound: k<sub>filtration</sub> = ' +
+    drug.kfilt.toFixed(2) + ' h\u207b\u00b9, permeability index P<sub>u</sub> = ' + drug.pu +
+    ', with reabsorption modelled as P<sub>u</sub>f<sub>u</sub> / (1 + P<sub>u</sub>f<sub>u</sub>).';
+
+  drawRenal();
+}
+
+(function buildRenalDrugs() {
+  var bar = el('renal-drug-bar');
+  RENAL_DRUGS.forEach(function (d) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mode-btn' + (d.key === renalDrugKey ? ' active' : '');
+    b.dataset.drug = d.key;
+    b.innerHTML = d.name + ' &middot; ' + (d.type === 'acid' ? 'acid' : 'base') +
+                  ' p<i>K</i><sub>a</sub> ' + d.pka.toFixed(1);
+    bar.appendChild(b);
+  });
+  bar.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.mode-btn');
+    if (!btn) return;
+    renalDrugKey = btn.dataset.drug;
+    var btns = this.querySelectorAll('.mode-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i] === btn);
+    updateRenalSim();
+  });
+})();
+
+el('renal-ph-bar').addEventListener('click', function (ev) {
+  var btn = ev.target.closest('.mode-btn');
+  if (!btn) return;
+  renalUrinePh = parseFloat(btn.dataset.uph);
+  var btns = this.querySelectorAll('.mode-btn');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i] === btn);
+  updateRenalSim();
+});
+
+/* ================================================================== *
+ * SECTION 5: concept check
+ * ================================================================== */
+var QUESTIONS = [
+  {
+    title: 'Question 1 &middot; Reading the ratio off the equation',
+    stem: 'A weak base has a p<i>K</i><sub>a</sub> of 9.0. It sits in a compartment at pH 7.0. What fraction of the drug is in the unionised, membrane-permeant form?',
+    options: [
+      'About 1% &mdash; the ionised form outnumbers the unionised form 100 : 1',
+      'About 50% &mdash; two pH units is too small a difference to matter',
+      'About 99% &mdash; bases are mostly unionised in any aqueous compartment',
+      'About 9% &mdash; the fraction equals 100 divided by the p<i>K</i><sub>a</sub>'
+    ],
+    answer: 0,
+    explain: 'For a base, [B]/[BH&#8314;] = 10<sup>pH&minus;p<i>K</i>a</sup> = 10<sup>7.0&minus;9.0</sup> = 10<sup>&minus;2</sup> = 1/100. So the protonated cation outnumbers the free base 100 : 1 and the unionised fraction is 1/(1+100) = <strong>0.99%</strong>. The useful shortcut: <strong>each pH unit away from the p<i>K</i><sub>a</sub> shifts the ratio tenfold</strong>, and the species favoured is always the charged one when a base sits below its p<i>K</i><sub>a</sub>. Two units below gives 100 : 1 ionised; two units above would give 100 : 1 unionised.'
+  },
+  {
+    title: 'Question 2 &middot; Choosing the regimen',
+    stem: 'Your patient on daily gefitinib 250 mg needs something for dyspepsia. Which option best relieves the symptoms while preserving oncological exposure?',
+    options: [
+      'Calcium/magnesium carbonate antacid, separated from the gefitinib dose by at least 2 hours',
+      'Omeprazole 40 mg, staggered 12 hours away from the gefitinib dose',
+      'Omeprazole 40 mg at the same time each morning, so the interaction is at least consistent',
+      'Famotidine 20 mg taken together with gefitinib, since H&#8322;-blockade is weaker than a PPI'
+    ],
+    answer: 0,
+    explain: 'The antacid works because its effect is <strong>brief</strong>: gastric pH rises for only 1&ndash;2 h, so a 2 h separation lets the tablet dissolve in acid before the antacid arrives. A staggered <em>PPI</em> fails for a reason worth remembering: omeprazole inhibits the H&#8314;/K&#8314;-ATPase <strong>covalently and irreversibly</strong>. Its plasma half-life is only about an hour, but acid output recovers only as the parietal cell synthesises new pump protein over several days. <strong>There is no trough to dose into</strong> &mdash; separating the two drugs in time changes nothing, which is exactly why staggering a PPI is a trap. Famotidine is competitive and reversible and so does have a trough, but not if you take it simultaneously. If acid suppression is genuinely required, a staggered H&#8322;-antagonist is the compromise; a PPI is not.'
+  },
+  {
+    title: 'Question 3 &middot; Why aspirin injures the mucosa',
+    stem: 'Aspirin (weak acid, p<i>K</i><sub>a</sub> 3.5) is barely ionised in gastric acid at pH 1.5, yet it reaches concentrations inside gastric epithelial cells far above those in the lumen. Why?',
+    options: [
+      'It crosses the apical membrane unionised, then ionises at cytoplasmic pH 7.4 and the anion cannot diffuse back out',
+      'An active transporter pumps salicylate into the epithelial cell against its gradient',
+      'Being unionised in acid, it is lipophilic enough to dissolve directly into the membrane and stay there',
+      'Gastric acid chemically converts aspirin into a charged metabolite that is retained in the cell'
+    ],
+    answer: 0,
+    explain: 'This is <strong>ion trapping</strong>, and it needs no transporter. At pH 1.5 about <strong>99%</strong> of aspirin is the unionised HA, which partitions readily into the apical membrane and diffuses down its concentration gradient into the cell. Cytoplasmic pH is 7.4, nearly four units above the p<i>K</i><sub>a</sub>, so more than <strong>99.98%</strong> of what arrives immediately dissociates into the polar salicylate anion &mdash; which is membrane-impermeant and cannot leave the way it came. Only the unionised species equilibrates across the membrane, so equality of <em>unionised</em> concentration forces the <em>total</em> intracellular concentration far above luminal total. The resulting high local concentration is the direct topical component of aspirin&rsquo;s mucosal injury, which is additional to, and mechanistically separate from, its systemic COX-1 inhibition.'
+  },
+  {
+    title: 'Question 4 &middot; Alkalinising the urine',
+    stem: 'In an overdose you raise urinary pH from 5.5 to 7.8 with intravenous sodium bicarbonate. What happens to the renal half-lives of phenobarbital (weak acid, p<i>K</i><sub>a</sub> 7.4) and salicylate (weak acid, p<i>K</i><sub>a</sub> 3.5)?',
+    options: [
+      'Both fall, because both are weak acids that become more ionised and so are trapped in the tubular lumen',
+      'Only salicylate falls; phenobarbital sits too close to its p<i>K</i><sub>a</sub> for pH to matter',
+      'Both rise, because alkaline urine increases passive tubular reabsorption of acids',
+      'Salicylate falls and phenobarbital rises, because their p<i>K</i><sub>a</sub> values lie on opposite sides of 7.0'
+    ],
+    answer: 0,
+    explain: '<strong>Alkaline urine traps weak acids.</strong> Both compounds shift towards the anion, which cannot diffuse back across the tubular epithelium, so both are excreted faster and both half-lives fall &mdash; this is the basis of urinary alkalinisation in salicylate and phenobarbital poisoning. The two get there differently. <strong>Salicylate</strong> is already 99.0% ionised at pH 5.5, but the remaining 1% is highly permeable and is enough to sustain substantial reabsorption; at pH 7.8 it is more than 99.99% ionised, a roughly hundredfold cut in reabsorbable drug. <strong>Phenobarbital</strong> sits almost exactly at its p<i>K</i><sub>a</sub>, so at pH 5.5 it is about 99% <em>unionised</em> and extensively reabsorbed; moving to pH 7.8 drops that to about 28%. The lesson is that the direction is set by the species (acid or base) while the size of the effect depends on where the p<i>K</i><sub>a</sub> sits relative to the pH range you can actually achieve. Use Part B above to check each of these.'
+  }
+];
+
+var quizAnswered = {};
+
+(function buildQuiz() {
+  var wrap = el('quiz');
+  QUESTIONS.forEach(function (q, qi) {
+    var block = document.createElement('div');
+    block.className = 'question';
+
+    var head = document.createElement('h3');
+    head.innerHTML = q.title;
+
+    var stem = document.createElement('div');
+    stem.className = 'stem';
+    stem.innerHTML = q.stem;
+
+    var opts = document.createElement('div');
+    opts.className = 'options';
+
+    q.options.forEach(function (text, oi) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'option';
+      b.innerHTML = String.fromCharCode(65 + oi) + '. &nbsp;' + text;
+      b.addEventListener('click', function () {
+        if (quizAnswered[qi]) return;
+        quizAnswered[qi] = true;
+        var all = opts.querySelectorAll('.option');
+        for (var i = 0; i < all.length; i++) {
+          all[i].disabled = true;
+          if (i === q.answer) all[i].classList.add('correct');
+        }
+        if (oi !== q.answer) b.classList.add('wrong');
+        block.querySelector('.explain').classList.add('show');
+        updateScore();
+      });
+      opts.appendChild(b);
+    });
+
+    var ex = document.createElement('div');
+    ex.className = 'explain';
+    ex.innerHTML = q.explain;
+
+    block.append(head, stem, opts, ex);
+    wrap.appendChild(block);
+  });
+})();
+
+function updateScore() {
+  var n = Object.keys(quizAnswered).length;
+  el('quiz-score').textContent = n + ' of ' + QUESTIONS.length + ' answered';
+}
+
+el('quiz-reset').addEventListener('click', function () {
+  quizAnswered = {};
+  var blocks = el('quiz').querySelectorAll('.question');
+  for (var i = 0; i < blocks.length; i++) {
+    var opts = blocks[i].querySelectorAll('.option');
+    for (var j = 0; j < opts.length; j++) {
+      opts[j].disabled = false;
+      opts[j].classList.remove('correct', 'wrong');
+    }
+    blocks[i].querySelector('.explain').classList.remove('show');
+  }
+  updateScore();
+});
+
+/* ------------------------------------------------------------------ *
+ * Initialise the new sections
+ * ------------------------------------------------------------------ */
+window.addEventListener('resize', function () {
+  drawCase();
+  drawRenal();
+});
+
+updateCase();
+updateMucosa();
+updateRenalSim();
+updateScore();
 </script>
 </body>
 </html>
