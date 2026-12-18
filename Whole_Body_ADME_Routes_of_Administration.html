@@ -246,6 +246,21 @@
       color: #ffffff;
     }
 
+    .hint {
+      background: var(--accent-light);
+      border: 1px solid #fdba74;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 0.6rem 0.85rem;
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
+      color: #7c2d12;
+    }
+
+    .hint strong {
+      color: #7c2d12;
+    }
+
     /* --- Flow diagram --- */
     .diagram-wrap {
       border: 1px solid var(--border);
@@ -501,7 +516,6 @@
       &bull; <strong>Oral:</strong> first-order absorption at k<sub>a</sub>, and only the fraction F survives the gut wall and liver to reach the circulation.<br>
       &bull; <strong>Transdermal patch:</strong> zero-order release over the wear time, bypassing the first pass.</p>
       <p>Compare the oral and IV bolus curves at the same dose: oral gives a lower, later peak and an AUC smaller by exactly the factor F.</p>
-      <p>Press <strong>Pin Baseline Curve</strong> above the chart to keep the curve you are looking at as a grey reference, then change route or clearance and see the new curve against it.</p>
     </div>
 
     <div class="step">
@@ -534,6 +548,14 @@
       <button class="mode-btn" type="button" data-mode="oral">Oral First-Pass</button>
       <button class="mode-btn" type="button" data-mode="patch">Transdermal Patch</button>
     </div>
+
+    <p class="hint">
+      <strong>Comparing two routes:</strong> choose a route, then press <strong>Pin Baseline Curve</strong>
+      (top right) to keep that curve on the chart as a grey dashed reference. Now switch route and
+      the new curve is drawn against it. Try pinning <strong>IV Bolus</strong>, then selecting
+      <strong>Oral First-Pass</strong> at the same dose: the peak is lower and later, and the area
+      under the curve falls to F &times; the baseline. <strong>Clear Baseline</strong> removes it.
+    </p>
 
     <!-- Animated compartmental flow diagram -->
     <div class="diagram-wrap">
