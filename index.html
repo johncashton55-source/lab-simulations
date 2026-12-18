@@ -75,7 +75,7 @@ const aliases={
 function basename(path){return path.split('/').filter(Boolean).pop()||''}
 function cleanName(path){return basename(path).replace(/\.html?$/i,'').replace(/(?:\s*\(\d+\))+\s*$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim()}
 function isSimulation(path){return /\.html?$/i.test(path)&& !/^(?:index|404)(?:\s*\(\d+\))*\.html?$/i.test(basename(path))}
-function titleFor(path){let n=cleanName(path);return aliases[n.toLowerCase()]||n.replace(/\b\w/g,c=>c.toUpperCase()).replace(/\b(?:Srb|Nsaid|Cox|Ec[g]|Gtn|Pk|Vd|Css|Alk|Egfr|Ebm|Prisma|Gr|Cns|Pns)\b/g,c=>({Vd:'Vd',Css:'Css'}[c]||c.toUpperCase()))}
+function titleFor(path){let n=cleanName(path);return aliases[n.toLowerCase()]||n.replace(/\b\w/g,c=>c.toUpperCase()).replace(/\b(?:Srb|Nsaid|Cox|Ec[g]|Gtn|Pk|Vd|Css|Alk|Egfr|Ebm|Prisma|Gr|Cns|Pns)\b/g,c=>({Vd:'Vd',Css:'Css'}[c]||c.toUpperCase())).replace(/\b(?:Vs|And|Or|Of|In|On|To|For|From|With|The|A|An|By|At|As)\b/g,(word,offset,title)=>offset===0||offset+word.length===title.length?word:word.toLowerCase())}
 function groupFor(path){let t=path.replace(/[_-]+/g,' ');return groups.find(([,pattern])=>pattern.test(t))?.[0]||'Other simulations'}
 function urlFor(path,base){return new URL(path.split('/').filter(Boolean).map(encodeURIComponent).join('/'),base).href}
 const source=document.getElementById('source'), output=document.getElementById('groups');
