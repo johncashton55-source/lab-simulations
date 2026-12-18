@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>First-Order vs. Zero-Order Elimination: Interactive Scrollytelling</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --accent: #0f766e;
+      --accent-light: #ccfbf1;
+      --secondary: #2563eb;
+      --amber: #d97706;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.65;
+    }
+
+    .top-nav {
+      background: #0f172a;
+      padding: 0.75rem 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .return-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      transition: background 0.2s ease;
+    }
+
+    .return-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #7c2d12 100%);
+      color: white;
+      padding: 3rem 2rem 3.5rem 2rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.3rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      max-width: 720px;
+      margin: 0 auto;
+      color: #cbd5e1;
+    }
+
+    .scrolly-container {
+      display: flex;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      gap: 2.5rem;
+      align-items: flex-start;
+    }
+
+    .narrative-col {
+      flex: 1;
+      max-width: 480px;
+      padding-bottom: 25vh;
+    }
+
+    .step {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-left: 5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 1.75rem;
+      margin-bottom: 50vh;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      opacity: 0.45;
+      transform: translateY(8px);
+      transition: all 0.35s ease;
+    }
+
+    .step:first-child {
+      margin-top: 4vh;
+    }
+
+    .step:last-child {
+      margin-bottom: 10vh;
+    }
+
+    .step.active {
+      opacity: 1;
+      border-left-color: var(--amber);
+      transform: translateY(0);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+    }
+
+    .step-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #b45309;
+      background: #fef3c7;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      margin-bottom: 0.75rem;
+    }
+
+    .step h2 {
+      font-size: 1.35rem;
+      margin-bottom: 0.75rem;
+      color: #0f172a;
+    }
+
+    .step p {
+      margin-bottom: 1rem;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .equation-box {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 1.12rem;
+      text-align: center;
+      margin: 1rem 0;
+      color: #0f172a;
+    }
+
+    .rxn-arrow {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.45rem;
+      line-height: 1.1;
+    }
+
+    .rxn-enzyme {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #b45309;
+      margin-bottom: -2px;
+    }
+
+    .rxn-shaft {
+      font-size: 1.25rem;
+      color: #0f172a;
+    }
+
+    .visual-col {
+      flex: 1.35;
+      position: sticky;
+      top: 1.5rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.07);
+    }
+
+    .vis-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .vis-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #0f172a;
+    }
+
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .metric-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #b45309;
+      font-variant-numeric: tabular-nums;
+    }
+
+    canvas {
+      width: 100%;
+      height: 390px;
+      display: block;
+      background: #ffffff;
+      border-radius: 8px;
+    }
+
+    .controls-panel {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .controls-panel.visible {
+      display: grid;
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--text-main);
+    }
+
+    .control-group input[type="range"] {
+      width: 100%;
+      accent-color: #d97706;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.8rem;
+      color: #64748b;
+      border-top: 1px solid var(--border);
+      background: #f1f5f9;
+    }
+
+    @media (max-width: 900px) {
+      .scrolly-container {
+        flex-direction: column-reverse;
+      }
+      .visual-col {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        width: 100%;
+        padding: 1rem;
+      }
+      canvas {
+        height: 260px;
+      }
+      .narrative-col {
+        max-width: 100%;
+      }
+      .step {
+        margin-bottom: 35vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="index.html" class="return-btn">&larr; Return to Lab Simulations Menu</a>
+</nav>
+
+<header>
+  <h1>First-Order vs. Zero-Order Elimination</h1>
+  <p>How enzyme saturation transforms proportional drug clearance into a fixed-rate bottleneck—featuring ethanol, phenytoin, and aspirin.</p>
+</header>
+
+<div class="scrolly-container">
+  <!-- Left Scrolling Narrative -->
+  <div class="narrative-col">
+
+    <div class="step active" data-step="1">
+      <span class="step-tag">01 · Uncrowded Enzymes</span>
+      <h2>First-Order Kinetics: Plenty of Spare Enzyme Capacity</h2>
+      <p>For most therapeutic drugs, plasma concentration <strong>[C]</strong> sits far below the metabolizing enzyme's Michaelis constant (<strong>K<sub>m</sub></strong>). Most enzyme active sites are empty and waiting.</p>
+      <div class="equation-box">
+        When [C] &ll; K<sub>m</sub>: &nbsp;&nbsp; Rate = (V<sub>max</sub> / K<sub>m</sub>) &times; [C] = CL &times; [C]
+      </div>
+      <p>Because spare enzymes are abundant, doubling the drug concentration simply doubles the number of active sites occupied—removing a <strong>constant fraction</strong> per hour and producing exponential decay with a constant half-life.</p>
+    </div>
+
+    <div class="step" data-step="2">
+      <span class="step-tag">02 · The Enzyme Bottleneck</span>
+      <h2>Michaelis-Menten Saturation</h2>
+      <p>Look at the enzyme lane diagram on the right. Every metabolizing enzyme has a finite number of active sites and a maximum turnover ceiling (<strong>V<sub>max</sub></strong>).</p>
+      <div class="equation-box">
+        Rate (v) = (V<sub>max</sub> &times; [C]) / (K<sub>m</sub> + [C])
+      </div>
+      <p>Once drug molecules crowd every available active site (<strong>[C] &gg; K<sub>m</sub></strong>), extra drug molecules must wait in line. Adding more drug cannot speed up elimination—the system hits its speed limit (<strong>V<sub>max</sub></strong>).</p>
+    </div>
+
+    <div class="step" data-step="3">
+      <span class="step-tag">03 · Zero-Order Kinetics</span>
+      <h2>Constant Amount Removed Per Hour</h2>
+      <p>When enzymes are 100% saturated, elimination shifts from <strong>first-order</strong> (constant fraction/hr) to <strong>zero-order</strong> (constant amount/hr):</p>
+      <div class="equation-box">
+        When [C] &gg; K<sub>m</sub>: &nbsp;&nbsp; Rate &approx; V<sub>max</sub> (Constant mg/hr)
+      </div>
+      <p>On a standard linear concentration-time graph, zero-order elimination draws a <strong>straight downward line</strong> rather than a curve. Crucially, <strong>clearance is no longer constant</strong> (CL = V<sub>max</sub> / [C] shrinks as concentration rises), and half-life is no longer constant!</p>
+    </div>
+
+    <div class="step" data-step="4">
+      <span class="step-tag">04 · Classic Example: Ethanol</span>
+      <h2>Alcohol Metabolism (ADH Saturation)</h2>
+      <p><strong>Ethanol</strong> is the textbook example of zero-order kinetics in humans. Hepatic <strong>Alcohol Dehydrogenase (ADH)</strong> has a very low <strong>K<sub>m</sub></strong> (~0.05–0.10 g/L, or 5–10 mg/dL)—well below even a single standard drink.</p>
+      <div class="equation-box">
+        Ethanol
+        <span class="rxn-arrow">
+          <span class="rxn-enzyme">ADH (Saturated)</span>
+          <span class="rxn-shaft">&xrarr;</span>
+        </span>
+        Acetaldehyde
+        <span class="rxn-arrow">
+          <span class="rxn-enzyme">ALDH</span>
+          <span class="rxn-shaft">&xrarr;</span>
+        </span>
+        Acetate
+      </div>
+      <p>Because ADH saturates almost immediately, Blood Alcohol Concentration (BAC) falls along a straight line at roughly <strong>0.15 g/L per hour</strong> (15 mg/dL/hr), regardless of whether BAC starts at 0.80 g/L or 2.00 g/L—until BAC finally drops below K<sub>m</sub> near zero.</p>
+    </div>
+
+    <div class="step" data-step="5">
+      <span class="step-tag">05 · Clinical Danger: Mixed-Order Drugs</span>
+      <h2>Why Phenytoin &amp; High-Dose Aspirin Are Treacherous</h2>
+      <p>Drugs like <strong>phenytoin</strong> and <strong>salicylate (aspirin)</strong> exhibit <strong>capacity-limited (mixed-order) kinetics</strong> right inside their therapeutic window—their K<sub>m</sub> sits near normal clinical concentrations.</p>
+      <div class="equation-box">
+        At [C] &approx; K<sub>m</sub>: &nbsp; Small Dose Increase &rArr; Massive Spike in [C]
+      </div>
+      <p>Notice the two curves on the right: a modest 25% bump in daily dose pushes the drug across K<sub>m</sub> into enzyme saturation, causing plasma concentration to shoot disproportionately upward into toxicity.</p>
+    </div>
+
+    <div class="step" data-step="6">
+      <span class="step-tag">06 · Interactive Saturation Sandbox</span>
+      <h2>Explore V<sub>max</sub>, K<sub>m</sub>, and Starting Dose</h2>
+      <p>Use the sliders below the graph to manipulate enzyme capacity and initial concentration:</p>
+      <p>&bull; Set <strong>Initial [C<sub>0</sub>]</strong> far below <strong>K<sub>m</sub></strong>: watch the decay curve become purely exponential (first-order).<br>
+      &bull; Raise <strong>Initial [C<sub>0</sub>]</strong> far above <strong>K<sub>m</sub></strong>: watch the top portion straighten into a linear zero-order ramp until concentration falls back below the dashed <strong>K<sub>m</sub></strong> line.</p>
+    </div>
+
+  </div>
+
+  <!-- Right Sticky Visualization -->
+  <div class="visual-col">
+    <div class="vis-header">
+      <span class="vis-title" id="vis-mode-label">First-Order Decay ([C] &ll; Km)</span>
+      <span style="font-size: 0.85rem; color: #64748b;" id="vis-sub-label">Step 1 of 6</span>
+    </div>
+
+    <div class="metrics-bar">
+      <div class="metric-card">
+        <div class="metric-label">Kinetic Regime</div>
+        <div class="metric-val" id="m-regime">First-Order</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Enzyme Saturation</div>
+        <div class="metric-val" id="m-sat">12%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">V<sub>max</sub> Ceiling</div>
+        <div class="metric-val" id="m-vmax">20 mg/L/h</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">K<sub>m</sub> Threshold</div>
+        <div class="metric-val" id="m-km">100 mg/L</div>
+      </div>
+    </div>
+
+    <canvas id="kinCanvas" width="760" height="390"></canvas>
+
+    <!-- Interactive Sandbox Controls (Step 6) -->
+    <div class="controls-panel" id="sandbox-controls">
+      <div class="control-group">
+        <label><span>Initial [C<sub>0</sub>]:</span> <span id="val-c0">150 mg/L</span></label>
+        <input type="range" id="slider-c0" min="20" max="240" step="10" value="150">
+      </div>
+      <div class="control-group">
+        <label><span>Enzyme K<sub>m</sub>:</span> <span id="val-km">40 mg/L</span></label>
+        <input type="range" id="slider-km" min="10" max="150" step="10" value="40">
+      </div>
+      <div class="control-group">
+        <label><span>Max Rate V<sub>max</sub>:</span> <span id="val-vmax">18 mg/L/h</span></label>
+        <input type="range" id="slider-vmax" min="8" max="35" step="1" value="18">
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
+</footer>
+
+<script>
+const canvas = document.getElementById('kinCanvas');
+const ctx = canvas.getContext('2d');
+
+let state = {
+  step: 1,
+  c0: 25,
+  km: 150,
+  vmax: 30,
+  isEthanol: false,
+  isMixedDoseDemo: false,
+  animTime: 0
+};
+
+const mRegime = document.getElementById('m-regime');
+const mSat = document.getElementById('m-sat');
+const mVmax = document.getElementById('m-vmax');
+const mKm = document.getElementById('m-km');
+const visModeLabel = document.getElementById('vis-mode-label');
+const visSubLabel = document.getElementById('vis-sub-label');
+const sandboxControls = document.getElementById('sandbox-controls');
+
+const sliderC0 = document.getElementById('slider-c0');
+const sliderKm = document.getElementById('slider-km');
+const sliderVmax = document.getElementById('slider-vmax');
+
+function updateMetrics() {
+  const satPct = (state.c0 / (state.km + state.c0)) * 100;
+  mSat.textContent = `${satPct.toFixed(0)}%`;
+
+  if (satPct < 25) {
+    mRegime.textContent = 'First-Order';
+  } else if (satPct > 75) {
+    mRegime.textContent = 'Zero-Order';
+  } else {
+    mRegime.textContent = 'Mixed-Order';
+  }
+
+  if (state.isEthanol) {
+    mVmax.textContent = '0.15 g/L/h';
+    mKm.textContent = '0.08 g/L';
+  } else {
+    mVmax.textContent = `${state.vmax.toFixed(0)} mg/L/h`;
+    mKm.textContent = `${state.km.toFixed(0)} mg/L`;
+  }
+}
+
+function setStep(stepNum) {
+  state.step = stepNum;
+  state.isEthanol = false;
+  state.isMixedDoseDemo = false;
+  visSubLabel.textContent = `Step ${stepNum} of 6`;
+  sandboxControls.classList.remove('visible');
+
+  if (stepNum === 1) {
+    state.c0 = 30;
+    state.km = 180;
+    state.vmax = 36;
+    visModeLabel.textContent = 'First-Order Kinetics: Uncrowded Enzymes ([C] << Km)';
+  } else if (stepNum === 2) {
+    state.c0 = 180;
+    state.km = 40;
+    state.vmax = 20;
+    visModeLabel.textContent = 'Michaelis-Menten Curve: Approaching Vmax Ceiling';
+  } else if (stepNum === 3) {
+    state.c0 = 200;
+    state.km = 25;
+    state.vmax = 16;
+    visModeLabel.textContent = 'Zero-Order Linear Decay ([C] >> Km)';
+  } else if (stepNum === 4) {
+    state.isEthanol = true;
+    state.c0 = 160;
+    state.km = 8;
+    state.vmax = 15;
+    visModeLabel.textContent = 'Ethanol Metabolism: Linear BAC Drop (0.15 g/L per hr)';
+  } else if (stepNum === 5) {
+    state.isMixedDoseDemo = true;
+    state.c0 = 160;
+    state.km = 50;
+    state.vmax = 20;
+    visModeLabel.textContent = 'Mixed-Order Hazard: Small Dose Increase Near Km';
+  } else if (stepNum === 6) {
+    state.c0 = parseFloat(sliderC0.value);
+    state.km = parseFloat(sliderKm.value);
+    state.vmax = parseFloat(sliderVmax.value);
+    sandboxControls.classList.add('visible');
+    visModeLabel.textContent = 'Interactive Sandbox: Michaelis-Menten Elimination';
+  }
+
+  updateMetrics();
+}
+
+[sliderC0, sliderKm, sliderVmax].forEach(slider => {
+  slider.addEventListener('input', () => {
+    state.c0 = parseFloat(sliderC0.value);
+    state.km = parseFloat(sliderKm.value);
+    state.vmax = parseFloat(sliderVmax.value);
+    document.getElementById('val-c0').textContent = `${state.c0} mg/L`;
+    document.getElementById('val-km').textContent = `${state.km} mg/L`;
+    document.getElementById('val-vmax').textContent = `${state.vmax} mg/L/h`;
+    updateMetrics();
+  });
+});
+
+const steps = document.querySelectorAll('.step');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      steps.forEach(s => s.classList.remove('active'));
+      entry.target.classList.add('active');
+      const stepNum = parseInt(entry.target.getAttribute('data-step'), 10);
+      setStep(stepNum);
+    }
+  });
+}, {
+  root: null,
+  rootMargin: '-30% 0px -45% 0px',
+  threshold: 0.1
+});
+
+steps.forEach(step => observer.observe(step));
+
+function simulateMMTrajectory(c0, vmax, km, maxT = 16, steps = 200) {
+  const dt = maxT / steps;
+  let c = c0;
+  const pts = [{ t: 0, c: c }];
+  const deriv = (conc) => -(vmax * Math.max(0, conc)) / (km + Math.max(0, conc));
+
+  for (let i = 1; i <= steps; i++) {
+    const k1 = deriv(c);
+    const k2 = deriv(c + 0.5 * dt * k1);
+    const k3 = deriv(c + 0.5 * dt * k2);
+    const k4 = deriv(c + dt * k3);
+    c = Math.max(0, c + (dt / 6) * (k1 + 2 * k2 + 2 * k3 + k4));
+    pts.push({ t: i * dt, c: c });
+  }
+  return pts;
+}
+
+function drawEnzymeLanes(x, y, w, h, animPhase) {
+  ctx.fillStyle = '#f8fafc';
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Enzyme Active Sites', x + w / 2, y + 20);
+
+  const satFrac = state.c0 / (state.km + state.c0);
+  const numEnzymes = 5;
+  const occupiedCount = Math.round(satFrac * numEnzymes);
+
+  const slotStartY = y + 40;
+  const slotGap = (h - 60) / numEnzymes;
+
+  for (let i = 0; i < numEnzymes; i++) {
+    const sy = slotStartY + i * slotGap;
+    const isBusy = i < occupiedCount;
+
+    ctx.strokeStyle = isBusy ? '#d97706' : '#0f766e';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x + w * 0.62, sy + 12, 11, Math.PI * 0.25, Math.PI * 1.75);
+    ctx.stroke();
+
+    if (isBusy) {
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.arc(x + w * 0.62, sy + 12, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      const exitX = x + w * 0.62 + 16 + ((animPhase * 28 + i * 7) % 26);
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.arc(exitX, sy + 12, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const queueCount = Math.min(18, Math.round((state.c0 / 240) * 18));
+  ctx.fillStyle = '#2563eb';
+  for (let q = 0; q < queueCount; q++) {
+    const col = q % 3;
+    const row = Math.floor(q / 3);
+    const qx = x + 18 + col * 13 + Math.sin(animPhase * 3 + q) * 2;
+    const qy = slotStartY + 12 + row * 28 + Math.cos(animPhase * 2.5 + q) * 2;
+    ctx.beginPath();
+    ctx.arc(qx, qy, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '11px sans-serif';
+  ctx.fillText(satFrac > 0.75 ? 'BOTTLENECK (Vmax)' : 'Spare Capacity', x + w / 2, y + h - 10);
+}
+
+function drawMainGraph(gx, gy, gw, gh, animPhase) {
+  if (state.step === 2) {
+    const maxC = 250;
+    const maxV = 30;
+
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    for (let v = 0; v <= maxV; v += 5) {
+      const py = gy + gh - (v / maxV) * gh;
+      ctx.beginPath();
+      ctx.moveTo(gx, py);
+      ctx.lineTo(gx + gw, py);
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${v}`, gx - 8, py + 4);
+    }
+
+    for (let c = 0; c <= maxC; c += 50) {
+      const px = gx + (c / maxC) * gw;
+      ctx.beginPath();
+      ctx.moveTo(px, gy);
+      ctx.lineTo(px, gy + gh);
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${c}`, px, gy + gh + 16);
+    }
+
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Plasma Drug Concentration [C] (mg/L)', gx + gw / 2, gy + gh + 36);
+
+    ctx.save();
+    ctx.translate(gx - 38, gy + gh / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('Elimination Rate v (mg/L/hr)', 0, 0);
+    ctx.restore();
+
+    const vmaxY = gy + gh - (state.vmax / maxV) * gh;
+    ctx.strokeStyle = '#dc2626';
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(gx, vmaxY);
+    ctx.lineTo(gx + gw, vmaxY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#dc2626';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(`Vmax Ceiling = ${state.vmax} mg/L/hr`, gx + gw - 8, vmaxY - 6);
+
+    const kmX = gx + (state.km / maxC) * gw;
+    const halfVmaxY = gy + gh - ((state.vmax * 0.5) / maxV) * gh;
+    ctx.strokeStyle = '#0f766e';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(kmX, gy + gh);
+    ctx.lineTo(kmX, halfVmaxY);
+    ctx.lineTo(gx, halfVmaxY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#0f766e';
+    ctx.textAlign = 'left';
+    ctx.fillText(`Km = ${state.km} mg/L (50% Vmax)`, kmX + 6, halfVmaxY + 14);
+
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 150; i++) {
+      const c = (i / 150) * maxC;
+      const v = (state.vmax * c) / (state.km + c);
+      const px = gx + (c / maxC) * gw;
+      const py = gy + gh - (v / maxV) * gh;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('First-Order Zone', gx + 12, gy + gh - 35);
+    ctx.fillText('Zero-Order Plateau', gx + gw - 125, vmaxY + 18);
+    return;
+  }
+
+  const maxT = 16;
+  const maxC = 250;
+
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  for (let c = 0; c <= maxC; c += 50) {
+    const py = gy + gh - (c / maxC) * gh;
+    ctx.beginPath();
+    ctx.moveTo(gx, py);
+    ctx.lineTo(gx + gw, py);
+    ctx.stroke();
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'right';
+    const labelTxt = state.isEthanol ? (c / 100).toFixed(2) : `${c}`;
+    ctx.fillText(labelTxt, gx - 8, py + 4);
+  }
+
+  for (let t = 0; t <= maxT; t += 2) {
+    const px = gx + (t / maxT) * gw;
+    ctx.beginPath();
+    ctx.moveTo(px, gy);
+    ctx.lineTo(px, gy + gh);
+    ctx.stroke();
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${t}h`, px, gy + gh + 16);
+  }
+
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Time (hours)', gx + gw / 2, gy + gh + 36);
+
+  ctx.save();
+  ctx.translate(gx - 42, gy + gh / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(state.isEthanol ? 'Blood Alcohol Conc (g/L)' : 'Plasma Concentration (mg/L)', 0, 0);
+  ctx.restore();
+
+  if (state.km <= maxC) {
+    const kmY = gy + gh - (state.km / maxC) * gh;
+    ctx.strokeStyle = '#0f766e';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(gx, kmY);
+    ctx.lineTo(gx + gw, kmY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#0f766e';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'right';
+    const kmLabel = state.isEthanol ? 'ADH Km (~0.08 g/L)' : `Enzyme Km = ${state.km} mg/L`;
+    ctx.fillText(kmLabel, gx + gw - 8, kmY - 6);
+  }
+
+  if (state.isMixedDoseDemo) {
+    ctx.strokeStyle = '#0f766e';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    for (let i = 0; i <= 150; i++) {
+      const t = (i / 150) * maxT;
+      const c = 35 * (1 - Math.exp(-0.35 * t));
+      const px = gx + (t / maxT) * gw;
+      const py = gy + gh - (c / maxC) * gh;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    let cRunaway = 0;
+    const dt = maxT / 150;
+    const rinHigh = 18.5;
+    for (let i = 0; i <= 150; i++) {
+      const t = i * dt;
+      const px = gx + (t / maxT) * gw;
+      const py = gy + gh - (Math.min(maxC, cRunaway) / maxC) * gh;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+      const elim = (state.vmax * cRunaway) / (state.km + cRunaway);
+      cRunaway += dt * (rinHigh - elim);
+    }
+    ctx.stroke();
+
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#0f766e';
+    ctx.fillText('Standard Dose (Below Km): Safe Plateau', gx + 12, gy + gh - 45);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillText('+25% Dose (Saturates Km): Toxic Accumulation!', gx + 12, gy + 24);
+    return;
+  }
+
+  const pts = simulateMMTrajectory(state.c0, state.vmax, state.km, maxT, 160);
+
+  ctx.strokeStyle = state.step === 1 ? '#2563eb' : '#d97706';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  pts.forEach((pt, idx) => {
+    const px = gx + (pt.t / maxT) * gw;
+    const py = gy + gh - (Math.min(maxC, pt.c) / maxC) * gh;
+    if (idx === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  });
+  ctx.stroke();
+
+  if (state.isEthanol) {
+    const legalY = gy + gh - (50 / maxC) * gh;
+    ctx.strokeStyle = '#dc2626';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(gx, legalY);
+    ctx.lineTo(gx + gw, legalY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#dc2626';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('0.50 g/L Driving Limit (~7.3 hrs to clear from 1.60 g/L)', gx + 10, legalY - 6);
+  }
+
+  const idx = Math.floor(((animPhase * 22) % pts.length));
+  const activePt = pts[idx];
+  const tx = gx + (activePt.t / maxT) * gw;
+  const ty = gy + gh - (Math.min(maxC, activePt.c) / maxC) * gh;
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = state.step === 1 ? '#2563eb' : '#d97706';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(tx, ty, 5.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+}
+
+function renderLoop(timestamp) {
+  state.animTime = timestamp * 0.001;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  drawEnzymeLanes(18, 35, 165, 295, state.animTime);
+  drawMainGraph(245, 35, 490, 295, state.animTime);
+
+  requestAnimationFrame(renderLoop);
+}
+
+setStep(1);
+requestAnimationFrame(renderLoop);
+</script>
+</body>
+</html>
