@@ -1,0 +1,112 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pharmacology Lab Simulations</title>
+<style>
+:root{color-scheme:light;--ink:#182438;--muted:#637285;--blue:#24599b;--line:#dde4eb;--wash:#f4f7f9}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1060px;margin:auto;padding:44px 26px 64px}
+header{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:28px}
+h1{font-size:clamp(29px,4vw,40px);letter-spacing:-.035em;line-height:1.16;margin:0 0 8px;font-weight:700}
+header p{color:var(--muted);margin:0}
+.search{margin-top:22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+input{width:min(100%,420px);padding:12px 15px;border:1px solid #bfcbd7;border-radius:7px;font:inherit;background:white;color:var(--ink)}
+#count{color:var(--muted);font-size:14px;margin:0}
+section{margin:0 0 30px}h2{font-size:20px;font-weight:650;margin:0 0 12px;color:#344964}
+ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+li{display:flex;align-items:center;gap:10px;background:var(--wash);border:1px solid #e8edf1;border-radius:7px;padding:5px 12px 5px 0}
+li:hover{background:#edf2f6}a{color:var(--blue);font-weight:600;text-decoration:none;flex:1;min-width:0;overflow-wrap:anywhere;padding:12px 16px}
+a:hover{text-decoration:underline}button{flex-shrink:0;font:inherit;font-size:13px;cursor:pointer;border:1px solid #ccd7e1;border-radius:5px;background:white;color:#385570;padding:7px 11px}
+button:hover{background:#e1ebf5}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #6496ce;outline-offset:3px}
+#empty{color:var(--muted);margin-top:24px}
+[hidden]{display:none!important}
+@media(max-width:500px){main{padding:28px 16px 40px}li{padding-right:8px}a{padding:12px}button{padding:6px 8px}}
+</style>
+</head>
+<body>
+<main id="main" data-base="{{ '/' | relative_url | escape }}">
+<header>
+<h1>Pharmacology Lab Simulations</h1>
+<p>Interactive teaching resources</p>
+<div class="search"><input id="search" type="search" placeholder="Search simulations…" aria-label="Search simulations"><p id="count" role="status"></p></div>
+</header>
+<ul id="source">
+{% for file in site.static_files %}
+  {% assign ext = file.extname | downcase %}
+  {% if ext == '.html' or ext == '.htm' %}
+    <li><a data-path="{{ file.path | escape }}" href="{{ file.path | relative_url | escape }}">{{ file.basename | escape }}</a></li>
+  {% endif %}
+{% endfor %}
+{% for pg in site.html_pages %}
+  {% unless pg.url == '/' or pg.url == '/index.html' or pg.url == '/404.html' %}
+    <li><a data-path="{{ pg.url | escape }}" href="{{ pg.url | relative_url | escape }}">{{ pg.title | default: pg.name | escape }}</a></li>
+  {% endunless %}
+{% endfor %}
+</ul>
+<div id="groups"></div>
+<p id="empty" hidden>No simulations found. Add HTML simulations to the repository and they will appear here after publication.</p>
+<noscript>Enable JavaScript for topic grouping, search and Copy link buttons.</noscript>
+</main>
+<script>
+'use strict';
+const groups=[
+ ['Pharmacokinetics', /pharmacokinetic|(?:^|\W)pk(?:\W|$)|clearance|distribution|(?:^|\W)vd(?:\W|$)|where does the drug go|steady state|maintenance|loading dose|ion trap|ionis|henderson|hasselbalch|renal excretion|routes? of administration|bioavailability|first pass|elimination|half life|absorption|(?:^|\W)css(?:\W|$)/i],
+ ['Receptor pharmacology', /receptor occupancy|competitive antagon|ligand binding|dose response|concentration response|receptor binding/i],
+ ['Autonomic pharmacology', /adrenoceptor|adrenergic|adrenaline|noradrenaline|anaphylaxis|autonomic|sympathetic|parasympathetic|cholinergic/i],
+ ['Cardiovascular pharmacology', /heart|arrhythmia|cardiac|cardiovascular|ecg|atrial fibrillation|antiplatelet|low dose aspirin|nitroglycerin|(?:^|\W)gtn(?:\W|$)/i],
+ ['Analgesics and inflammation', /cox|nsaid|opioid|codeine|heroin|analges|pain|corticosteroid|inflamm|aspirin|cannabinoid/i],
+ ['Cancer pharmacology', /cancer|anticancer|oncolog|srb|cell viability|cell growth|growth rate|gr metric|alectinib|taxane|platinum|checkpoint|h3122|h2228|(?:^|\W)alk(?:\W|$)|egfr/i],
+ ['Evidence-based medicine', /evidence|appraisal|systematic review|meta analysis|trial appraisal|(?:^|\W)ebm(?:\W|$)|prisma|critical review/i],
+ ['Other simulations', /./]
+];
+const aliases={
+ 'cox1 gums and stomach':'COX-1: Gums and Stomach',
+ 'cox2 injury and corticosteroids':'COX-2: Injury and Corticosteroids',
+ 'clearance scrollytelling':'Drug Clearance: Interactive Scrollytelling',
+ 'clearance virtual lab':'Virtual PK Lab: Individualised Drug Clearance',
+ 'where does the drug go':'Where Does the Drug Go?',
+ 'adrenoceptor lab':'Adrenoceptor Lab'
+};
+function basename(path){return path.split('/').filter(Boolean).pop()||''}
+function cleanName(path){return basename(path).replace(/\.html?$/i,'').replace(/(?:\s*\(\d+\))+\s*$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim()}
+function isSimulation(path){return /\.html?$/i.test(path)&& !/^(?:index|404)(?:\s*\(\d+\))*\.html?$/i.test(basename(path))}
+function titleFor(path){let n=cleanName(path);return aliases[n.toLowerCase()]||n.replace(/\b\w/g,c=>c.toUpperCase()).replace(/\b(?:Srb|Nsaid|Cox|Ec[g]|Gtn|Pk|Vd|Css|Alk|Egfr|Ebm|Prisma|Gr|Cns|Pns)\b/g,c=>({Vd:'Vd',Css:'Css'}[c]||c.toUpperCase()))}
+function groupFor(path){let t=path.replace(/[_-]+/g,' ');return groups.find(([,pattern])=>pattern.test(t))?.[0]||'Other simulations'}
+function urlFor(path,base){return new URL(path.split('/').filter(Boolean).map(encodeURIComponent).join('/'),base).href}
+const source=document.getElementById('source'), output=document.getElementById('groups');
+const base=new URL(document.getElementById('main').dataset.base,location.origin);
+const items=[]; const seen=new Set();
+for(const a of source.querySelectorAll('a[data-path]')){
+ const path=a.dataset.path;if(!isSimulation(path)||seen.has(path))continue;seen.add(path);
+ items.push({path,title:titleFor(path),group:groupFor(path),url:urlFor(path,base)});
+}
+source.hidden=true;
+items.sort((a,b)=>a.title.localeCompare(b.title,'en',{numeric:true})||a.path.localeCompare(b.path));
+const search=document.getElementById('search'), count=document.getElementById('count'), empty=document.getElementById('empty');
+function display(){
+ output.replaceChildren();const q=search.value.trim().toLowerCase();
+ const matched=items.filter(x=>!q||(x.title+' '+x.group+' '+x.path).toLowerCase().includes(q));
+ for(const [name] of groups){
+  const subset=matched.filter(x=>x.group===name);if(!subset.length)continue;
+  const section=document.createElement('section'),heading=document.createElement('h2'),list=document.createElement('ul');
+  heading.textContent=name;section.append(heading,list);
+  for(const x of subset){
+   const li=document.createElement('li'),a=document.createElement('a'),btn=document.createElement('button');
+   a.href=x.url;a.textContent=x.title;a.title=x.path;btn.type='button';btn.textContent='Copy link';btn.setAttribute('aria-label','Copy link to '+x.title);
+   btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(x.url);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy link',1600)}catch{window.prompt('Copy this link:',x.url)}});
+   li.append(a,btn);list.append(li);
+  }
+  output.append(section);
+ }
+ count.textContent=matched.length+' simulation'+(matched.length===1?'':'s')+(q?' found':'');
+ empty.hidden=matched.length!==0;empty.textContent=q?'No simulations match your search.':'No simulations found. Add HTML simulations to the repository and they will appear here after publication.';
+}
+search.addEventListener('input',display);display();
+</script>
+</body>
+</html>
