@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Henderson&ndash;Hasselbalch Equilibrium &amp; Membrane Partitioning</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --accent: #0e7490;
+      --accent-light: #cffafe;
+      --secondary: #2563eb;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.65;
+    }
+
+    .top-nav {
+      background: #0f172a;
+      padding: 0.75rem 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .return-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      transition: background 0.2s ease;
+    }
+
+    .return-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #155e75 100%);
+      color: white;
+      padding: 3rem 2rem 3.5rem 2rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.3rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      max-width: 740px;
+      margin: 0 auto;
+      color: #cbd5e1;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3rem 1.5rem;
+      display: grid;
+      gap: 2rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.07);
+    }
+
+    .vis-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .vis-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #0f172a;
+    }
+
+    .step-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      margin-bottom: 0.6rem;
+    }
+
+    .card h2 {
+      font-size: 1.35rem;
+      margin-bottom: 0.6rem;
+      color: #0f172a;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .equation-box {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 1.12rem;
+      text-align: center;
+      margin: 1rem 0;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .equation-box .eq-small {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .mode-btn, .preset-btn, .hdr-btn {
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      color: #334155;
+      padding: 0.42rem 0.8rem;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .mode-btn:hover, .preset-btn:hover, .hdr-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .hdr-btn.pinned {
+      background: #475569;
+      border-color: #475569;
+      color: #ffffff;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .field-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .control-group {
+      margin-bottom: 1rem;
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--text-main);
+    }
+
+    .control-group label span:last-child {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .control-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .metrics-bar.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .metric-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .metric-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    canvas {
+      width: 100%;
+      height: 320px;
+      display: block;
+      background: #ffffff;
+      border-radius: 8px;
+    }
+
+    canvas.bilayer {
+      height: 230px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-top: 1rem;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+    }
+
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      margin-right: 0.4rem;
+      background: var(--accent);
+      vertical-align: -1px;
+    }
+
+    .legend span.ion::before { background: #2563eb; }
+    .legend span.neutral::before { background: #0f766e; }
+    .legend span.pinned::before { background: #94a3b8; }
+
+    .nephron-wrap {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem;
+    }
+
+    .nephron-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .hint {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      background: #f1f5f9;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      padding: 0.7rem 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .panel { display: none; }
+    .panel.visible { display: block; }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.8rem;
+      color: #64748b;
+      border-top: 1px solid var(--border);
+      background: #f1f5f9;
+    }
+
+    @media (max-width: 900px) {
+      header { padding: 2.25rem 1.25rem 2.5rem 1.25rem; }
+      header h1 { font-size: 1.8rem; }
+      main { padding: 1.25rem 1rem 2rem 1rem; }
+      .split { grid-template-columns: 1fr; gap: 1.25rem; }
+      .metrics-bar, .metrics-bar.three { grid-template-columns: repeat(2, 1fr); }
+      canvas { height: 260px; }
+      canvas.bilayer { height: 200px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="index.html" class="return-btn">&larr; Return to Lab Simulations Menu</a>
+</nav>
+
+<header>
+  <h1>Henderson&ndash;Hasselbalch Equilibrium &amp; Membrane Partitioning</h1>
+  <p>Only the unionised species crosses a lipid bilayer. Set a p<i>K</i><sub>a</sub> and an ambient pH, then watch where the molecule ends up in the stomach and in the renal tubule.</p>
+</header>
+
+<main>
+
+  <!-- ===================== PANEL 1 ===================== -->
+  <section class="card">
+    <span class="step-tag">01 &middot; The Equilibrium</span>
+    <h2>Live Henderson&ndash;Hasselbalch &amp; Ionisation</h2>
+    <p>A monoprotic weak electrolyte exists as two interconverting species. The ratio is fixed by the difference between the ambient pH and the compound&rsquo;s p<i>K</i><sub>a</sub> &mdash; nothing else. One pH unit either side of the p<i>K</i><sub>a</sub> changes that ratio tenfold.</p>
+
+    <div class="split">
+      <div>
+        <div class="field-label">Species</div>
+        <div class="mode-bar" id="type-bar">
+          <button class="mode-btn active" type="button" data-type="acid">Weak acid &nbsp;HA &#8652; H&#8314; + A&#8315;</button>
+          <button class="mode-btn" type="button" data-type="base">Weak base &nbsp;BH&#8314; &#8652; H&#8314; + B</button>
+        </div>
+
+        <div class="field-label">Teaching presets</div>
+        <div class="preset-row" id="preset-row"></div>
+
+        <div class="control-group">
+          <label><span>Compound p<i>K</i><sub>a</sub></span> <span id="val-pka">3.50</span></label>
+          <input type="range" id="slider-pka" min="1" max="11" step="0.1" value="3.5">
+        </div>
+
+        <div class="control-group">
+          <label><span>Ambient compartment pH</span> <span id="val-ph">1.50</span></label>
+          <input type="range" id="slider-ph" min="1" max="8.5" step="0.1" value="1.5">
+        </div>
+
+        <button class="hdr-btn" id="pin-btn" type="button" style="width:100%">Pin baseline curve</button>
+        <p class="hint" style="margin-top:1rem;margin-bottom:0">
+          Pin a curve, then switch preset to overlay a second compound as a grey dashed reference.
+          The p<i>K</i><sub>a</sub> and species chosen here feed both panels below.
+        </p>
+      </div>
+
+      <div>
+        <div class="metrics-bar">
+          <div class="metric-card">
+            <div class="metric-label">pH &minus; p<i>K</i><sub>a</sub></div>
+            <div class="metric-val" id="m-delta">&minus;2.00</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Unionised (lipid&#8209;soluble)</div>
+            <div class="metric-val" id="m-unionised">99.0%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Ionised (water&#8209;soluble)</div>
+            <div class="metric-val" id="m-ionised">1.0%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label" id="m-ratio-label">[A&#8315;] : [HA]</div>
+            <div class="metric-val" id="m-ratio">1 : 100</div>
+          </div>
+        </div>
+
+        <div class="equation-box" id="eq-box">&nbsp;</div>
+
+        <canvas id="curveCanvas" height="320"></canvas>
+        <div class="legend">
+          <span class="neutral">% unionised vs pH</span>
+          <span class="ion">Ambient pH crosshair</span>
+          <span class="pinned">Pinned baseline</span>
+        </div>
+
+        <canvas id="bilayerCanvas" class="bilayer" height="230"></canvas>
+        <div class="legend">
+          <span class="neutral">Unionised &mdash; partitions into the bilayer and crosses</span>
+          <span class="ion">Ionised &mdash; hydrated, rebounds into the aqueous phase</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PANEL 2 ===================== -->
+  <section class="card">
+    <span class="step-tag">02 &middot; Two Compartments</span>
+    <h2>pH Partitioning: Gastric Lumen and Renal Tubule</h2>
+    <p>Whenever a membrane separates two compartments of different pH, the unionised species equilibrates across it while the ionised species cannot. The result is an unequal total concentration on either side &mdash; ion trapping.</p>
+
+    <div class="mode-bar" id="sim-bar">
+      <button class="mode-btn active" type="button" data-sim="gi">Mode A &middot; GI dissolution &amp; absorption</button>
+      <button class="mode-btn" type="button" data-sim="renal">Mode B &middot; Renal tubular partitioning</button>
+    </div>
+
+    <!-- ---------- Mode A ---------- -->
+    <div class="panel visible" id="panel-gi">
+      <div class="split">
+        <div>
+          <div class="field-label">Acid-suppression profile</div>
+          <div class="mode-bar" id="profile-bar">
+            <button class="mode-btn active" type="button" data-profile="baseline">Baseline &middot; pH 1.5</button>
+            <button class="mode-btn" type="button" data-profile="antacid">Short-acting antacid &middot; ~2 h</button>
+            <button class="mode-btn" type="button" data-profile="h2">H&#8322;-receptor blocker &middot; ~10 h</button>
+            <button class="mode-btn" type="button" data-profile="ppi">Proton pump inhibitor &middot; ~24 h</button>
+          </div>
+
+          <div class="control-group">
+            <label><span>Drug administered at</span> <span id="val-dose-t">0.0 h</span></label>
+            <input type="range" id="slider-dose-t" min="0" max="22" step="0.5" value="0">
+          </div>
+
+          <p class="hint" style="margin-bottom:0">
+            The suppressant is taken at t = 0 h. Slide the administration time of the
+            <em>study drug</em> to see how much of the gastric pH window it meets. Relative absorption is a
+            teaching index over a 2&nbsp;h absorption window, referenced to the untreated stomach.
+          </p>
+        </div>
+
+        <div>
+          <div class="metrics-bar">
+            <div class="metric-card">
+              <div class="metric-label">Gastric pH at dosing</div>
+              <div class="metric-val" id="m-gast-ph">1.50</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Unionised in lumen</div>
+              <div class="metric-val" id="m-gast-un">99.0%</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label" id="m-auc-acid-label">Rel. absorption &middot; weak acid</div>
+              <div class="metric-val" id="m-auc-acid">100%</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label" id="m-auc-base-label">Rel. absorption &middot; weak base</div>
+              <div class="metric-val" id="m-auc-base">100%</div>
+            </div>
+          </div>
+
+          <canvas id="giCanvas" height="320"></canvas>
+          <div class="legend">
+            <span class="neutral">Selected profile</span>
+            <span class="pinned">Other profiles</span>
+            <span class="ion">2 h absorption window</span>
+          </div>
+
+          <div class="equation-box">
+            Weak acid absorbed from the stomach &nbsp;&prop;&nbsp; f<sub>unionised</sub> = 1 / (1 + 10<sup>pH&minus;p<i>K</i>a</sup>)
+            <span class="eq-small">A weak base must first <em>ionise</em> to dissolve in gastric fluid, so raising gastric pH removes the dissolution step on which its absorption depends.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- Mode B ---------- -->
+    <div class="panel" id="panel-renal">
+      <div class="split">
+        <div>
+          <div class="control-group">
+            <label><span>Tubular urine pH</span> <span id="val-urine-ph">5.50</span></label>
+            <input type="range" id="slider-urine-ph" min="4.5" max="8.2" step="0.1" value="5.5">
+          </div>
+
+          <div class="equation-box" style="font-size:1rem">
+            Peritubular blood pH = 7.40 (fixed)
+            <span class="eq-small">Glomerular filtration is independent of pH; what the tubule does next is not.</span>
+          </div>
+
+          <p class="hint" style="margin-bottom:0">
+            Only the unionised fraction in tubular fluid can diffuse back across the tubular epithelium into
+            the peritubular capillary. Alkalinising the urine traps a weak acid as its anion, so it stays in
+            the lumen and is excreted. Acidifying it does the same for a weak base.
+          </p>
+        </div>
+
+        <div>
+          <div class="metrics-bar">
+            <div class="metric-card">
+              <div class="metric-label">Unionised in tubular fluid</div>
+              <div class="metric-val" id="m-ren-un">0.99%</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Passively reabsorbed</div>
+              <div class="metric-val" id="m-ren-reab">0.9%</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Renal elimination k<sub>e</sub></div>
+              <div class="metric-val" id="m-ren-ke">0.198 h&#8315;&sup1;</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Elimination t<sub>&frac12;</sub></div>
+              <div class="metric-val" id="m-ren-thalf">3.5 h</div>
+            </div>
+          </div>
+
+          <div class="nephron-wrap">
+            <svg class="nephron-svg" viewBox="0 0 760 330" role="img" aria-label="Schematic nephron showing tubular lumen, peritubular capillary, reabsorption arrows and excretion">
+              <defs>
+                <marker id="arrow-reab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"></path>
+                </marker>
+                <marker id="arrow-exc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"></path>
+                </marker>
+                <marker id="arrow-filt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"></path>
+                </marker>
+              </defs>
+
+              <!-- Glomerulus -->
+              <circle cx="92" cy="62" r="34" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"></circle>
+              <text x="92" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Glomerulus</text>
+              <text x="92" y="74" text-anchor="middle" font-size="11" fill="#64748b">filtration</text>
+              <line x1="128" y1="62" x2="196" y2="62" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-filt)"></line>
+
+              <!-- Tubular lumen -->
+              <rect x="200" y="36" width="150" height="258" rx="12" fill="#dbeafe" stroke="#93c5fd" stroke-width="1.5"></rect>
+              <text x="275" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Tubular lumen (urine)</text>
+              <text x="275" y="62" text-anchor="middle" font-size="12" fill="#1e3a8a">pH <tspan id="svg-urine-ph" font-weight="700">5.50</tspan></text>
+              <text x="275" y="82" text-anchor="middle" font-size="11" fill="#1d4ed8"><tspan id="svg-ion-pct" font-weight="700">99.01</tspan>% ionised &mdash; trapped</text>
+
+              <!-- Peritubular capillary -->
+              <rect x="470" y="36" width="150" height="258" rx="12" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"></rect>
+              <text x="545" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">Peritubular capillary</text>
+              <text x="545" y="62" text-anchor="middle" font-size="12" fill="#991b1b">blood pH 7.40</text>
+
+              <!-- Reabsorption arrows (lumen to blood) -->
+              <g id="reab-group">
+                <line id="reab1" x1="352" y1="130" x2="468" y2="130" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-reab)"></line>
+                <line id="reab2" x1="352" y1="180" x2="468" y2="180" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-reab)"></line>
+                <line id="reab3" x1="352" y1="230" x2="468" y2="230" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-reab)"></line>
+              </g>
+              <text x="410" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">passive reabsorption</text>
+              <text x="410" y="252" text-anchor="middle" font-size="11" fill="#0f766e"><tspan id="svg-reab-pct" font-weight="700">0.9</tspan>% of filtered drug</text>
+
+              <!-- Excretion -->
+              <line id="exc-arrow" x1="275" y1="298" x2="275" y2="316" stroke="#2563eb" stroke-width="4" marker-end="url(#arrow-exc)"></line>
+              <text x="296" y="316" font-size="11" font-weight="700" fill="#1d4ed8">Excreted: <tspan id="svg-exc-pct">99.1</tspan>%</text>
+              <text x="92" y="150" text-anchor="middle" font-size="11" fill="#64748b">Ion trapping ratio</text>
+              <text x="92" y="172" text-anchor="middle" font-size="16" font-weight="700" fill="#0e7490" id="svg-trap">1 : 79</text>
+              <text x="92" y="192" text-anchor="middle" font-size="10" fill="#94a3b8">urine : blood</text>
+            </svg>
+          </div>
+
+          <div class="equation-box" style="margin-bottom:0">
+            k<sub>e</sub> = k<sub>filtration</sub> &times; (1 &minus; R<sub>max</sub> &middot; f<sub>unionised</sub>)
+            <span class="eq-small">k<sub>filtration</sub> = 0.20 h&#8315;&sup1; and R<sub>max</sub> = 0.95 are fixed teaching constants, so only the ionisation term moves.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
+</footer>
+
+<script>
+'use strict';
+
+/* ------------------------------------------------------------------ *
+ * Shared state
+ * ------------------------------------------------------------------ */
+var PRESETS = [
+  { key: 'aspirin',       name: 'Aspirin',       type: 'acid', pka: 3.5, ph: 1.5 },
+  { key: 'phenobarbital', name: 'Phenobarbital', type: 'acid', pka: 7.4, ph: 7.4 },
+  { key: 'gefitinib',     name: 'Gefitinib',     type: 'base', pka: 5.4, ph: 1.5 },
+  { key: 'ketoconazole',  name: 'Ketoconazole',  type: 'base', pka: 6.5, ph: 1.5 },
+  { key: 'ephedrine',     name: 'Ephedrine',     type: 'base', pka: 9.6, ph: 7.4 }
+];
+
+var S = {
+  type: 'acid',
+  pka: 3.5,
+  ph: 1.5,
+  label: 'Aspirin',
+  sim: 'gi',
+  profile: 'baseline',
+  doseT: 0,
+  urinePh: 5.5
+};
+
+var pinned = null;
+
+/* Fraction unionised (0 to 1) for a monoprotic weak electrolyte. */
+function fracUnionised(type, pka, ph) {
+  if (type === 'acid') {
+    // HA is the unionised form: [A-]/[HA] = 10^(pH - pKa)
+    return 1 / (1 + Math.pow(10, ph - pka));
+  }
+  // B is the unionised form: [B]/[BH+] = 10^(pH - pKa)
+  return 1 / (1 + Math.pow(10, pka - ph));
+}
+
+function el(id) { return document.getElementById(id); }
+
+function fmtPct(p) {
+  if (p >= 99.99 && p < 100) return p.toFixed(4) + '%';
+  if (p >= 1) return p.toFixed(1) + '%';
+  if (p >= 0.01) return p.toFixed(3) + '%';
+  if (p === 0) return '0%';
+  return p.toExponential(2) + '%';
+}
+
+function fmtRatio(r) {
+  if (!isFinite(r)) return '\u221e : 1';
+  if (r >= 1) return (r >= 1000 ? Math.round(r).toLocaleString('en-NZ') : r.toFixed(r >= 100 ? 0 : 1)) + ' : 1';
+  var inv = 1 / r;
+  return '1 : ' + (inv >= 1000 ? Math.round(inv).toLocaleString('en-NZ') : inv.toFixed(inv >= 100 ? 0 : 1));
+}
+
+/* Canvas sizing that respects device pixel ratio. */
+function fitCanvas(canvas) {
+  var ctx = canvas.getContext('2d');
+  var scale = Math.min(window.devicePixelRatio || 1, 2);
+  var w = canvas.clientWidth || 700;
+  var h = canvas.clientHeight || 320;
+  if (canvas.width !== Math.round(w * scale) || canvas.height !== Math.round(h * scale)) {
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+  }
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx: ctx, w: w, h: h };
+}
+
+function drawFrame(ctx, gx, gy, gw, gh) {
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(gx, gy, gw, gh);
+}
+
+/* ------------------------------------------------------------------ *
+ * Panel 1: ionisation curve
+ * ------------------------------------------------------------------ */
+var curveCanvas = el('curveCanvas');
+
+function drawCurve() {
+  var f = fitCanvas(curveCanvas);
+  var ctx = f.ctx;
+  var gx = 58, gy = 24, gw = f.w - 78, gh = f.h - 62;
+  if (gw < 60 || gh < 60) return;
+
+  var phMin = 0, phMax = 14;
+
+  function X(ph) { return gx + ((ph - phMin) / (phMax - phMin)) * gw; }
+  function Y(pct) { return gy + gh - (pct / 100) * gh; }
+
+  // Gridlines
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  ctx.font = '11px sans-serif';
+  ctx.fillStyle = '#64748b';
+  for (var p = 0; p <= 100; p += 20) {
+    var py = Y(p);
+    ctx.beginPath(); ctx.moveTo(gx, py); ctx.lineTo(gx + gw, py); ctx.stroke();
+    ctx.textAlign = 'right';
+    ctx.fillText(p + '%', gx - 8, py + 4);
+  }
+  for (var t = 0; t <= 14; t += 2) {
+    var px = X(t);
+    ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px, gy + gh); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillText(String(t), px, gy + gh + 16);
+  }
+
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Ambient pH', gx + gw / 2, gy + gh + 36);
+  ctx.save();
+  ctx.translate(gx - 42, gy + gh / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('% unionised', 0, 0);
+  ctx.restore();
+
+  // Pinned baseline
+  if (pinned) {
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    for (var i = 0; i <= 280; i++) {
+      var phv = phMin + (i / 280) * (phMax - phMin);
+      var yv = Y(fracUnionised(pinned.type, pinned.pka, phv) * 100);
+      if (i === 0) ctx.moveTo(X(phv), yv); else ctx.lineTo(X(phv), yv);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Live curve
+  ctx.strokeStyle = '#0f766e';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  for (var j = 0; j <= 280; j++) {
+    var ph2 = phMin + (j / 280) * (phMax - phMin);
+    var y2 = Y(fracUnionised(S.type, S.pka, ph2) * 100);
+    if (j === 0) ctx.moveTo(X(ph2), y2); else ctx.lineTo(X(ph2), y2);
+  }
+  ctx.stroke();
+
+  // pKa marker: 50% point
+  var pkaX = X(S.pka);
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(pkaX, gy); ctx.lineTo(pkaX, gy + gh); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#475569';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = S.pka > 11 ? 'right' : 'left';
+  ctx.fillText('pKa ' + S.pka.toFixed(1) + ' (50 : 50)', pkaX + (S.pka > 11 ? -6 : 6), gy + 14);
+
+  // Moving crosshair at ambient pH
+  var cx = X(S.ph);
+  var pctNow = fracUnionised(S.type, S.pka, S.ph) * 100;
+  var cy = Y(pctNow);
+  ctx.strokeStyle = '#2563eb';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(cx, gy + gh); ctx.lineTo(cx, cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(gx, cy); ctx.lineTo(cx, cy); ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#2563eb';
+  ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#1d4ed8';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = cx > gx + gw - 110 ? 'right' : 'left';
+  ctx.fillText('pH ' + S.ph.toFixed(1) + ' \u2192 ' + fmtPct(pctNow) + ' unionised',
+               cx + (cx > gx + gw - 110 ? -10 : 10), cy - 12);
+
+  drawFrame(ctx, gx, gy, gw, gh);
+}
+
+/* ------------------------------------------------------------------ *
+ * Panel 1: animated bilayer
+ * ------------------------------------------------------------------ */
+var bilayerCanvas = el('bilayerCanvas');
+var particles = [];
+var PARTICLE_N = 46;
+
+function seedParticles() {
+  particles = [];
+  for (var i = 0; i < PARTICLE_N; i++) {
+    particles.push({
+      x: Math.random(),
+      y: 0.12 + Math.random() * 0.76,
+      vx: 0.0012 + Math.random() * 0.0022,
+      wob: Math.random() * Math.PI * 2,
+      charged: false,
+      crossed: false
+    });
+  }
+  assignCharges();
+}
+
+function assignCharges() {
+  var fUn = fracUnionised(S.type, S.pka, S.ph);
+  for (var i = 0; i < particles.length; i++) {
+    particles[i].charged = (i / particles.length) >= fUn;
+  }
+}
+
+function drawBilayer(dt) {
+  var f = fitCanvas(bilayerCanvas);
+  var ctx = f.ctx;
+  var w = f.w, h = f.h;
+  if (w < 60) return;
+
+  var memX = w * 0.5;
+  var memW = Math.max(22, w * 0.045);
+
+  // Aqueous compartments
+  ctx.fillStyle = '#e0f2fe';
+  ctx.fillRect(0, 0, memX - memW / 2, h);
+  ctx.fillStyle = '#ede9fe';
+  ctx.fillRect(memX + memW / 2, 0, w - (memX + memW / 2), h);
+
+  // Bilayer core
+  ctx.fillStyle = '#fef3c7';
+  ctx.fillRect(memX - memW / 2, 0, memW, h);
+
+  // Phospholipid head groups
+  var headR = Math.max(3.4, memW * 0.17);
+  ctx.fillStyle = '#d97706';
+  for (var hy = headR + 2; hy < h; hy += headR * 2.5) {
+    ctx.beginPath(); ctx.arc(memX - memW / 2 + headR * 0.9, hy, headR, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(memX + memW / 2 - headR * 0.9, hy, headR, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillStyle = '#0369a1';
+  ctx.textAlign = 'left';
+  ctx.fillText('Aqueous compartment  \u00b7  pH ' + S.ph.toFixed(1), 10, 18);
+  ctx.fillStyle = '#5b21b6';
+  ctx.textAlign = 'right';
+  ctx.fillText('Across the membrane', w - 10, 18);
+  ctx.save();
+  ctx.translate(memX, h - 8);
+  ctx.fillStyle = '#92400e';
+  ctx.textAlign = 'center';
+  ctx.fillText('lipid bilayer', 0, 0);
+  ctx.restore();
+
+  var leftEdge = memX - memW / 2;
+  var rightEdge = memX + memW / 2;
+
+  for (var i = 0; i < particles.length; i++) {
+    var p = particles[i];
+    p.wob += dt * 2.4;
+    var px = p.x * w;
+
+    if (p.charged && !p.crossed) {
+      // Ionised: rebound off the head-group layer
+      if (px + 7 >= leftEdge && p.vx > 0) { p.vx = -Math.abs(p.vx); }
+      if (px <= 6 && p.vx < 0) { p.vx = Math.abs(p.vx); }
+    } else {
+      if (px > w + 10) {
+        // Re-enter on the left and re-equilibrate with the ambient pH
+        p.x = -0.01;
+        p.crossed = false;
+        p.vx = 0.0012 + Math.random() * 0.0022;
+        var fUn = fracUnionised(S.type, S.pka, S.ph);
+        p.charged = Math.random() >= fUn;
+        px = p.x * w;
+      }
+      if (px > rightEdge) p.crossed = true;
+    }
+
+    p.x += p.vx * dt * 60;
+    px = p.x * w;
+    var py = p.y * h + Math.sin(p.wob) * 4;
+
+    var r = 6.5;
+    if (p.charged && !p.crossed) {
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+      // Hydration shell
+      ctx.strokeStyle = 'rgba(37, 99, 235, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(px, py, r + 4, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(S.type === 'acid' ? '\u2212' : '+', px, py + 3);
+    } else {
+      ctx.fillStyle = '#0f766e';
+      ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Counts
+  var nCharged = 0;
+  for (var k = 0; k < particles.length; k++) if (particles[k].charged && !particles[k].crossed) nCharged++;
+  ctx.fillStyle = '#334155';
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(nCharged + ' of ' + particles.length + ' molecules are ionised and cannot cross',
+               w / 2, h - 24);
+}
+
+/* ------------------------------------------------------------------ *
+ * Panel 2, Mode A: gastric pH profiles
+ * ------------------------------------------------------------------ */
+var PROFILES = {
+  baseline: { name: 'Baseline (untreated)',      amp: 0.0, onset: 0.0,  plateau: 24, offset: 24,   colour: '#64748b' },
+  antacid:  { name: 'Short-acting antacid',      amp: 3.5, onset: 0.25, plateau: 1.5, offset: 2.2, colour: '#d97706' },
+  h2:       { name: 'H\u2082-receptor blocker',  amp: 3.0, onset: 1.0,  plateau: 8.0, offset: 10.5, colour: '#7c3aed' },
+  ppi:      { name: 'Proton pump inhibitor',     amp: 5.0, onset: 2.0,  plateau: 24,  offset: 26,   colour: '#be123c' }
+};
+
+var BASE_PH = 1.5;
+var FLOOR = 0.5; // pH-independent share of absorption (teaching constant)
+
+function smoothstep(x) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  return x * x * (3 - 2 * x);
+}
+
+function gastricPh(profileKey, t) {
+  var pr = PROFILES[profileKey];
+  if (!pr || pr.amp === 0) return BASE_PH;
+  var up = smoothstep(t / pr.onset);
+  var down = t <= pr.plateau ? 1 : 1 - smoothstep((t - pr.plateau) / Math.max(0.01, pr.offset - pr.plateau));
+  if (t < 0) return BASE_PH;
+  return BASE_PH + pr.amp * Math.min(up, down);
+}
+
+/* Relative absorption index over a 2 h window from the dosing time. */
+function relAbsorption(profileKey, doseT, type, pka) {
+  var steps = 60, sum = 0, ref = 0;
+  for (var i = 0; i <= steps; i++) {
+    var t = doseT + (i / steps) * 2;
+    var phNow = gastricPh(profileKey, t);
+    var fNow, fRef;
+    if (type === 'acid') {
+      // Unionised weak acid is absorbed directly from the stomach
+      fNow = fracUnionised('acid', pka, phNow);
+      fRef = fracUnionised('acid', pka, BASE_PH);
+    } else {
+      // A weak base must ionise to dissolve before it can be absorbed downstream
+      fNow = 1 - fracUnionised('base', pka, phNow);
+      fRef = 1 - fracUnionised('base', pka, BASE_PH);
+    }
+    sum += FLOOR + (1 - FLOOR) * fNow;
+    ref += FLOOR + (1 - FLOOR) * fRef;
+  }
+  if (ref === 0) return 100;
+  return (sum / ref) * 100;
+}
+
+var giCanvas = el('giCanvas');
+
+function drawGi() {
+  var f = fitCanvas(giCanvas);
+  var ctx = f.ctx;
+  var gx = 58, gy = 24, gw = f.w - 78, gh = f.h - 62;
+  if (gw < 60 || gh < 60) return;
+
+  var maxT = 24, maxPh = 7.5;
+  function X(t) { return gx + (t / maxT) * gw; }
+  function Y(ph) { return gy + gh - (ph / maxPh) * gh; }
+
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  ctx.font = '11px sans-serif';
+  ctx.fillStyle = '#64748b';
+  for (var p = 0; p <= 7; p += 1) {
+    var py = Y(p);
+    ctx.beginPath(); ctx.moveTo(gx, py); ctx.lineTo(gx + gw, py); ctx.stroke();
+    ctx.textAlign = 'right';
+    ctx.fillText(String(p), gx - 8, py + 4);
+  }
+  for (var t = 0; t <= 24; t += 4) {
+    var px = X(t);
+    ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px, gy + gh); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillText(t + 'h', px, gy + gh + 16);
+  }
+
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Time after the acid-suppressant dose (hours)', gx + gw / 2, gy + gh + 36);
+  ctx.save();
+  ctx.translate(gx - 42, gy + gh / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('Gastric pH', 0, 0);
+  ctx.restore();
+
+  // Absorption window shading
+  var wx1 = X(Math.max(0, S.doseT));
+  var wx2 = X(Math.min(maxT, S.doseT + 2));
+  ctx.fillStyle = 'rgba(37, 99, 235, 0.10)';
+  ctx.fillRect(wx1, gy, wx2 - wx1, gh);
+  ctx.strokeStyle = '#2563eb';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(wx1, gy); ctx.lineTo(wx1, gy + gh); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // All profiles, selected one in bold
+  var keys = Object.keys(PROFILES);
+  for (var ki = 0; ki < keys.length; ki++) {
+    var key = keys[ki];
+    var isSel = key === S.profile;
+    ctx.strokeStyle = isSel ? PROFILES[key].colour : '#cbd5e1';
+    ctx.lineWidth = isSel ? 3.5 : 1.8;
+    if (!isSel) ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    for (var i = 0; i <= 240; i++) {
+      var tt = (i / 240) * maxT;
+      var yy = Y(gastricPh(key, tt));
+      if (i === 0) ctx.moveTo(X(tt), yy); else ctx.lineTo(X(tt), yy);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Dosing marker
+  var phAtDose = gastricPh(S.profile, S.doseT);
+  var dy = Y(phAtDose);
+  ctx.fillStyle = '#2563eb';
+  ctx.beginPath(); ctx.arc(wx1, dy, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#1d4ed8';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = wx1 > gx + gw - 130 ? 'right' : 'left';
+  ctx.fillText('Drug dosed at ' + S.doseT.toFixed(1) + ' h \u00b7 pH ' + phAtDose.toFixed(2),
+               wx1 + (wx1 > gx + gw - 130 ? -10 : 10), dy - 12);
+
+  // Profile label
+  ctx.fillStyle = PROFILES[S.profile].colour;
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('\u2014 ' + PROFILES[S.profile].name, gx + gw - 12, gy + 18);
+
+  drawFrame(ctx, gx, gy, gw, gh);
+}
+
+function updateGi() {
+  var phAtDose = gastricPh(S.profile, S.doseT);
+  var pkaAcid = S.type === 'acid' ? S.pka : 3.5;
+  var pkaBase = S.type === 'base' ? S.pka : 5.4;
+
+  el('m-gast-ph').textContent = phAtDose.toFixed(2);
+  el('m-gast-un').textContent = fmtPct(fracUnionised(S.type, S.pka, phAtDose) * 100);
+  el('m-auc-acid').textContent = Math.round(relAbsorption(S.profile, S.doseT, 'acid', pkaAcid)) + '%';
+  el('m-auc-base').textContent = Math.round(relAbsorption(S.profile, S.doseT, 'base', pkaBase)) + '%';
+  el('m-auc-acid-label').innerHTML = 'Rel. absorption &middot; weak acid p<i>K</i><sub>a</sub> ' + pkaAcid.toFixed(1);
+  el('m-auc-base-label').innerHTML = 'Rel. absorption &middot; weak base p<i>K</i><sub>a</sub> ' + pkaBase.toFixed(1);
+  drawGi();
+}
+
+/* ------------------------------------------------------------------ *
+ * Panel 2, Mode B: renal tubular partitioning
+ * ------------------------------------------------------------------ */
+var K_FILT = 0.20;  // h^-1
+var R_MAX = 0.95;
+
+function updateRenal() {
+  var fUn = fracUnionised(S.type, S.pka, S.urinePh);
+  var reab = R_MAX * fUn;
+  var ke = K_FILT * (1 - reab);
+  var thalf = Math.LN2 / ke;
+
+  var fBlood = fracUnionised(S.type, S.pka, 7.4);
+  var trap = fBlood / fUn; // total urine : total blood at equilibrium of the unionised species
+
+  el('m-ren-un').textContent = fmtPct(fUn * 100);
+  el('m-ren-reab').textContent = fmtPct(reab * 100);
+  el('m-ren-ke').textContent = ke.toFixed(3) + ' h\u207b\u00b9';
+  el('m-ren-thalf').textContent = thalf.toFixed(1) + ' h';
+
+  el('svg-urine-ph').textContent = S.urinePh.toFixed(2);
+  el('svg-ion-pct').textContent = (function (p) {
+    if (p >= 99.99) return p.toFixed(4);
+    if (p >= 10) return p.toFixed(2);
+    return p.toFixed(1);
+  })((1 - fUn) * 100);
+  el('svg-reab-pct').textContent = (reab * 100 >= 1 ? (reab * 100).toFixed(1) : (reab * 100).toFixed(3));
+  el('svg-exc-pct').textContent = ((1 - reab) * 100).toFixed(1);
+  el('svg-trap').textContent = fmtRatio(trap);
+
+  // Arrow weights follow the reabsorbed fraction
+  var wArrow = 1 + reab * 11;
+  ['reab1', 'reab2', 'reab3'].forEach(function (id) {
+    var node = el(id);
+    node.setAttribute('stroke-width', wArrow.toFixed(2));
+    node.setAttribute('opacity', (0.22 + reab * 0.78).toFixed(2));
+  });
+  var exc = el('exc-arrow');
+  exc.setAttribute('stroke-width', (1 + (1 - reab) * 11).toFixed(2));
+}
+
+/* ------------------------------------------------------------------ *
+ * Shared readouts
+ * ------------------------------------------------------------------ */
+function updateEquation() {
+  var delta = S.ph - S.pka;
+  var ratio = Math.pow(10, delta); // ionised : unionised for an acid, unionised : ionised for a base
+  var fUn = fracUnionised(S.type, S.pka, S.ph);
+  var ionSym = S.type === 'acid' ? '[A&#8315;]' : '[B]';
+  var unSym = S.type === 'acid' ? '[HA]' : '[BH&#8314;]';
+
+  el('eq-box').innerHTML =
+    'pH = p<i>K</i><sub>a</sub> + log(' + ionSym + ' / ' + unSym + ')<br>' +
+    S.ph.toFixed(2) + ' = ' + S.pka.toFixed(2) + ' + log(' + ratio.toPrecision(3) + ')' +
+    '<span class="eq-small">' + ionSym + ' / ' + unSym + ' = 10<sup>' +
+    (delta >= 0 ? '' : '&minus;') + Math.abs(delta).toFixed(2) + '</sup> = ' +
+    fmtRatio(ratio) + ' &nbsp;&rarr;&nbsp; ' + fmtPct(fUn * 100) + ' unionised</span>';
+
+  el('m-delta').innerHTML = (delta >= 0 ? '' : '&minus;') + Math.abs(delta).toFixed(2);
+  el('m-unionised').textContent = fmtPct(fUn * 100);
+  el('m-ionised').textContent = fmtPct((1 - fUn) * 100);
+  el('m-ratio-label').innerHTML = S.type === 'acid' ? '[A&#8315;] : [HA]' : '[B] : [BH&#8314;]';
+  el('m-ratio').innerHTML = fmtRatio(ratio);
+}
+
+function refresh() {
+  updateEquation();
+  drawCurve();
+  updateGi();
+  updateRenal();
+}
+
+/* ------------------------------------------------------------------ *
+ * Controls
+ * ------------------------------------------------------------------ */
+// Presets
+(function buildPresets() {
+  var row = el('preset-row');
+  PRESETS.forEach(function (pre) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'preset-btn';
+    b.dataset.key = pre.key;
+    b.innerHTML = pre.name + ' <span style="color:#64748b;font-weight:600">p<i>K</i><sub>a</sub> ' + pre.pka.toFixed(1) + '</span>';
+    b.addEventListener('click', function () {
+      S.type = pre.type;
+      S.pka = pre.pka;
+      S.ph = pre.ph;
+      S.label = pre.name;
+      el('slider-pka').value = String(pre.pka);
+      el('slider-ph').value = String(pre.ph);
+      el('val-pka').textContent = pre.pka.toFixed(2);
+      el('val-ph').textContent = pre.ph.toFixed(2);
+      syncTypeButtons();
+      assignCharges();
+      refresh();
+    });
+    row.appendChild(b);
+  });
+})();
+
+function syncTypeButtons() {
+  var btns = el('type-bar').querySelectorAll('.mode-btn');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle('active', btns[i].dataset.type === S.type);
+  }
+}
+
+el('type-bar').addEventListener('click', function (ev) {
+  var btn = ev.target.closest('.mode-btn');
+  if (!btn) return;
+  S.type = btn.dataset.type;
+  S.label = S.type === 'acid' ? 'Custom weak acid' : 'Custom weak base';
+  syncTypeButtons();
+  assignCharges();
+  refresh();
+});
+
+el('slider-pka').addEventListener('input', function () {
+  S.pka = parseFloat(this.value);
+  S.label = S.type === 'acid' ? 'Custom weak acid' : 'Custom weak base';
+  el('val-pka').textContent = S.pka.toFixed(2);
+  assignCharges();
+  refresh();
+});
+
+el('slider-ph').addEventListener('input', function () {
+  S.ph = parseFloat(this.value);
+  el('val-ph').textContent = S.ph.toFixed(2);
+  assignCharges();
+  refresh();
+});
+
+el('pin-btn').addEventListener('click', function () {
+  if (pinned) {
+    pinned = null;
+  } else {
+    pinned = { type: S.type, pka: S.pka, name: S.label };
+  }
+  this.classList.toggle('pinned', !!pinned);
+  this.textContent = pinned ? 'Clear baseline (' + pinned.name + ')' : 'Pin baseline curve';
+  drawCurve();
+});
+
+el('sim-bar').addEventListener('click', function (ev) {
+  var btn = ev.target.closest('.mode-btn');
+  if (!btn) return;
+  S.sim = btn.dataset.sim;
+  var btns = this.querySelectorAll('.mode-btn');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i] === btn);
+  el('panel-gi').classList.toggle('visible', S.sim === 'gi');
+  el('panel-renal').classList.toggle('visible', S.sim === 'renal');
+  if (S.sim === 'gi') drawGi();
+});
+
+el('profile-bar').addEventListener('click', function (ev) {
+  var btn = ev.target.closest('.mode-btn');
+  if (!btn) return;
+  S.profile = btn.dataset.profile;
+  var btns = this.querySelectorAll('.mode-btn');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i] === btn);
+  updateGi();
+});
+
+el('slider-dose-t').addEventListener('input', function () {
+  S.doseT = parseFloat(this.value);
+  el('val-dose-t').textContent = S.doseT.toFixed(1) + ' h';
+  updateGi();
+});
+
+el('slider-urine-ph').addEventListener('input', function () {
+  S.urinePh = parseFloat(this.value);
+  el('val-urine-ph').textContent = S.urinePh.toFixed(2);
+  updateRenal();
+});
+
+window.addEventListener('resize', function () {
+  drawCurve();
+  if (S.sim === 'gi') drawGi();
+});
+
+/* ------------------------------------------------------------------ *
+ * Animation loop
+ * ------------------------------------------------------------------ */
+var lastTs = 0;
+function loop(ts) {
+  var dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0.016;
+  lastTs = ts;
+  drawBilayer(dt);
+  requestAnimationFrame(loop);
+}
+
+seedParticles();
+refresh();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
