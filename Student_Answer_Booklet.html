@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Answer Booklet: Migra-20 Mini Systematic Review</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #475569;
+    --accent: #6d28d9;
+    --accent-light: #ede9fe;
+    --secondary: #2563eb;
+    --danger: #dc2626;
+    --border: #e2e8f0;
+    --rule: #94a3b8;
+  }
+
+  @page { size: A4 portrait; margin: 16mm 18mm; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text-main);
+    line-height: 1.65;
+    font-size: 10.5pt;
+  }
+
+  .sheet {
+    background: var(--card-bg);
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 16mm 18mm;
+    box-shadow: 0 10px 25px -5px rgba(0,0,0,0.12);
+  }
+
+  /* ---------- screen-only controls ---------- */
+  .no-print {
+    position: fixed; top: 14px; right: 14px; z-index: 100;
+    display: flex; gap: 0.5rem; flex-wrap: wrap;
+  }
+  .no-print a, .no-print button {
+    font: 600 0.85rem -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: 0.5rem 0.9rem; cursor: pointer; text-decoration: none;
+    box-shadow: 0 4px 10px -2px rgba(0,0,0,0.25);
+  }
+  .no-print a { background: #0f172a; }
+  .no-print button:hover { background: #5b21b6; }
+
+  /* ---------- cover ---------- */
+  .uni-head {
+    text-align: center; border-bottom: 3px double var(--text-main);
+    padding-bottom: 10px; margin-bottom: 16px;
+  }
+  .uni-head .uni { font-size: 11pt; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+  .uni-head h1 { font-size: 17pt; margin: 6px 0 2px; letter-spacing: -0.01em; }
+  .uni-head .subtitle { font-size: 11pt; color: var(--text-muted); }
+  .uni-head .paper { font-size: 10pt; color: var(--accent); font-weight: 700; margin-top: 4px; }
+
+  .idgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+  .idbox { border: 1.5px solid var(--text-main); border-radius: 3px; padding: 5px 8px; }
+  .idbox .lab { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.07em; font-weight: 700; color: var(--text-muted); }
+  .idbox .fill { height: 11mm; border-bottom: 1px dotted var(--rule); }
+  .idbox.wide { grid-column: span 2; }
+
+  .rules { border: 1px solid var(--border); background: #f8fafc; border-radius: 4px; padding: 9px 12px; margin: 12px 0; }
+  .rules h3, .plan h3, .markgrid h3 { font-size: 9.5pt; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 5px; }
+  .rules ol, .plan ol { margin-left: 1.1rem; }
+  .rules li, .plan li { font-size: 9.5pt; margin-bottom: 2px; }
+
+  .plan { margin: 12px 0; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  th, td { border: 1px solid var(--text-main); padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.04em; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.fill { height: 10mm; }
+  .tight td, .tight th { padding: 3px 5px; }
+
+  /* ---------- questions ---------- */
+  .qblock { margin-bottom: 14px; page-break-inside: avoid; break-inside: avoid; }
+
+  .qhead {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 10px; border-bottom: 2px solid var(--accent); padding-bottom: 3px; margin-bottom: 7px;
+  }
+  .qnum { font-size: 12pt; font-weight: 800; color: var(--accent); }
+  .qtitle { flex: 1; font-size: 11pt; font-weight: 700; color: #0f172a; }
+  .marks {
+    font-size: 9pt; font-weight: 800; color: #fff; background: var(--accent);
+    border-radius: 10px; padding: 1px 9px; white-space: nowrap;
+  }
+
+  .task { font-size: 10pt; margin-bottom: 6px; }
+  .task strong { color: #0f172a; }
+  .rulebar {
+    font-size: 8.5pt; color: #78350f; background: #fef3c7;
+    border-left: 3px solid #b45309; padding: 3px 7px; border-radius: 3px; margin-bottom: 7px;
+  }
+
+  .lines { margin-top: 4px; }
+  .lines div { height: 8.6mm; border-bottom: 1px solid var(--rule); }
+  .lines.tightlines div { height: 7.4mm; }
+
+  .calcbox {
+    border: 1.5px solid var(--text-main); border-radius: 3px;
+    padding: 5px 8px; margin-bottom: 8px;
+  }
+  .calcbox .caption { font-size: 8.5pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); }
+  .calcbox .formula { font-family: "Cambria Math", "Times New Roman", serif; font-size: 10.5pt; color: var(--text-muted); }
+  .calcbox .space { height: 17mm; border-bottom: 1px dotted var(--rule); }
+  .calcbox .answer { font-size: 9pt; margin-top: 3px; }
+  .calcbox .answer .blank { display: inline-block; min-width: 34mm; border-bottom: 1px solid var(--text-main); }
+
+  .page-break { page-break-after: always; break-after: page; }
+
+  .pagefoot {
+    display: flex; justify-content: space-between;
+    font-size: 8pt; color: var(--text-muted);
+    border-top: 1px solid var(--border); margin-top: 12px; padding-top: 3px;
+  }
+
+  svg.prisma { display: block; width: 100%; height: auto; margin: 4px 0; }
+  svg.prisma text { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+  /* ---------- print ---------- */
+  @media print {
+    body { background: #fff; font-size: 10pt; }
+    .sheet { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+    .no-print { display: none !important; }
+    .rules, .calcbox, .qblock, table, .idgrid, svg.prisma { page-break-inside: avoid; break-inside: avoid; }
+    th { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .marks { background: #6d28d9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .rulebar { background: #fef3c7 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="no-print">
+  <a href="index.html">&larr; Menu</a>
+  <button type="button" onclick="window.print()">Print / Save as A4 PDF</button>
+</div>
+
+<div class="sheet">
+
+  <!-- ==================== PAGE 1: COVER ==================== -->
+  <div class="uni-head">
+    <div class="uni">School of Pharmacy &middot; Faculty of Health Sciences</div>
+    <h1>Mini Systematic Review</h1>
+    <div class="subtitle">Efficacy and tolerability of Migra-20 for acute episodic migraine</div>
+    <div class="paper">Summative Evidence-Based Medicine Practical &middot; Duration 3 hours &middot; Marked out of 100</div>
+    <div class="subtitle" style="font-size:9.5pt;margin-top:3px">Practical 6 of 6 &middot; scaled to <strong>5%</strong> of the final course mark</div>
+  </div>
+
+  <div class="idgrid">
+    <div class="idbox"><div class="lab">Student ID number</div><div class="fill"></div></div>
+    <div class="idbox"><div class="lab">Lab bench number</div><div class="fill"></div></div>
+    <div class="idbox"><div class="lab">Family name</div><div class="fill"></div></div>
+    <div class="idbox"><div class="lab">Given name</div><div class="fill"></div></div>
+    <div class="idbox wide"><div class="lab">Invigilator initials and seat check</div><div class="fill"></div></div>
+  </div>
+
+  <div class="rules">
+    <h3>Examination rules</h3>
+    <ol>
+      <li>Write your <strong>Student ID on every page</strong> of this booklet. Do not write your name in the answer spaces.</li>
+      <li>Answer <strong>all</strong> questions, <strong>Q1a</strong> to <strong>Q5b</strong>, in this booklet. Work typed on the screen workbench is <strong>not</strong> marked.</li>
+      <li>Write in black or blue pen. Pencil may be used for the PRISMA diagram and the forest-plot interpretation only.</li>
+      <li>Show all working for every calculation. Marks are awarded for method as well as the final figure.</li>
+      <li>A non-programmable calculator is permitted. No notes, texts or mobile devices.</li>
+      <li>Use the on-screen workbench for searching, screening, extraction and pooling. Do not alter the workbench data.</li>
+      <li>If you need more space, continue on the back of the same page and write &ldquo;continued&rdquo; clearly.</li>
+    </ol>
+  </div>
+
+  <div class="plan">
+    <h3>Suggested time management (180 minutes total)</h3>
+    <ol>
+      <li><strong>Stage 1 &mdash; 20 min:</strong> read the brief, test searches, write Q1a&ndash;Q1c.</li>
+      <li><strong>Stage 2 &mdash; 40 min:</strong> screen all 14 records, complete the PRISMA diagram and the exclusion table.</li>
+      <li><strong>Stage 3 &mdash; 45 min:</strong> extract the data and complete the risk-of-bias matrix.</li>
+      <li><strong>Stage 4 &mdash; 40 min:</strong> pool the results, transcribe the forest plot, run the sensitivity analysis.</li>
+      <li><strong>Stage 5 &mdash; 25 min:</strong> calculate ARR, NNT and NNH, and write the formulary recommendation.</li>
+      <li><strong>Review &mdash; 10 min:</strong> check that every <code>n =</code> box is filled and every calculation shows its working.</li>
+    </ol>
+  </div>
+
+  <div class="markgrid">
+    <h3>Mark allocation summary</h3>
+    <table class="tight">
+      <tr><th>Question</th><th>Topic assessed</th><th class="num">Marks</th><th class="num">Awarded</th></tr>
+      <tr><td>Q1a</td><td>PICO(S) framing of the review question</td><td class="num">4</td><td class="num"></td></tr>
+      <tr><td>Q1b</td><td>Database search strategy with Boolean logic</td><td class="num">6</td><td class="num"></td></tr>
+      <tr><td>Q1c</td><td>Sensitivity and precision trade-off</td><td class="num">4</td><td class="num"></td></tr>
+      <tr><td>Q2a</td><td>PRISMA 2020 flow diagram</td><td class="num">12</td><td class="num"></td></tr>
+      <tr><td>Q2b</td><td>Full-text exclusions with reasons</td><td class="num">8</td><td class="num"></td></tr>
+      <tr><td>Q3a</td><td>Data extraction</td><td class="num">10</td><td class="num"></td></tr>
+      <tr><td>Q3b</td><td>Cochrane RoB 2 appraisal, five domains</td><td class="num">15</td><td class="num"></td></tr>
+      <tr><td>Q4a</td><td>Study and pooled risk ratios with weights</td><td class="num">10</td><td class="num"></td></tr>
+      <tr><td>Q4b</td><td>Interpretation of the pooled estimate and I&sup2;</td><td class="num">8</td><td class="num"></td></tr>
+      <tr><td>Q4c</td><td>Sensitivity analysis</td><td class="num">7</td><td class="num"></td></tr>
+      <tr><td>Q5a</td><td>CER, EER, ARR, NNT and NNH</td><td class="num">8</td><td class="num"></td></tr>
+      <tr><td>Q5b</td><td>Benefit&ndash;harm synthesis and recommendation</td><td class="num">8</td><td class="num"></td></tr>
+      <tr><th colspan="2" style="text-align:right">TOTAL</th><th class="num">100</th><th class="num"></th></tr>
+      <tr><td colspan="2" style="text-align:right"><strong>Scaled to course mark</strong> (total &divide; 100 &times; 5)</td><td class="num"><strong>5%</strong></td><td class="num"></td></tr>
+    </table>
+    <p style="font-size:8.5pt;color:var(--text-muted);margin-top:4px">
+      This practical is marked out of 100 and then scaled to 5% of your final course mark, so each mark on this paper is worth 0.05% of the course.
+      Stage weightings reflect the effort each task takes, not the grade at stake.
+    </p>
+  </div>
+
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 1 of 8 &middot; Cover</span></div>
+  <div class="page-break"></div>
+
+  <!-- ==================== PAGE 2: Q1 ==================== -->
+  <div class="qblock">
+    <div class="qhead"><span class="qnum">Q1a</span><span class="qtitle">Define the review question using PICO(S)</span><span class="marks">4 marks</span></div>
+    <div class="task"><strong>Complete</strong> every row of the grid below in full sentences, using the clinical brief on screen. One mark per correctly specified element.</div>
+    <table>
+      <tr><th style="width:26%">Element</th><th>Your specification</th></tr>
+      <tr><td><strong>P</strong> &mdash; Population</td><td class="fill"></td></tr>
+      <tr><td><strong>I</strong> &mdash; Intervention</td><td class="fill"></td></tr>
+      <tr><td><strong>C</strong> &mdash; Comparator</td><td class="fill"></td></tr>
+      <tr><td><strong>O</strong> &mdash; Outcomes (state both)</td><td class="fill" style="height:14mm"></td></tr>
+      <tr><td><strong>S</strong> &mdash; Study design</td><td class="fill"></td></tr>
+    </table>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qnum">Q1b</span><span class="qtitle">Write your final database search strategy</span><span class="marks">6 marks</span></div>
+    <div class="task"><strong>Write out</strong> the search string you would run, exactly as you would type it into the database.</div>
+    <div class="rulebar">Required: at least one <strong>OR</strong> block of synonyms, at least one <strong>AND</strong> linking concepts, at least one <strong>truncation (*)</strong>, and the database named.</div>
+    <table class="tight"><tr><td style="width:30%"><strong>Database named:</strong></td><td class="fill"></td></tr></table>
+    <div class="lines">
+      <div></div><div></div><div></div><div></div><div></div><div></div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qnum">Q1c</span><span class="qtitle">Explain the sensitivity&ndash;precision trade-off</span><span class="marks">4 marks</span></div>
+    <div class="task"><strong>Explain</strong> the trade-off, and <strong>quote the hit counts</strong> from two of your own sandbox queries as supporting evidence.</div>
+    <table class="tight">
+      <tr><th>Query tested</th><th class="num" style="width:5rem">Hits / 14</th></tr>
+      <tr><td class="fill"></td><td class="num"></td></tr>
+      <tr><td class="fill"></td><td class="num"></td></tr>
+    </table>
+    <div class="lines"><div></div><div></div><div></div><div></div><div></div></div>
+  </div>
+
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 2 of 8 &middot; Q1a&ndash;Q1c</span></div>
+  <div class="page-break"></div>
+
+  <!-- ==================== PAGE 3: Q2a PRISMA ==================== -->
+  <div class="qblock">
+    <div class="qhead"><span class="qnum">Q2a</span><span class="qtitle">Complete the PRISMA 2020 flow diagram</span><span class="marks">12 marks</span></div>
+    <div class="task"><strong>Write a number in every <code>n = ___</code> box.</strong> Your counts must reconcile at each step.</div>
+    <div class="rulebar">Whole numbers only. Identification box: give the per-database split as well as the total.</div>
+
+    <svg class="prisma" viewBox="0 0 700 760" role="img" aria-label="Blank PRISMA 2020 flow diagram for completion">
+      <defs>
+        <marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#1e293b"></path>
+        </marker>
+      </defs>
+
+      <!-- phase labels -->
+      <g font-size="11" font-weight="700" fill="#6d28d9">
+        <text transform="rotate(-90 20 110)" x="20" y="110" text-anchor="middle">IDENTIFICATION</text>
+        <text transform="rotate(-90 20 350)" x="20" y="350" text-anchor="middle">SCREENING</text>
+        <text transform="rotate(-90 20 650)" x="20" y="650" text-anchor="middle">INCLUDED</text>
+      </g>
+      <line x1="38" y1="30" x2="38" y2="730" stroke="#e2e8f0" stroke-width="1"></line>
+
+      <!-- Identification -->
+      <rect x="60" y="40" width="300" height="94" fill="#fff" stroke="#1e293b" stroke-width="1.5"></rect>
+      <text x="72" y="60" font-size="11" font-weight="700" fill="#0f172a">Records identified from:</text>
+      <text x="80" y="80" font-size="11" fill="#334155">Databases (PubMed) n = ______</text>
+      <text x="80" y="100" font-size="11" fill="#334155">Databases (Embase) n = ______</text>
+      <text x="80" y="122" font-size="11" font-weight="700" fill="#334155">Total identified n = ______</text>
+
+      <rect x="400" y="40" width="240" height="94" fill="#fff" stroke="#1e293b" stroke-width="1.5"></rect>
+      <text x="412" y="60" font-size="11" font-weight="700" fill="#0f172a">Records removed before</text>
+      <text x="412" y="76" font-size="11" font-weight="700" fill="#0f172a">screening:</text>
+      <text x="420" y="98" font-size="11" fill="#334155">Duplicate records n = ______</text>
+      <text x="420" y="118" font-size="11" fill="#334155">Other reasons n = ______</text>
+
+      <line x1="360" y1="87" x2="396" y2="87" stroke="#1e293b" stroke-width="1.5" marker-end="url(#pa)"></line>
+      <line x1="210" y1="134" x2="210" y2="186" stroke="#1e293b" stroke-width="1.5" marker-end="url(#pa)"></line>
+
+      <!-- Screening -->
+      <rect x="60" y="190" width="300" height="56" fill="#fff" stroke="#1e293b" stroke-width="1.5"></rect>
+      <text x="72" y="212" font-size="11" font-weight="700" fill="#0f172a">Records screened</text>
+      <text x="72" y="232" font-size="11" fill="#334155">n = ______</text>
+
+      <rect x="400" y="190" width="240" height="56" fill="#fff" stroke="#1e293b" stroke-width="1.5"></rect>
+      <text x="412" y="212" font-size="11" font-weight="700" fill="#0f172a">Records excluded</text>
+      <text x="412" y="232" font-size="11" fill="#334155">n = ______</text>
+
+      <line x1="360" y1="218" x2="396" y2="218" stroke="#1e293b" stroke-width="1.5" marker-end="url(#pa)"></line>
+      <line x1="210" y1="246" x2="210" y2="298" stroke="#1e293b" stroke-width="1.5" marker-end="url(#pa)"></line>
+
+      <rect x="60" y="302" width="300" height="56" fill="#fff" stroke="#1e293b" stroke-width="1.5"></rect>
+      <text x="72" y="324" font-size="11" font-weight="700" fill="#0f172a">Reports sought for retrieval</text>
+      <text x="72" y="344" font-size="11" fill="#334155">n = ______</text>
+
+      <rect x="400" y="302" width="240" height="56" fill="#fff" stroke="#1e293b" stroke-width="1.5"></rect>
+      <text x="412" y="324" font-size="11" font-weight="700" fill="#0f172a">Reports not retrieved</text>
+      <text x="412" y="344" font-size="11" fill="#334155">n = ______</text>
+
+      <line x1="360" y1="330" x2="396" y2="330" stroke="#1e293b" stroke-width="1.5" marker-end="url(#pa)"></line>
+      <line x1="210" y1="358" x2="210" y2="410" stroke="#1e293b" stroke-width="1.5" marker-end="url(#pa)"></line>
+
+      <rect x="60" y="414" width="300" height="56" fill="#fff" stroke="#1e293b" stroke-width="1.5"></rect>
+      <text x="72" y="436" font-size="11" font-weight="700" fill="#0f172a">Reports assessed for eligibility</text>
+      <text x="72" y="456" font-size="11" fill="#334155">n = ______</text>
+
+      <rect x="400" y="414" width="240" height="150" fill="#fff" stroke="#1e293b" stroke-width="1.5"></rect>
+      <text x="412" y="436" font-size="11" font-weight="700" fill="#0f172a">Reports excluded, with reasons:</text>
+      <text x="420" y="458" font-size="11" fill="#334155">Reason: ______________ n = ____</text>
+      <text x="420" y="480" font-size="11" fill="#334155">Reason: ______________ n = ____</text>
+      <text x="420" y="502" font-size="11" fill="#334155">Reason: ______________ n = ____</text>
+      <text x="420" y="524" font-size="11" fill="#334155">Reason: ______________ n = ____</text>
+      <text x="420" y="548" font-size="11" font-weight="700" fill="#334155">Total excluded n = ______</text>
+
+      <line x1="360" y1="442" x2="396" y2="442" stroke="#1e293b" stroke-width="1.5" marker-end="url(#pa)"></line>
+      <line x1="210" y1="470" x2="210" y2="600" stroke="#1e293b" stroke-width="1.5" marker-end="url(#pa)"></line>
+
+      <!-- Included -->
+      <rect x="60" y="604" width="300" height="86" fill="#fff" stroke="#6d28d9" stroke-width="2"></rect>
+      <text x="72" y="626" font-size="11" font-weight="700" fill="#0f172a">Studies included in review</text>
+      <text x="72" y="646" font-size="11" fill="#334155">n = ______</text>
+      <text x="72" y="668" font-size="11" font-weight="700" fill="#0f172a">Reports of included studies</text>
+      <text x="72" y="684" font-size="11" fill="#334155">n = ______</text>
+
+      <rect x="400" y="604" width="240" height="86" fill="#fff" stroke="#1e293b" stroke-width="1.5"></rect>
+      <text x="412" y="626" font-size="11" font-weight="700" fill="#0f172a">Studies pooled in the</text>
+      <text x="412" y="642" font-size="11" font-weight="700" fill="#0f172a">meta-analysis</text>
+      <text x="412" y="664" font-size="11" fill="#334155">n = ______</text>
+
+      <line x1="360" y1="647" x2="396" y2="647" stroke="#1e293b" stroke-width="1.5" marker-end="url(#pa)"></line>
+
+      <text x="60" y="720" font-size="10" fill="#64748b">List the STD codes of the studies you included:</text>
+      <line x1="60" y1="742" x2="640" y2="742" stroke="#94a3b8" stroke-width="1"></line>
+    </svg>
+  </div>
+
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 3 of 8 &middot; Q2a</span></div>
+  <div class="page-break"></div>
+
+  <!-- ==================== PAGE 4: Q2b + Q3a ==================== -->
+  <div class="qblock">
+    <div class="qhead"><span class="qnum">Q2b</span><span class="qtitle">Studies excluded at full-text stage, with reasons</span><span class="marks">8 marks</span></div>
+    <div class="task"><strong>List</strong> every study you excluded <em>after reading the full text</em>. Give its <code>STD</code> code, the PICO element it failed, and a one-sentence justification.</div>
+    <div class="rulebar">Do <strong>not</strong> list title/abstract exclusions here. PRISMA requires individual reasons only for full-text exclusions.</div>
+    <table>
+      <tr><th style="width:5.5rem">STD code</th><th style="width:9rem">PICO element failed</th><th>Justification (one sentence)</th></tr>
+      <tr><td class="fill"></td><td class="fill"></td><td class="fill"></td></tr>
+      <tr><td class="fill"></td><td class="fill"></td><td class="fill"></td></tr>
+      <tr><td class="fill"></td><td class="fill"></td><td class="fill"></td></tr>
+      <tr><td class="fill"></td><td class="fill"></td><td class="fill"></td></tr>
+    </table>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qnum">Q3a</span><span class="qtitle">Data extraction: pain freedom at 2 hours</span><span class="marks">10 marks</span></div>
+    <div class="task"><strong>Extract</strong> the primary efficacy outcome for every trial you included. Give events, N, and the event rate for each arm.</div>
+    <div class="rulebar">Event rates to <strong>1 decimal place</strong>, expressed as a percentage. Use the denominator the trial actually analysed.</div>
+    <table>
+      <tr>
+        <th rowspan="2" style="width:5.5rem">STD code</th>
+        <th colspan="3">Migra-20 20 mg</th>
+        <th colspan="3">Placebo</th>
+      </tr>
+      <tr>
+        <th class="num">Events</th><th class="num">N</th><th class="num">Rate %</th>
+        <th class="num">Events</th><th class="num">N</th><th class="num">Rate %</th>
+      </tr>
+      <tr><td class="fill"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+      <tr><td class="fill"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+      <tr><td class="fill"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+      <tr><td class="fill"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+      <tr><td class="fill"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+      <tr><th style="text-align:right">TOTAL</th><th class="num"></th><th class="num"></th><th class="num"></th><th class="num"></th><th class="num"></th><th class="num"></th></tr>
+    </table>
+  </div>
+
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 4 of 8 &middot; Q2b, Q3a</span></div>
+  <div class="page-break"></div>
+
+  <!-- ==================== PAGE 5: Q3b RoB 2 ==================== -->
+  <div class="qblock">
+    <div class="qhead"><span class="qnum">Q3b</span><span class="qtitle">Cochrane RoB 2 appraisal</span><span class="marks">15 marks</span></div>
+    <div class="task"><strong>Judge every included trial on all five domains.</strong> Write <strong>L</strong> (low), <strong>S</strong> (some concerns) or <strong>H</strong> (high) in each domain cell, give an overall judgement, and quote the wording that justifies it.</div>
+    <div class="rulebar">RoB 2 algorithm: overall = <strong>High</strong> if any domain is High; <strong>Some concerns</strong> if no domain is High but at least one is Some concerns; otherwise <strong>Low</strong>.</div>
+    <table class="tight">
+      <tr>
+        <th style="width:4.6rem">STD code</th>
+        <th class="num" style="width:2.1rem">D1</th><th class="num" style="width:2.1rem">D2</th>
+        <th class="num" style="width:2.1rem">D3</th><th class="num" style="width:2.1rem">D4</th>
+        <th class="num" style="width:2.1rem">D5</th>
+        <th style="width:5.2rem">Overall</th>
+        <th>Key justification: quote or reason</th>
+      </tr>
+      <tr><td class="fill"></td><td></td><td></td><td></td><td></td><td></td><td></td><td style="height:15mm"></td></tr>
+      <tr><td class="fill"></td><td></td><td></td><td></td><td></td><td></td><td></td><td style="height:15mm"></td></tr>
+      <tr><td class="fill"></td><td></td><td></td><td></td><td></td><td></td><td></td><td style="height:15mm"></td></tr>
+      <tr><td class="fill"></td><td></td><td></td><td></td><td></td><td></td><td></td><td style="height:15mm"></td></tr>
+      <tr><td class="fill"></td><td></td><td></td><td></td><td></td><td></td><td></td><td style="height:15mm"></td></tr>
+    </table>
+    <table class="tight" style="margin-top:6px">
+      <tr><th colspan="5" style="text-align:center">Domain key &mdash; do not write in this row</th></tr>
+      <tr>
+        <td><strong>D1</strong> Randomisation process</td>
+        <td><strong>D2</strong> Deviations from intended interventions</td>
+        <td><strong>D3</strong> Missing outcome data</td>
+        <td><strong>D4</strong> Measurement of the outcome</td>
+        <td><strong>D5</strong> Selection of the reported result</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 5 of 8 &middot; Q3b</span></div>
+  <div class="page-break"></div>
+
+  <!-- ==================== PAGE 6: Q4a + Q4b ==================== -->
+  <div class="qblock">
+    <div class="qhead"><span class="qnum">Q4a</span><span class="qtitle">Individual and pooled risk ratios</span><span class="marks">10 marks</span></div>
+    <div class="task"><strong>Transcribe</strong> the output of the Mantel&ndash;Haenszel pooling tool for every trial you included, then the pooled result.</div>
+    <div class="rulebar">Risk ratios and confidence limits to <strong>2 decimal places</strong>. Weights to <strong>1 decimal place</strong> as a percentage. Weights must sum to 100%.</div>
+    <table>
+      <tr><th style="width:5.5rem">STD code</th><th class="num">RR</th><th class="num">95% CI lower</th><th class="num">95% CI upper</th><th class="num">Weight %</th></tr>
+      <tr><td class="fill"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+      <tr><td class="fill"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+      <tr><td class="fill"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+      <tr><td class="fill"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+      <tr><td class="fill"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+      <tr><th style="text-align:right">POOLED (M&ndash;H)</th><th class="num"></th><th class="num"></th><th class="num"></th><th class="num">100.0</th></tr>
+      <tr><td><strong>I&sup2;</strong></td><td colspan="4" class="fill"></td></tr>
+    </table>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qnum">Q4b</span><span class="qtitle">Interpret the pooled estimate</span><span class="marks">8 marks</span></div>
+    <div class="task"><strong>Interpret</strong> the pooled risk ratio in plain clinical English; <strong>state</strong> the I&sup2; value and what it tells you about heterogeneity; and <strong>say</strong> whether the confidence interval excludes no effect (RR = 1) and why that matters.</div>
+    <div class="lines"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+  </div>
+
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 6 of 8 &middot; Q4a&ndash;Q4b</span></div>
+  <div class="page-break"></div>
+
+  <!-- ==================== PAGE 7: Q4c + Q5a ==================== -->
+  <div class="qblock">
+    <div class="qhead"><span class="qnum">Q4c</span><span class="qtitle">Sensitivity analysis excluding the high risk-of-bias trial</span><span class="marks">7 marks</span></div>
+    <div class="task"><strong>Untick</strong> the trial you judged to be at high risk of bias, <strong>record</strong> the new pooled result, and <strong>state</strong> whether your conclusion is robust.</div>
+    <table class="tight">
+      <tr><th style="width:40%">Trial excluded (STD code and reason)</th><td class="fill"></td></tr>
+      <tr><th>New pooled RR (2 dp)</th><td class="fill"></td></tr>
+      <tr><th>New 95% CI (2 dp)</th><td class="fill"></td></tr>
+      <tr><th>Number of trials now pooled</th><td class="fill"></td></tr>
+    </table>
+    <div class="task" style="margin-top:6px"><strong>Is your conclusion robust?</strong> Compare the two pooled estimates and explain what this tells the committee.</div>
+    <div class="lines"><div></div><div></div><div></div><div></div><div></div></div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qnum">Q5a</span><span class="qtitle">Absolute effect measures: ARR, NNT and NNH</span><span class="marks">8 marks</span></div>
+    <div class="task"><strong>Calculate</strong> each quantity below from your pooled totals. <strong>Show every step.</strong></div>
+    <div class="rulebar">Rates as percentages to <strong>1 decimal place</strong>. NNT and NNH to <strong>1 decimal place</strong>, then the whole number you would quote clinically, <strong>stating your rounding rule</strong>.</div>
+
+    <div class="calcbox">
+      <div class="caption">Step 1 &mdash; Control event rate (CER), pain freedom</div>
+      <div class="formula">CER = events<sub>placebo</sub> &divide; N<sub>placebo</sub></div>
+      <div class="space"></div>
+      <div class="answer">CER = <span class="blank"></span> %</div>
+    </div>
+
+    <div class="calcbox">
+      <div class="caption">Step 2 &mdash; Experimental event rate (EER), pain freedom</div>
+      <div class="formula">EER = events<sub>Migra-20</sub> &divide; N<sub>Migra-20</sub></div>
+      <div class="space"></div>
+      <div class="answer">EER = <span class="blank"></span> %</div>
+    </div>
+
+    <div class="calcbox">
+      <div class="caption">Step 3 &mdash; Absolute risk reduction and NNT (benefit)</div>
+      <div class="formula">ARR = | EER &minus; CER | &nbsp;&nbsp;&nbsp; NNT = 1 &divide; ARR</div>
+      <div class="space"></div>
+      <div class="answer">ARR = <span class="blank"></span> % &nbsp;&nbsp; NNT = <span class="blank"></span> &nbsp;&nbsp; quoted as <span class="blank"></span></div>
+    </div>
+
+    <div class="calcbox">
+      <div class="caption">Step 4 &mdash; Absolute risk increase and NNH (dizziness or paraesthesia)</div>
+      <div class="formula">ARI = | EER<sub>harm</sub> &minus; CER<sub>harm</sub> | &nbsp;&nbsp;&nbsp; NNH = 1 &divide; ARI</div>
+      <div class="space"></div>
+      <div class="answer">ARI = <span class="blank"></span> % &nbsp;&nbsp; NNH = <span class="blank"></span> &nbsp;&nbsp; quoted as <span class="blank"></span></div>
+    </div>
+
+    <div class="calcbox">
+      <div class="caption">Step 5 &mdash; State your rounding rule</div>
+      <div class="space" style="height:11mm"></div>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 7 of 8 &middot; Q4c, Q5a</span></div>
+  <div class="page-break"></div>
+
+  <!-- ==================== PAGE 8: Q5b ==================== -->
+  <div class="qblock">
+    <div class="qhead"><span class="qnum">Q5b</span><span class="qtitle">Benefit&ndash;harm synthesis and formulary recommendation</span><span class="marks">8 marks</span></div>
+    <div class="task"><strong>Write</strong> a structured recommendation to the formulary committee. Cover all five points below; one mark is available for each of the first four and four marks for a clear, justified recommendation.</div>
+    <div class="rulebar">Structure your answer: (1) the size of the benefit, quoting RR and NNT; (2) the size of the harm, quoting NNH; (3) the balance between them; (4) your certainty in the evidence, referring to your RoB 2 findings; (5) one clear recommendation.</div>
+    <div class="lines tightlines">
+      <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+      <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qnum">&nbsp;</span><span class="qtitle">Additional space (label clearly with the question code)</span><span class="marks">&nbsp;</span></div>
+    <div class="lines tightlines">
+      <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+    </div>
+  </div>
+
+  <div class="pagefoot"><span>Student ID: ________________</span><span>Page 8 of 8 &middot; Q5b &middot; END OF PAPER</span></div>
+
+</div>
+
+</body>
+</html>

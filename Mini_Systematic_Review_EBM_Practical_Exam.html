@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Systematic Review: Migra-20 EBM Practical Exam</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #475569;
+    --accent: #6d28d9;
+    --accent-light: #ede9fe;
+    --secondary: #2563eb;
+    --danger: #dc2626;
+    --success: #0f766e;
+    --amber: #b45309;
+    --amber-light: #fef3c7;
+    --border: #e2e8f0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text-main);
+    line-height: 1.65;
+  }
+
+  .top-nav {
+    background: #0f172a;
+    padding: 0.75rem 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .return-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(255,255,255,0.12);
+    color: #f8fafc;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.45rem 0.9rem;
+    border-radius: 6px;
+    transition: background 0.2s ease;
+  }
+
+  .return-btn:hover { background: rgba(255,255,255,0.22); }
+
+  .nav-right { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+
+  .timer {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #f8fafc;
+    background: rgba(255,255,255,0.12);
+    border-radius: 6px;
+    padding: 0.35rem 0.8rem;
+  }
+
+  .timer.warn { background: rgba(180,83,9,0.55); }
+  .timer.crit { background: rgba(220,38,38,0.65); }
+
+  .save-state { font-size: 0.78rem; color: #94a3b8; }
+
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #4c1d95 100%);
+    color: white;
+    padding: 2.5rem 2rem 2.75rem 2rem;
+    text-align: center;
+  }
+
+  header h1 { font-size: 2.3rem; font-weight: 700; margin-bottom: 0.6rem; letter-spacing: -0.02em; }
+  header p { font-size: 1.05rem; max-width: 820px; margin: 0 auto; color: #cbd5e1; }
+  header .exam-meta {
+    margin-top: 1rem; font-size: 0.85rem; color: #ddd6fe;
+    display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;
+  }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 1.75rem 1.5rem 4rem 1.5rem; }
+
+  .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+
+  .tab-btn {
+    flex: 1; min-width: 170px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    font: 600 0.85rem inherit;
+    font-family: inherit;
+    color: var(--text-muted);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+  }
+
+  .tab-btn:hover { background: var(--accent-light); }
+  .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tab-btn .tab-marks { display: block; font-size: 0.72rem; font-weight: 500; opacity: 0.8; }
+
+  .stage { display: none; }
+  .stage.active { display: block; }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    margin-bottom: 1.5rem;
+  }
+
+  .card h2 { font-size: 1.3rem; margin-bottom: 0.3rem; color: #0f172a; }
+  .card h3 { font-size: 1.02rem; margin: 1.2rem 0 0.5rem 0; color: #0f172a; }
+  .card p { color: var(--text-muted); margin-bottom: 0.8rem; }
+  .card p:last-child { margin-bottom: 0; }
+
+  .stage-sub { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem; }
+
+  /* Dual instruction boxes */
+  .instructions { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+
+  .ibox { border-radius: 10px; padding: 1.1rem 1.25rem; border: 2px solid; }
+
+  .ibox h4 {
+    font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.07em;
+    margin-bottom: 0.6rem; font-weight: 800;
+  }
+
+  .ibox ol { margin: 0 0 0 1.1rem; }
+  .ibox li { font-size: 0.89rem; margin-bottom: 0.35rem; }
+  .ibox li:last-child { margin-bottom: 0; }
+  .ibox code {
+    background: rgba(255,255,255,0.75); border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 4px; padding: 0 0.25rem; font-size: 0.85em;
+  }
+
+  .ibox-a { border-color: var(--secondary); background: #eff6ff; color: #1e3a8a; }
+  .ibox-a h4 { color: #1d4ed8; }
+  .ibox-b { border-color: var(--accent); background: var(--accent-light); color: #4c1d95; }
+  .ibox-b h4 { color: var(--accent); }
+
+  .qcode {
+    display: inline-block; font-weight: 700; background: #fff;
+    border: 1px solid currentColor; border-radius: 4px; padding: 0 0.3rem;
+    font-size: 0.85em;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { border: 1px solid var(--border); padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; color: #334155; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .table-wrap { overflow-x: auto; }
+
+  .metrics-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin: 1rem 0; }
+  .metric-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem; text-align: center; }
+  .metric-label { font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+  .metric-val { font-size: 1.15rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+  input[type="text"], input[type="number"], textarea, select {
+    font: inherit; font-size: 0.88rem; color: var(--text-main);
+    border: 1px solid #cbd5e1; border-radius: 5px; padding: 0.35rem 0.5rem;
+    background: #fff; width: 100%;
+  }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  input[type="number"] { text-align: right; font-variant-numeric: tabular-nums; }
+  textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+
+  .btn {
+    font: 600 0.85rem inherit; font-family: inherit; cursor: pointer;
+    border: 1px solid #cbd5e1; border-radius: 6px; background: #f1f5f9;
+    color: var(--text-main); padding: 0.4rem 0.85rem;
+  }
+  .btn:hover { background: #e2e8f0; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #5b21b6; }
+
+  /* Record cards */
+  .rec {
+    border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.75rem; background: #fff;
+  }
+  .rec-head { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.75rem 0.9rem; flex-wrap: wrap; }
+  .rec-id {
+    font-weight: 800; font-size: 0.8rem; color: var(--accent);
+    background: var(--accent-light); border-radius: 4px; padding: 0.1rem 0.4rem; white-space: nowrap;
+  }
+  .rec-src { font-size: 0.72rem; color: var(--text-muted); border: 1px solid var(--border); border-radius: 4px; padding: 0.1rem 0.35rem; white-space: nowrap; }
+  .rec-title { flex: 1; min-width: 220px; font-weight: 650; font-size: 0.93rem; color: #0f172a; }
+  .rec-cite { font-size: 0.8rem; color: var(--text-muted); }
+  .rec-body { padding: 0 0.9rem 0.9rem 0.9rem; }
+  .rec-abstract { font-size: 0.87rem; color: var(--text-muted); margin-bottom: 0.6rem; }
+  .rec-tagrow { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; padding: 0.6rem 0.9rem; border-top: 1px dashed var(--border); background: #fcfcfd; }
+  .rec-tagrow label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+  .rec-tagrow select { width: auto; min-width: 170px; }
+  .rec[data-tag="include"] { border-left: 5px solid var(--success); }
+  .rec[data-tag="duplicate"] { border-left: 5px solid #94a3b8; }
+  .rec[data-tag="exclude-ta"] { border-left: 5px solid var(--amber); }
+  .rec[data-tag="exclude-ft"] { border-left: 5px solid var(--danger); }
+
+  details.excerpt { margin-top: 0.5rem; border: 1px solid var(--border); border-radius: 6px; background: #f8fafc; }
+  details.excerpt > summary {
+    cursor: pointer; padding: 0.4rem 0.7rem; font-size: 0.82rem; font-weight: 700; color: var(--accent); list-style: none;
+  }
+  details.excerpt > summary::-webkit-details-marker { display: none; }
+  details.excerpt > summary::before { content: "\25B8\00A0"; }
+  details.excerpt[open] > summary::before { content: "\25BE\00A0"; }
+  details.excerpt .excerpt-body { padding: 0 0.7rem 0.7rem 0.7rem; font-size: 0.85rem; color: var(--text-muted); }
+  details.excerpt .excerpt-body h5 { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: #334155; margin: 0.6rem 0 0.2rem 0; }
+
+  .sandbox-row { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+  .sandbox-row input { flex: 1; min-width: 240px; font-family: ui-monospace, Consolas, monospace; }
+  .hits { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.6rem; }
+  .hit-list { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  .hit-chip { font-size: 0.75rem; font-weight: 700; background: #f1f5f9; border: 1px solid var(--border); border-radius: 4px; padding: 0.1rem 0.4rem; color: #334155; }
+  .syntax-note { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; }
+  .syntax-note code { background: #f1f5f9; border: 1px solid var(--border); border-radius: 3px; padding: 0 0.2rem; }
+
+  .forest-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem; }
+  svg.forest { display: block; min-width: 620px; width: 100%; height: auto; }
+
+  .notice {
+    border-left: 4px solid var(--amber); background: var(--amber-light);
+    padding: 0.7rem 0.9rem; border-radius: 6px; font-size: 0.86rem; color: #78350f; margin: 1rem 0;
+  }
+
+  .equation-box {
+    background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px;
+    padding: 0.85rem 1rem; font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 1.08rem; text-align: center; margin: 1rem 0; color: #0f172a;
+  }
+
+  footer {
+    text-align: center; padding: 1.5rem; font-size: 0.8rem; color: #64748b;
+    border-top: 1px solid var(--border); background: #f1f5f9;
+  }
+  footer .admin { margin-top: 0.6rem; }
+
+  @media (max-width: 900px) {
+    .instructions { grid-template-columns: 1fr; }
+    .metrics-bar { grid-template-columns: repeat(2, 1fr); }
+    header h1 { font-size: 1.7rem; }
+    main { padding: 1.25rem 1rem 3rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="index.html" class="return-btn">&larr; Return to Lab Simulations Menu</a>
+  <div class="nav-right">
+    <span class="save-state" id="save-state">Answers save automatically to this computer</span>
+    <span class="timer" id="timer">180:00</span>
+  </div>
+</nav>
+
+<header>
+  <h1>Mini Systematic Review</h1>
+  <p>Efficacy and tolerability of Migra-20 for acute episodic migraine &mdash; summative evidence-based medicine practical.</p>
+  <div class="exam-meta">
+    <span>Duration: 3 hours (180 minutes)</span>
+    <span>Marked out of 100, scaled to 5% of the course mark</span>
+    <span>Five stages</span>
+    <span>Answers written in the printed booklet</span>
+  </div>
+</header>
+
+<main>
+
+  <div class="notice">
+    <strong>Before you start.</strong> This screen is your <em>workbench</em>: you search, screen, extract, and calculate here.
+    All marks come from what you write in the printed <strong>Student Answer Booklet</strong>. Nothing typed on this screen is marked.
+    Write your Student ID on every page of the booklet.
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab-btn active" type="button" data-stage="1">Stage 1 &middot; Clinical Brief &amp; Search<span class="tab-marks">Q1a&ndash;Q1c &middot; 14 marks</span></button>
+    <button class="tab-btn" type="button" data-stage="2">Stage 2 &middot; Screening &amp; PRISMA<span class="tab-marks">Q2a&ndash;Q2b &middot; 20 marks</span></button>
+    <button class="tab-btn" type="button" data-stage="3">Stage 3 &middot; Extraction &amp; RoB 2<span class="tab-marks">Q3a&ndash;Q3b &middot; 25 marks</span></button>
+    <button class="tab-btn" type="button" data-stage="4">Stage 4 &middot; Meta-Analysis<span class="tab-marks">Q4a&ndash;Q4c &middot; 25 marks</span></button>
+    <button class="tab-btn" type="button" data-stage="5">Stage 5 &middot; Benefit&ndash;Harm<span class="tab-marks">Q5a&ndash;Q5b &middot; 16 marks</span></button>
+  </div>
+
+  <!-- ===================== STAGE 1 ===================== -->
+  <section class="stage active" id="stage-1">
+
+    <div class="instructions">
+      <div class="ibox ibox-a">
+        <h4>Step A &mdash; What to do on screen</h4>
+        <ol>
+          <li>Read the clinical brief and the PICO table below.</li>
+          <li>Scroll to the <strong>Boolean Search Sandbox</strong>.</li>
+          <li>Type a query and press <strong>Run search</strong>. The hit count and the matching record codes appear underneath.</li>
+          <li>Test at least three queries. Compare a <em>broad</em> query (many hits, low precision) with a <em>narrow</em> query (few hits, risk of missing studies).</li>
+          <li>Note which query you judge best before writing it down.</li>
+        </ol>
+      </div>
+      <div class="ibox ibox-b">
+        <h4>Step B &mdash; What to write in your answer booklet</h4>
+        <ol>
+          <li><span class="qcode">Q1a</span> <strong>[4 marks]</strong> Complete the PICO(S) grid in full sentences. One row each for P, I, C, O, S.</li>
+          <li><span class="qcode">Q1b</span> <strong>[6 marks]</strong> Write out your final database search string exactly, using <code>AND</code>, <code>OR</code>, <code>NOT</code>, brackets, and at least one truncation (<code>*</code>). State which database you are writing it for.</li>
+          <li><span class="qcode">Q1c</span> <strong>[4 marks]</strong> Explain the sensitivity&ndash;precision trade-off, quoting the hit counts of two of your own queries as evidence.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Clinical brief</h2>
+      <p class="stage-sub">You are the registrar supporting a hospital medicines formulary committee.</p>
+      <p>The committee is considering whether to list <strong>Migra-20</strong> (a novel oral selective 5-HT<sub>1F</sub> receptor agonist of the ditan class,
+      supplied as a single 20&nbsp;mg tablet) for the acute treatment of episodic migraine in adults. Ditans relieve migraine without the vasoconstrictor
+      action of the triptans, so they are of particular interest for patients in whom triptans are contraindicated.</p>
+      <p>The committee has asked you to conduct a <strong>mini systematic review</strong> of the randomised evidence, pool the primary efficacy outcome,
+      appraise the risk of bias, weigh the benefits against the harms, and make a formulary recommendation.</p>
+      <p>Two bibliographic databases have been searched on your behalf and the combined export is loaded in Stage 2:
+      <strong>PubMed (9 records)</strong> and <strong>Embase (5 records)</strong>, giving <strong>14 records identified</strong> in total.</p>
+
+      <h3>Target PICO(S)</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th style="width:9rem">Element</th><th>Specification for this review</th></tr>
+          <tr><td><strong>P</strong> &mdash; Population</td><td>Adults aged 18 years and over with a diagnosis of episodic migraine (2&ndash;8 migraine attacks per month).</td></tr>
+          <tr><td><strong>I</strong> &mdash; Intervention</td><td>A single oral dose of Migra-20 20&nbsp;mg, taken within 2 hours of the onset of moderate-to-severe migraine pain.</td></tr>
+          <tr><td><strong>C</strong> &mdash; Comparator</td><td>Matching oral placebo. Active comparators (for example sumatriptan) are excluded by the review protocol.</td></tr>
+          <tr><td><strong>O</strong> &mdash; Outcomes</td>
+              <td><strong>Primary efficacy:</strong> complete pain freedom at 2 hours post-dose (dichotomous: events / total N).<br>
+                  <strong>Primary safety and tolerability:</strong> treatment-emergent dizziness or paraesthesia within 24 hours post-dose.</td></tr>
+          <tr><td><strong>S</strong> &mdash; Study design</td><td>Parallel-group randomised controlled trials only.</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Boolean Search Sandbox</h2>
+      <p class="stage-sub">Test your search logic against the 14-record corpus before you commit a strategy to paper.</p>
+      <div class="sandbox-row">
+        <input type="text" id="query" placeholder="e.g. (migraine OR headache) AND migra-20 AND random*" value="migraine AND migra-20">
+        <button class="btn btn-primary" type="button" id="run-query">Run search</button>
+      </div>
+      <div class="hits" id="hits">Press <strong>Run search</strong> to see how many of the 14 records your query retrieves.</div>
+      <div class="hit-list" id="hit-list"></div>
+      <p class="syntax-note">
+        Supported syntax: <code>AND</code>, <code>OR</code>, <code>NOT</code>, brackets for grouping, <code>"quoted phrases"</code>,
+        and <code>*</code> for truncation (<code>random*</code> matches randomised, randomisation, randomly).
+        Searching is case-insensitive and covers the title and abstract of each record.
+        Two terms side by side with no operator are treated as <code>AND</code>.
+      </p>
+      <h3>Your search history this session</h3>
+      <div class="table-wrap">
+        <table id="query-log">
+          <tr><th>#</th><th>Query</th><th class="num">Hits / 14</th><th>Records retrieved</th></tr>
+        </table>
+      </div>
+      <p class="syntax-note">This log is a scratchpad only. Copy the queries you want to discuss into <span class="qcode">Q1b</span> and <span class="qcode">Q1c</span>.</p>
+    </div>
+
+  </section>
+
+  <!-- ===================== STAGE 2 ===================== -->
+  <section class="stage" id="stage-2">
+
+    <div class="instructions">
+      <div class="ibox ibox-a">
+        <h4>Step A &mdash; What to do on screen</h4>
+        <ol>
+          <li>Work down all 14 records in order.</li>
+          <li>Open <strong>Abstract</strong> on each, and open <strong>Methods &amp; results excerpt</strong> when you need the full text.</li>
+          <li>Set the <strong>Decision</strong> dropdown on every record to one of: <code>Duplicate</code>, <code>Exclude: title/abstract</code>, <code>Exclude: full text</code>, or <code>Include</code>.</li>
+          <li>Whenever you exclude, also choose a <strong>Reason</strong>. Compare bibliographic details carefully to spot duplicate exports.</li>
+          <li>Watch the live tally update. Every record must carry a decision before the tally is complete.</li>
+        </ol>
+      </div>
+      <div class="ibox ibox-b">
+        <h4>Step B &mdash; What to write in your answer booklet</h4>
+        <ol>
+          <li><span class="qcode">Q2a</span> <strong>[12 marks]</strong> Fill in every <code>n = ___</code> box on the blank PRISMA 2020 flow diagram. Your numbers must add up correctly at each step.</li>
+          <li><span class="qcode">Q2b</span> <strong>[8 marks]</strong> In the table provided, list each study excluded <em>at full-text stage</em> by its <code>STD</code> code, with the specific PICO element it failed and a one-sentence justification.</li>
+          <li>Do <strong>not</strong> list title/abstract exclusions individually in <span class="qcode">Q2b</span> &mdash; PRISMA requires only the aggregate count for that step.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Combined database export &mdash; 14 records</h2>
+      <p class="stage-sub">PubMed (9) and Embase (5), exported on the same day. Records appear in accession order, not relevance order.</p>
+
+      <div class="metrics-bar">
+        <div class="metric-card"><div class="metric-label">Records identified</div><div class="metric-val">14</div></div>
+        <div class="metric-card"><div class="metric-label">Marked duplicate</div><div class="metric-val" id="t-dup">0</div></div>
+        <div class="metric-card"><div class="metric-label">Screened</div><div class="metric-val" id="t-screened">&ndash;</div></div>
+        <div class="metric-card"><div class="metric-label">Excluded: title/abstract</div><div class="metric-val" id="t-exta">0</div></div>
+      </div>
+      <div class="metrics-bar">
+        <div class="metric-card"><div class="metric-label">Sought for retrieval</div><div class="metric-val" id="t-sought">&ndash;</div></div>
+        <div class="metric-card"><div class="metric-label">Assessed for eligibility</div><div class="metric-val" id="t-assessed">&ndash;</div></div>
+        <div class="metric-card"><div class="metric-label">Excluded: full text</div><div class="metric-val" id="t-exft">0</div></div>
+        <div class="metric-card"><div class="metric-label">Included studies</div><div class="metric-val" id="t-inc">0</div></div>
+      </div>
+      <p class="syntax-note" id="t-warn">Records still undecided: 14</p>
+
+      <div id="records"></div>
+    </div>
+
+  </section>
+
+  <!-- ===================== STAGE 3 ===================== -->
+  <section class="stage" id="stage-3">
+
+    <div class="instructions">
+      <div class="ibox ibox-a">
+        <h4>Step A &mdash; What to do on screen</h4>
+        <ol>
+          <li>Below are the structured methods and results excerpts for every record you may have included. Only the trials you included in Stage 2 belong in your extraction.</li>
+          <li>Read each excerpt against the five Cochrane <strong>RoB 2</strong> domains: D1 randomisation process, D2 deviations from intended interventions, D3 missing outcome data, D4 measurement of the outcome, D5 selection of the reported result.</li>
+          <li>Use the scratch table to line up sample sizes and 2-hour pain-freedom counts before you transcribe them.</li>
+          <li>Highlight the exact phrase in each excerpt that drives your judgement &mdash; you must quote it in the booklet.</li>
+        </ol>
+      </div>
+      <div class="ibox ibox-b">
+        <h4>Step B &mdash; What to write in your answer booklet</h4>
+        <ol>
+          <li><span class="qcode">Q3a</span> <strong>[10 marks]</strong> Complete the data extraction table: for each included trial give <code>events / N</code> for pain freedom at 2 hours in both arms, and the event rate as a percentage to <strong>1 decimal place</strong>.</li>
+          <li><span class="qcode">Q3b</span> <strong>[15 marks]</strong> Complete the RoB 2 matrix: rate <strong>every</strong> trial on <strong>D1&ndash;D5</strong> as <em>Low</em>, <em>Some concerns</em>, or <em>High</em>, give an <strong>Overall</strong> judgement, and quote the key wording that justifies it.</li>
+          <li>Remember the RoB 2 algorithm: the overall judgement is <strong>High</strong> if any one domain is High, and <strong>Some concerns</strong> if no domain is High but at least one raises concerns.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Structured excerpts &mdash; candidate trials</h2>
+      <p class="stage-sub">Each excerpt reproduces the methods and results text as published. Nothing here tells you the risk-of-bias answer: you must judge it.</p>
+      <div id="extraction-records"></div>
+    </div>
+
+    <div class="card">
+      <h2>Scratch extraction table</h2>
+      <p class="stage-sub">Optional working space. Type the study codes you included and their counts. Percentages compute as you type.</p>
+      <div class="table-wrap">
+        <table id="extract-table">
+          <tr>
+            <th style="width:7rem">Study code</th>
+            <th class="num">Migra-20 events</th><th class="num">Migra-20 N</th><th class="num">%</th>
+            <th class="num">Placebo events</th><th class="num">Placebo N</th><th class="num">%</th>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===================== STAGE 4 ===================== -->
+  <section class="stage" id="stage-4">
+
+    <div class="instructions">
+      <div class="ibox ibox-a">
+        <h4>Step A &mdash; What to do on screen</h4>
+        <ol>
+          <li>Type the <strong>study code</strong> and the four counts for each trial you included: Migra-20 events and N, placebo events and N.</li>
+          <li>The tool computes each study's risk ratio with a 95% confidence interval, its Mantel&ndash;Haenszel weight, the pooled RR, and I&sup2;. The forest plot redraws as you type.</li>
+          <li>Check your entry: the pooled result is only as good as the numbers you typed.</li>
+          <li>For the sensitivity analysis, <strong>untick</strong> the trial you judged to be at high risk of bias and read the new pooled RR.</li>
+        </ol>
+      </div>
+      <div class="ibox ibox-b">
+        <h4>Step B &mdash; What to write in your answer booklet</h4>
+        <ol>
+          <li><span class="qcode">Q4a</span> <strong>[10 marks]</strong> Transcribe each study RR with its 95% CI (<strong>2 decimal places</strong>), each weight (<strong>1 decimal place, %</strong>), and the pooled RR with 95% CI.</li>
+          <li><span class="qcode">Q4b</span> <strong>[8 marks]</strong> Interpret the pooled estimate in plain clinical English, state the I&sup2; value and what it means, and say whether the pooled CI excludes no effect (RR = 1).</li>
+          <li><span class="qcode">Q4c</span> <strong>[7 marks]</strong> Report the sensitivity analysis excluding the high risk-of-bias trial: give the new pooled RR and 95% CI, and state whether your conclusion is robust.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Mantel&ndash;Haenszel risk ratio pooling</h2>
+      <p class="stage-sub">Primary efficacy outcome: complete pain freedom at 2 hours post-dose.</p>
+      <div class="table-wrap">
+        <table id="ma-table">
+          <tr>
+            <th style="width:3.2rem">In</th><th style="width:7rem">Study</th>
+            <th class="num">M-20 events</th><th class="num">M-20 N</th>
+            <th class="num">Placebo events</th><th class="num">Placebo N</th>
+            <th class="num">RR</th><th class="num">95% CI</th><th class="num">Weight</th>
+          </tr>
+        </table>
+      </div>
+
+      <div class="metrics-bar">
+        <div class="metric-card"><div class="metric-label">Studies pooled</div><div class="metric-val" id="ma-k">0</div></div>
+        <div class="metric-card"><div class="metric-label">Pooled RR (M&ndash;H)</div><div class="metric-val" id="ma-rr">&ndash;</div></div>
+        <div class="metric-card"><div class="metric-label">95% CI</div><div class="metric-val" id="ma-ci">&ndash;</div></div>
+        <div class="metric-card"><div class="metric-label">I&sup2;</div><div class="metric-val" id="ma-i2">&ndash;</div></div>
+      </div>
+
+      <div class="equation-box">
+        RR<sub>M&ndash;H</sub> = &Sigma;(a<sub>i</sub>n<sub>2i</sub>/N<sub>i</sub>) / &Sigma;(c<sub>i</sub>n<sub>1i</sub>/N<sub>i</sub>)
+      </div>
+
+      <h3>Forest plot</h3>
+      <div class="forest-wrap">
+        <svg class="forest" id="forest" viewBox="0 0 760 300" role="img" aria-label="Forest plot of pooled risk ratios"></svg>
+      </div>
+      <p class="syntax-note">Squares are individual study risk ratios, sized by weight; horizontal lines are 95% confidence intervals; the diamond is the pooled estimate. The vertical line marks RR&nbsp;=&nbsp;1 (no effect).</p>
+    </div>
+
+  </section>
+
+  <!-- ===================== STAGE 5 ===================== -->
+  <section class="stage" id="stage-5">
+
+    <div class="instructions">
+      <div class="ibox ibox-a">
+        <h4>Step A &mdash; What to do on screen</h4>
+        <ol>
+          <li>Enter the 24-hour dizziness or paraesthesia counts for each included trial in the safety table. Column totals add up as you type.</li>
+          <li>Copy your pooled efficacy totals from Stage 4 into the efficacy summary row.</li>
+          <li>Use the column totals as the raw material for your hand calculations.</li>
+          <li>This tool deliberately does <strong>not</strong> compute ARR, NNT or NNH. You must calculate those yourself and show your working.</li>
+        </ol>
+      </div>
+      <div class="ibox ibox-b">
+        <h4>Step B &mdash; What to write in your answer booklet</h4>
+        <ol>
+          <li><span class="qcode">Q5a</span> <strong>[8 marks]</strong> Show step-by-step calculations for <strong>CER</strong>, <strong>EER</strong>, <strong>ARR</strong>, <strong>NNT</strong> (benefit) and <strong>NNH</strong> (harm). Give rates as percentages to <strong>1 decimal place</strong>, and NNT/NNH to <strong>1 decimal place</strong> followed by the whole number you would quote clinically, stating your rounding rule.</li>
+          <li><span class="qcode">Q5b</span> <strong>[8 marks]</strong> Write a structured formulary recommendation: the benefit, the harm, the balance between them, the certainty of the evidence given your RoB findings, and one clear recommendation to the committee.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Safety outcome &mdash; dizziness or paraesthesia within 24 hours</h2>
+      <p class="stage-sub">Transcribe the treatment-emergent adverse event counts from the Stage 3 excerpts.</p>
+      <div class="table-wrap">
+        <table id="safety-table">
+          <tr>
+            <th style="width:7rem">Study</th>
+            <th class="num">M-20 events</th><th class="num">M-20 N</th><th class="num">%</th>
+            <th class="num">Placebo events</th><th class="num">Placebo N</th><th class="num">%</th>
+          </tr>
+        </table>
+      </div>
+
+      <h3>Pooled totals</h3>
+      <div class="metrics-bar">
+        <div class="metric-card"><div class="metric-label">Harm: Migra-20</div><div class="metric-val" id="s-m">&ndash;</div></div>
+        <div class="metric-card"><div class="metric-label">Harm: placebo</div><div class="metric-val" id="s-p">&ndash;</div></div>
+        <div class="metric-card"><div class="metric-label">Benefit: Migra-20</div><div class="metric-val" id="e-m">&ndash;</div></div>
+        <div class="metric-card"><div class="metric-label">Benefit: placebo</div><div class="metric-val" id="e-p">&ndash;</div></div>
+      </div>
+      <p class="syntax-note">Benefit totals come straight from the studies currently ticked in Stage 4.</p>
+
+      <h3>Formulae you will need</h3>
+      <div class="equation-box">
+        CER = events<sub>control</sub> / N<sub>control</sub> &nbsp;&nbsp;|&nbsp;&nbsp; EER = events<sub>exposed</sub> / N<sub>exposed</sub><br>
+        ARR = | EER &minus; CER | &nbsp;&nbsp;|&nbsp;&nbsp; NNT = 1 / ARR &nbsp;&nbsp;|&nbsp;&nbsp; NNH = 1 / ARI
+      </div>
+
+      <div class="card" style="box-shadow:none;margin-bottom:0">
+        <h3>Scratch working space</h3>
+        <p class="stage-sub">Rough working only. Your marked working must be handwritten in the booklet.</p>
+        <textarea id="scratch" rows="6" placeholder="Rough calculations..."></textarea>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
+  <div class="admin">
+    <button class="btn" type="button" id="reset-all">Invigilator: clear all answers on this computer</button>
+  </div>
+</footer>
+
+<script>
+'use strict';
+
+/* ============================================================
+   Mock bibliographic corpus.
+   Records carry bibliographic text only. No field in this data
+   states whether a record is a duplicate, eligible, or at what
+   risk of bias: every judgement must come from reading the prose.
+   ============================================================ */
+const RECORDS = [
+  {
+    id: 'STD-01', source: 'PubMed',
+    authors: 'Hollingworth A, Kaur P, Ngata R, Soares LM, Whitfield DJ',
+    year: 2023,
+    journal: 'Journal of Headache Research 44(3): 211-223',
+    title: 'Single-dose oral Migra-20 for the acute treatment of episodic migraine: a randomised, double-blind, placebo-controlled trial (SPECTRA-1)',
+    abstract: 'Background: Selective 5-HT1F receptor agonists relieve migraine pain without vasoconstriction. Methods: Adults aged 18-65 years with episodic migraine (2-8 attacks per month) were randomised 1:1 to a single oral dose of Migra-20 20 mg or matching placebo, taken within 2 hours of the onset of moderate-to-severe pain. The primary endpoint was complete pain freedom at 2 hours post-dose. Results: 756 participants were randomised and treated an attack. Pain freedom at 2 hours was achieved by 120 of 380 participants on Migra-20 and 58 of 376 on placebo. Treatment-emergent dizziness or paraesthesia within 24 hours occurred in 46 and 15 participants respectively. Conclusion: A single 20 mg oral dose of Migra-20 was superior to placebo for pain freedom at 2 hours and was generally well tolerated.',
+    design: 'Parallel-group, double-blind, placebo-controlled randomised trial; 28 sites in New Zealand and Australia; registry ACTRN12622000841.',
+    methods: [
+      ['Randomisation process', 'The randomisation sequence was generated centrally by an independent statistician using permuted blocks of four, stratified by site and baseline attack frequency. Allocation was concealed from all site staff by a 24-hour interactive web-response system (IWRS) that released the kit number only after the participant had been irreversibly registered. Baseline characteristics were well balanced: mean attacks per month 5.2 (Migra-20) and 5.3 (placebo); 84.2% and 83.5% female.'],
+      ['Deviations from intended interventions', 'Participants, treating investigators, site pharmacists and outcome assessors were blinded. Active and placebo tablets were identical in appearance, weight, coating and taste, supplied in sequentially numbered kits. No participant received the wrong kit. Analysis followed the intention-to-treat principle, including all randomised participants who treated a qualifying attack in the arm to which they were allocated.'],
+      ['Missing outcome data', 'Primary outcome data were available for 738 of 756 participants (97.6%). Missing data were balanced across arms (9 Migra-20, 9 placebo) and reasons were unrelated to outcome (diary device failure, n = 11; withdrawal of consent, n = 7).'],
+      ['Measurement of the outcome', 'Pain freedom was self-reported on a validated 4-point pain severity scale in a time-stamped electronic diary, identical in both arms. Participants were blinded to allocation when recording the 2-hour assessment.'],
+      ['Selection of the reported result', 'The primary endpoint, secondary endpoints and analysis population were pre-specified in the registered protocol and in a statistical analysis plan finalised before database lock. All pre-specified outcomes are reported.']
+    ],
+    results: 'Pain freedom at 2 hours: Migra-20 120/380 (31.6%), placebo 58/376 (15.4%). Dizziness or paraesthesia within 24 hours: Migra-20 46/380 (12.1%), placebo 15/376 (4.0%). No serious treatment-related adverse events were reported.'
+  },
+  {
+    id: 'STD-02', source: 'Embase',
+    authors: 'Hollingworth A., Kaur P., Ngata R., Soares L.M., Whitfield D.J.',
+    year: 2023,
+    journal: 'Journal of Headache Research 44(3): 211-223 [Embase accession 2023419887]',
+    title: 'Single-dose oral Migra-20 for the acute treatment of episodic migraine: a randomised, double-blind, placebo-controlled trial (SPECTRA-1)',
+    abstract: 'Background: Selective 5-HT1F receptor agonists relieve migraine pain without vasoconstriction. Methods: Adults aged 18-65 years with episodic migraine (2-8 attacks per month) were randomised 1:1 to a single oral dose of Migra-20 20 mg or matching placebo, taken within 2 hours of the onset of moderate-to-severe pain. The primary endpoint was complete pain freedom at 2 hours post-dose. Results: 756 participants were randomised and treated an attack. Pain freedom at 2 hours was achieved by 120 of 380 participants on Migra-20 and 58 of 376 on placebo. Treatment-emergent dizziness or paraesthesia within 24 hours occurred in 46 and 15 participants respectively. Conclusion: A single 20 mg oral dose of Migra-20 was superior to placebo for pain freedom at 2 hours and was generally well tolerated.',
+    design: 'Parallel-group, double-blind, placebo-controlled randomised trial; 28 sites in New Zealand and Australia; registry ACTRN12622000841.',
+    methods: [
+      ['Record note', 'Embase bibliographic export. Author names are rendered in Embase initial format. Volume, issue, page range, trial registry number and reported event counts are identical to the corresponding PubMed record.']
+    ],
+    results: 'Pain freedom at 2 hours: Migra-20 120/380, placebo 58/376. Dizziness or paraesthesia within 24 hours: 46/380 and 15/376.'
+  },
+  {
+    id: 'STD-03', source: 'PubMed',
+    authors: 'Okonkwo C, Lindqvist M, Beaumont T, Rafferty EJ, Villalobos A',
+    year: 2024,
+    journal: 'European Journal of Clinical Neuropharmacology 31(7): 688-699',
+    title: 'Efficacy and tolerability of oral Migra-20 20 mg in acute episodic migraine: the SPECTRA-2 randomised controlled trial',
+    abstract: 'Objective: To confirm the efficacy of single-dose Migra-20 for acute migraine. Methods: Adults with episodic migraine (2-8 attacks per month) were randomised to Migra-20 20 mg or matching placebo for the treatment of a single attack of moderate-to-severe intensity within 2 hours of onset. The primary outcome was complete pain freedom 2 hours after dosing. Results: Of 532 randomised participants, pain freedom at 2 hours was reported by 86 of 268 on Migra-20 versus 41 of 264 on placebo. Dizziness or paraesthesia within 24 hours affected 33 and 11 participants respectively. Conclusions: Results replicate the pivotal trial and support a consistent treatment effect.',
+    design: 'Parallel-group, double-blind, placebo-controlled randomised trial; 19 sites across four countries; registry EUCTR2023-002914-12.',
+    methods: [
+      ['Randomisation process', 'A computer-generated randomisation list with variable block sizes was prepared by a contract research organisation with no clinical involvement. Allocation was concealed using the same interactive web-response system for all sites; site staff could not view the list. Baseline attack frequency, migraine duration and sex were comparable between arms.'],
+      ['Deviations from intended interventions', 'The trial was triple-blind: participants, investigators and the statistical team remained blinded until the database was locked. Identical over-encapsulated tablets were used. Two participants took the study drug outside the 2-hour window; both were retained in their allocated arm for the intention-to-treat analysis.'],
+      ['Missing outcome data', 'The 2-hour primary outcome was available for 515 of 532 participants (96.8%). Attrition was 3.2%, similar in the two arms (9 versus 8), and the reasons recorded did not relate to the severity of the attack.'],
+      ['Measurement of the outcome', 'Pain freedom was captured in a blinded electronic diary using the same validated 4-point scale in both arms, with automatic time-stamping to confirm the 2-hour assessment window.'],
+      ['Selection of the reported result', 'Outcomes and analysis methods were registered prospectively; the published report matches the registry entry and the pre-specified statistical analysis plan, with no post-hoc changes to the primary endpoint.']
+    ],
+    results: 'Pain freedom at 2 hours: Migra-20 86/268 (32.1%), placebo 41/264 (15.5%). Dizziness or paraesthesia within 24 hours: Migra-20 33/268 (12.3%), placebo 11/264 (4.2%).'
+  },
+  {
+    id: 'STD-04', source: 'PubMed',
+    authors: 'Reyes-Alvarado F, Tan W, Oyelaran M, Dubois C',
+    year: 2022,
+    journal: 'Neuroscience Letters and Models 58(2): 97-105',
+    title: 'Migra-20 attenuates trigeminovascular neurogenic inflammation and CGRP release in a rat model of dural stimulation',
+    abstract: 'Electrical stimulation of the dura mater in male Sprague-Dawley rats (n = 48) produced plasma protein extravasation and a rise in jugular calcitonin gene-related peptide. Pre-treatment with Migra-20 (0.3-3 mg/kg intraperitoneally) reduced extravasation dose-dependently without changing middle meningeal artery diameter, consistent with a non-vasoconstrictor mechanism. Findings support further development of selective 5-HT1F agonists for migraine.',
+    design: 'Controlled laboratory study in anaesthetised rats.',
+    methods: [
+      ['Animals and procedures', 'Forty-eight male Sprague-Dawley rats (280-340 g) were anaesthetised with sodium pentobarbital. Animals were allocated to four treatment groups by cage order. All procedures were approved by the institutional animal ethics committee.']
+    ],
+    results: 'Plasma protein extravasation ratio fell from 1.82 (vehicle) to 1.21 at the highest dose (p < 0.01). No human participants were studied.'
+  },
+  {
+    id: 'STD-05', source: 'PubMed',
+    authors: 'Bianchi L, Haruki S, Moeller J, Petrauskaite R, Adeniran K',
+    year: 2023,
+    journal: 'Headache and Pain Practice 19(4): 310-321',
+    title: 'A multicentre randomised placebo-controlled trial of single-dose Migra-20 for moderate-to-severe migraine attacks',
+    abstract: 'Methods: Adults with episodic migraine attending six headache clinics were randomised to a single oral dose of Migra-20 20 mg or matching placebo, taken within 2 hours of pain onset. The primary endpoint was complete pain freedom at 2 hours. Results: 318 participants were randomised. Pain freedom at 2 hours occurred in 52 of 160 participants on Migra-20 and 25 of 158 on placebo. Dizziness or paraesthesia within 24 hours was reported by 20 and 6 participants respectively. Conclusion: Single-dose Migra-20 increased the proportion of patients who were pain free at 2 hours.',
+    design: 'Parallel-group, double-blind, placebo-controlled randomised trial; six clinics; registry ISRCTN44127803.',
+    methods: [
+      ['Randomisation process', 'Participants were assigned by block envelopes prepared at the coordinating centre and held at each clinic. The report does not state whether the envelopes were opaque, sealed, or sequentially numbered, and does not describe who prepared or dispensed them. At baseline, mean migraine attacks per month were 5.8 in the Migra-20 arm and 4.9 in the placebo arm; other characteristics were similar.'],
+      ['Deviations from intended interventions', 'Participants and investigators were blinded using identical tablets supplied in matched containers. No deviations from the assigned intervention were recorded, and all participants were analysed in their allocated arm.'],
+      ['Missing outcome data', 'Primary outcome data were available for 306 of 318 participants (96.2%), with 6 missing in each arm. Reasons were administrative and balanced.'],
+      ['Measurement of the outcome', 'Pain freedom was recorded on the same validated 4-point scale in a paper diary, identical in both arms, by participants who remained blinded to allocation.'],
+      ['Selection of the reported result', 'The primary outcome and analysis population were registered before recruitment opened, and the published analysis matches the registry record.']
+    ],
+    results: 'Pain freedom at 2 hours: Migra-20 52/160 (32.5%), placebo 25/158 (15.8%). Dizziness or paraesthesia within 24 hours: Migra-20 20/160 (12.5%), placebo 6/158 (3.8%).'
+  },
+  {
+    id: 'STD-06', source: 'PubMed',
+    authors: 'Dube A, Pretorius H, Mkhize L, Fourie JN',
+    year: 2025,
+    journal: 'Paediatric Neurology Today 12(1): 44-55',
+    title: 'Single-dose Migra-20 in adolescents aged 12 to 17 years with episodic migraine: a randomised placebo-controlled trial',
+    abstract: 'Methods: Participants aged 12 to 17 years with episodic migraine were randomised to weight-adjusted Migra-20 or matching placebo for a single attack. The primary endpoint was pain freedom at 2 hours. Results: 214 adolescents were randomised; pain freedom at 2 hours occurred in 38 of 108 on Migra-20 and 21 of 106 on placebo. Conclusion: Efficacy in adolescents appears comparable with published adult data, and no new safety signal was identified in this age group.',
+    design: 'Parallel-group, double-blind, placebo-controlled randomised trial in a paediatric and adolescent population; registry PACTR202411739.',
+    methods: [
+      ['Population', 'Eligible participants were aged 12 to 17 years inclusive at screening, with a diagnosis of migraine with or without aura for at least 6 months. Participants aged 18 years and over were not eligible for this trial. Written assent and parental consent were obtained for every participant.']
+    ],
+    results: 'Pain freedom at 2 hours: Migra-20 38/108 (35.2%), placebo 21/106 (19.8%).'
+  },
+  {
+    id: 'STD-07', source: 'PubMed',
+    authors: 'Severin K, Adeyemi O, Lauridsen B, Kowalczyk M, Rees TA',
+    year: 2024,
+    journal: 'Journal of Headache Research 45(9): 1201-1213',
+    title: 'Migra-20 20 mg versus oral sumatriptan 50 mg for acute migraine: a randomised double-blind active-comparator trial',
+    abstract: 'Objective: To compare a ditan with a triptan for acute migraine. Methods: Adults with episodic migraine were randomised 1:1 to a single oral dose of Migra-20 20 mg or oral sumatriptan 50 mg within 2 hours of moderate-to-severe pain onset. There was no placebo arm. The primary endpoint was pain freedom at 2 hours. Results: Of 604 participants, pain freedom at 2 hours occurred in 96 of 302 on Migra-20 and 104 of 302 on sumatriptan. Chest tightness was reported only in the sumatriptan arm. Conclusion: Migra-20 was non-inferior to sumatriptan on the primary endpoint.',
+    design: 'Parallel-group, double-blind, double-dummy active-comparator randomised trial; no placebo arm; registry NCT05912004.',
+    methods: [
+      ['Comparator', 'The protocol specified an active comparator design. Every participant received an active drug: Migra-20 20 mg or sumatriptan 50 mg, each with a matching dummy of the alternative formulation. No participant received placebo alone, and the trial was not designed to estimate the effect of Migra-20 against placebo.'],
+      ['Randomisation process', 'Central computer randomisation with interactive web-response allocation concealment; participants and investigators were blinded by the double-dummy technique.']
+    ],
+    results: 'Pain freedom at 2 hours: Migra-20 96/302 (31.8%), sumatriptan 104/302 (34.4%). Dizziness or paraesthesia within 24 hours: Migra-20 37/302, sumatriptan 14/302.'
+  },
+  {
+    id: 'STD-08', source: 'Embase',
+    authors: 'Okonkwo C., Lindqvist M., Beaumont T., Rafferty E.J., Villalobos A.',
+    year: 2024,
+    journal: 'European Journal of Clinical Neuropharmacology 31(7): 688-699 [Embase accession 2024558120]',
+    title: 'Efficacy and tolerability of oral Migra-20 20 mg in acute episodic migraine: the SPECTRA-2 randomised controlled trial',
+    abstract: 'Objective: To confirm the efficacy of single-dose Migra-20 for acute migraine. Methods: Adults with episodic migraine (2-8 attacks per month) were randomised to Migra-20 20 mg or matching placebo for the treatment of a single attack of moderate-to-severe intensity within 2 hours of onset. The primary outcome was complete pain freedom 2 hours after dosing. Results: Of 532 randomised participants, pain freedom at 2 hours was reported by 86 of 268 on Migra-20 versus 41 of 264 on placebo. Dizziness or paraesthesia within 24 hours affected 33 and 11 participants respectively. Conclusions: Results replicate the pivotal trial and support a consistent treatment effect.',
+    design: 'Parallel-group, double-blind, placebo-controlled randomised trial; 19 sites across four countries; registry EUCTR2023-002914-12.',
+    methods: [
+      ['Record note', 'Embase bibliographic export. Journal, volume, issue, page range, trial registry number, sample size and reported event counts are identical to the corresponding PubMed record.']
+    ],
+    results: 'Pain freedom at 2 hours: Migra-20 86/268, placebo 41/264. Dizziness or paraesthesia within 24 hours: 33/268 and 11/264.'
+  },
+  {
+    id: 'STD-09', source: 'PubMed',
+    authors: 'Whitmore J, Castellano R, Nguyen-Baptiste T, Alharbi S',
+    year: 2025,
+    journal: 'Drug Safety in Neurology 9(2): 120-131',
+    title: 'Long-term safety of intermittent Migra-20 dosing: a 52-week open-label single-arm extension study',
+    abstract: 'Methods: Adults who completed a placebo-controlled trial of Migra-20 were enrolled in a 52-week open-label extension and treated up to four attacks per month with Migra-20 20 mg. All participants received active drug; there was no control group and no randomisation at entry to the extension. Results: 419 participants treated 11,842 attacks. Dizziness was reported after 9.8% of treated attacks and paraesthesia after 4.1%. Conclusion: Intermittent dosing over 12 months was not associated with any new safety signal.',
+    design: 'Open-label, single-arm safety extension study.',
+    methods: [
+      ['Design', 'This was an uncontrolled extension. Every participant received open-label Migra-20; no placebo or active comparator was administered, no concurrent control group was followed, and participants were not randomised on entry. Efficacy outcomes were collected but are descriptive only.']
+    ],
+    results: 'Dizziness after 9.8% of attacks; paraesthesia after 4.1%. No comparative effect estimate can be calculated from this design.'
+  },
+  {
+    id: 'STD-10', source: 'PubMed',
+    authors: 'Nakamura E, Fitzgerald S, Olaniyan B, Kristiansen H, Devi SR',
+    year: 2026,
+    journal: 'Lancet Neurology Reports 8(1): 33-45',
+    title: 'Pain freedom at two hours with single-dose Migra-20: the SPECTRA-3 randomised, double-blind, placebo-controlled trial',
+    abstract: 'Background: SPECTRA-3 was the largest trial of Migra-20 in acute migraine. Methods: Adults aged 18 years and over with episodic migraine (2-8 attacks per month) were randomised 1:1 to a single oral dose of Migra-20 20 mg or matching placebo within 2 hours of the onset of moderate-to-severe pain. The primary endpoint was complete pain freedom at 2 hours. Results: 878 participants were randomised and treated. Pain freedom at 2 hours occurred in 142 of 440 on Migra-20 and 70 of 438 on placebo. Dizziness or paraesthesia within 24 hours was reported by 55 and 18 participants. Conclusion: Findings confirm a clinically meaningful benefit over placebo.',
+    design: 'Parallel-group, double-blind, placebo-controlled randomised trial; 46 sites; registry NCT06204417.',
+    methods: [
+      ['Randomisation process', 'An independent data-coordinating centre generated the allocation sequence by computer using permuted blocks stratified by site and by prior triptan use. Allocation was concealed by a central interactive web-response system that assigned a kit number only after eligibility had been confirmed and consent recorded. Baseline characteristics, including attack frequency and pain severity at treatment, were closely balanced.'],
+      ['Deviations from intended interventions', 'Participants, all site staff, the sponsor and the analysis team were blinded for the duration of the trial. Tablets were visually and organoleptically identical. Three participants treated an attack of mild intensity in violation of the protocol and were retained in the intention-to-treat population in their allocated arm.'],
+      ['Missing outcome data', 'Primary outcome data were available for 850 of 878 participants (96.8%); 15 Migra-20 and 13 placebo participants had no 2-hour record. A tipping-point analysis showed the conclusion was unchanged under plausible assumptions about the missing values.'],
+      ['Measurement of the outcome', 'Pain freedom was self-recorded in a validated blinded electronic diary identical in both arms, with an automated prompt at 2 hours to standardise the assessment time.'],
+      ['Selection of the reported result', 'The primary and all secondary endpoints, the analysis population and the handling of missing data were pre-specified in the registered protocol and the statistical analysis plan, both published before unblinding. All registered outcomes appear in the report.']
+    ],
+    results: 'Pain freedom at 2 hours: Migra-20 142/440 (32.3%), placebo 70/438 (16.0%). Dizziness or paraesthesia within 24 hours: Migra-20 55/440 (12.5%), placebo 18/438 (4.1%).'
+  },
+  {
+    id: 'STD-11', source: 'PubMed',
+    authors: 'Grainger P',
+    year: 2024,
+    journal: 'Clinical Therapeutics Review 40(6): 501-512',
+    title: 'Ditans in acute migraine: where does Migra-20 fit? A narrative review and clinical commentary',
+    abstract: 'This narrative review summarises the pharmacology of selective 5-HT1F receptor agonists and offers the author commentary on the likely place of Migra-20 in acute migraine therapy. Published trials are described qualitatively. No systematic search, no eligibility criteria, no risk-of-bias appraisal and no quantitative synthesis were undertaken, and the article reports no new patient data.',
+    design: 'Narrative review and expert commentary.',
+    methods: [
+      ['Article type', 'The author states that studies were selected at the author discretion to illustrate the argument. The article contains no original trial data, no protocol and no systematic search strategy.']
+    ],
+    results: 'No primary outcome data are reported. Effect estimates quoted in the text are reproduced from the trials reviewed.'
+  },
+  {
+    id: 'STD-12', source: 'Embase',
+    authors: 'Ferreira-Lopes D., Haugen T., Mbatha S., Oyadiran F., Kalnina I.',
+    year: 2025,
+    journal: 'Journal of Preventive Neurotherapeutics 14(3): 205-218 [Embase accession 2025331074]',
+    title: 'Daily intravenous Migra-20 100 mg for the prevention of chronic migraine: a dose-finding randomised trial',
+    abstract: 'Objective: To identify an effective preventive dose of intravenous Migra-20 in chronic migraine. Methods: Adults with chronic migraine (15 or more headache days per month for at least 3 months) were randomised to daily intravenous Migra-20 50 mg, 100 mg, or placebo infusion for 12 weeks. The primary endpoint was the change in monthly migraine days from baseline to week 12. Results: 288 participants were randomised. Monthly migraine days fell by 4.8 in the 100 mg arm versus 2.1 with placebo. Conclusion: Daily intravenous dosing reduced migraine frequency in chronic migraine.',
+    design: 'Parallel-group, double-blind, placebo-controlled dose-finding randomised trial of a preventive regimen.',
+    methods: [
+      ['Population and regimen', 'Participants were required to have chronic migraine, defined as 15 or more headache days per month; patients with episodic migraine were excluded. The intervention was a daily intravenous infusion of Migra-20 given continuously for 12 weeks as prophylaxis. No participant received the single oral 20 mg tablet, and no acute-attack outcome was assessed at 2 hours.'],
+      ['Outcome', 'The primary endpoint was the change in the number of monthly migraine days at week 12. Pain freedom at 2 hours after a single dose was not measured.']
+    ],
+    results: 'Reduction in monthly migraine days at week 12: 4.8 (100 mg intravenous) versus 2.1 (placebo). No 2-hour pain-freedom data are reported.'
+  },
+  {
+    id: 'STD-13', source: 'Embase',
+    authors: 'Nakamura E., Fitzgerald S., Olaniyan B., Kristiansen H., Devi S.R.',
+    year: 2026,
+    journal: 'Lancet Neurology Reports 8(1): 33-45 [Embase accession 2026007741]',
+    title: 'Pain freedom at two hours with single-dose Migra-20: the SPECTRA-3 randomised, double-blind, placebo-controlled trial',
+    abstract: 'Background: SPECTRA-3 was the largest trial of Migra-20 in acute migraine. Methods: Adults aged 18 years and over with episodic migraine (2-8 attacks per month) were randomised 1:1 to a single oral dose of Migra-20 20 mg or matching placebo within 2 hours of the onset of moderate-to-severe pain. The primary endpoint was complete pain freedom at 2 hours. Results: 878 participants were randomised and treated. Pain freedom at 2 hours occurred in 142 of 440 on Migra-20 and 70 of 438 on placebo. Dizziness or paraesthesia within 24 hours was reported by 55 and 18 participants. Conclusion: Findings confirm a clinically meaningful benefit over placebo.',
+    design: 'Parallel-group, double-blind, placebo-controlled randomised trial; 46 sites; registry NCT06204417.',
+    methods: [
+      ['Record note', 'Embase bibliographic export. Journal, volume, issue, page range, trial registry number, sample size and reported event counts are identical to the corresponding PubMed record.']
+    ],
+    results: 'Pain freedom at 2 hours: Migra-20 142/440, placebo 70/438. Dizziness or paraesthesia within 24 hours: 55/440 and 18/438.'
+  },
+  {
+    id: 'STD-14', source: 'Embase',
+    authors: 'Arvidsson N., Mbeki T., Lorenzo-Prieto C., Shah DR.',
+    year: 2023,
+    journal: 'Community Neurology Journal 6(2): 77-89 [Embase accession 2023770412]',
+    title: 'Open-label randomised comparison of single-dose Migra-20 versus placebo for acute migraine in a community setting',
+    abstract: 'Methods: Adults with episodic migraine recruited from community pharmacies were randomised to a single oral dose of Migra-20 20 mg or placebo for one moderate-to-severe attack. Because of logistical constraints the trial was conducted open-label. The 2-hour pain-freedom outcome was self-rated. Results: 316 participants were randomised and 256 were assessed at 2 hours. Pain freedom was reported by 44 of 130 assessed participants on Migra-20 and 20 of 126 on placebo. Conclusion: Migra-20 increased self-reported pain freedom in a pragmatic community setting.',
+    design: 'Parallel-group randomised trial, open-label; 11 community pharmacy sites; registry ISRCTN90112245.',
+    methods: [
+      ['Randomisation process', 'A computer-generated sequence was prepared centrally and allocation was issued by telephone to the dispensing pharmacist after enrolment. Baseline attack frequency and sex were balanced between arms.'],
+      ['Deviations from intended interventions', 'Owing to logistical constraints the trial was conducted open-label: participants, dispensing pharmacists and treating clinicians were all aware of the allocation at the time of treatment. No placebo tablet matching was attempted; the placebo arm received an unlabelled lactose tablet of visibly different appearance. Participants knew which treatment they had taken when they completed the 2-hour assessment.'],
+      ['Missing outcome data', 'Of 184 participants randomised to Migra-20, 54 (29.3%) withdrew before the 2-hour assessment, the majority recording dizziness as the reason, compared with 6 of 132 (4.5%) allocated to placebo. The analysis was restricted to the 256 participants who completed the 2-hour assessment (130 Migra-20, 126 placebo). No imputation was performed and no sensitivity analysis for missing data was reported.'],
+      ['Measurement of the outcome', 'Pain freedom at 2 hours was self-rated by unblinded participants on a 4-point scale and transcribed by the dispensing pharmacist, who was also aware of the allocation.'],
+      ['Selection of the reported result', 'The trial registry entry lists headache relief at 1 hour as the primary endpoint. The published report presents pain freedom at 2 hours as the primary outcome; the registered 1-hour endpoint is not reported. The analysis population was not pre-specified.']
+    ],
+    results: 'Pain freedom at 2 hours (completers): Migra-20 44/130 (33.8%), placebo 20/126 (15.9%). Dizziness or paraesthesia within 24 hours among those assessed: Migra-20 24/130 (18.5%), placebo 5/126 (4.0%).'
+  }
+];
+
+const EXCLUSION_REASONS = [
+  '', 'Not human participants (animal or laboratory study)',
+  'Ineligible population (age outside 18 years and over)',
+  'Ineligible population (chronic rather than episodic migraine)',
+  'Not a randomised controlled trial (no control group)',
+  'Not primary trial data (review or commentary)',
+  'Wrong comparator (no placebo arm)',
+  'Wrong intervention (formulation, dose or regimen)',
+  'Wrong outcome (2-hour pain freedom not reported)',
+  'Other (state in booklet)'
+];
+
+/* ====================== persistence ====================== */
+const STORE = 'migra20-ebm-exam-v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { saved = {}; }
+
+let saveTimer = null;
+function persist() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function () {
+    try {
+      localStorage.setItem(STORE, JSON.stringify(saved));
+      const s = document.getElementById('save-state');
+      s.textContent = 'Saved ' + new Date().toLocaleTimeString('en-NZ', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } catch (e) {
+      document.getElementById('save-state').textContent = 'Could not save on this computer';
+    }
+  }, 250);
+}
+function put(key, value) { saved[key] = value; persist(); }
+function get(key, fallback) { return Object.prototype.hasOwnProperty.call(saved, key) ? saved[key] : fallback; }
+
+/* ====================== tabs ====================== */
+document.querySelectorAll('.tab-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    const n = btn.getAttribute('data-stage');
+    document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+    document.querySelectorAll('.stage').forEach(function (s) {
+      s.classList.toggle('active', s.id === 'stage-' + n);
+    });
+    put('stage', n);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+/* ====================== countdown timer ====================== */
+const EXAM_MS = 180 * 60 * 1000;
+let startedAt = get('startedAt', null);
+if (!startedAt) { startedAt = Date.now(); put('startedAt', startedAt); }
+
+function tick() {
+  const left = Math.max(0, EXAM_MS - (Date.now() - startedAt));
+  const totalSec = Math.floor(left / 1000);
+  const mm = Math.floor(totalSec / 60);
+  const ss = totalSec % 60;
+  const t = document.getElementById('timer');
+  t.textContent = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+  t.classList.toggle('warn', left <= 30 * 60 * 1000 && left > 10 * 60 * 1000);
+  t.classList.toggle('crit', left <= 10 * 60 * 1000);
+  if (left === 0) { t.textContent = 'TIME UP'; return; }
+  setTimeout(tick, 250);
+}
+tick();
+
+/* ====================== Boolean search sandbox ====================== */
+function corpusText(r) {
+  return (r.title + ' ' + r.abstract + ' ' + r.authors + ' ' + r.journal).toLowerCase();
+}
+
+// Recursive-descent parser: expr := term (OR term)* ; term := factor (AND|implicit factor)* ; factor := NOT factor | ( expr ) | phrase | word
+function tokenise(q) {
+  const out = [];
+  const re = /\s*("[^"]*"|\(|\)|[^\s()]+)/g;
+  let m;
+  while ((m = re.exec(q)) !== null) out.push(m[1]);
+  return out;
+}
+
+function parseQuery(tokens) {
+  let i = 0;
+  function peek() { return tokens[i]; }
+  function upper(t) { return t ? t.toUpperCase() : t; }
+
+  function parseExpr() {
+    let left = parseTerm();
+    while (peek() && upper(peek()) === 'OR') { i++; const right = parseTerm(); left = orNode(left, right); }
+    return left;
+  }
+  function parseTerm() {
+    let left = parseFactor();
+    while (peek() && peek() !== ')' && upper(peek()) !== 'OR') {
+      if (upper(peek()) === 'AND') i++;
+      else if (upper(peek()) === 'NOT') { i++; const right = parseFactor(); left = andNode(left, notNode(right)); continue; }
+      const right = parseFactor();
+      if (right === null) break;
+      left = andNode(left, right);
+    }
+    return left;
+  }
+  function parseFactor() {
+    const t = peek();
+    if (t === undefined) return null;
+    if (upper(t) === 'NOT') { i++; return notNode(parseFactor()); }
+    if (t === '(') { i++; const e = parseExpr(); if (peek() === ')') i++; return e; }
+    if (t === ')') return null;
+    i++;
+    return matchNode(t);
+  }
+
+  function matchNode(term) {
+    let s = term.toLowerCase();
+    if (s.charAt(0) === '"' && s.charAt(s.length - 1) === '"') s = s.slice(1, -1);
+    const truncated = s.charAt(s.length - 1) === '*';
+    const stem = truncated ? s.slice(0, -1) : s;
+    return function (text) {
+      if (!stem) return false;
+      if (truncated) return text.indexOf(stem) !== -1;
+      // whole-word-ish match, tolerant of hyphens and punctuation
+      const escaped = stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp('(^|[^a-z0-9])' + escaped + '([^a-z0-9]|$)').test(text);
+    };
+  }
+  function andNode(a, b) { if (!a) return b; if (!b) return a; return function (t) { return a(t) && b(t); }; }
+  function orNode(a, b) { if (!a) return b; if (!b) return a; return function (t) { return a(t) || b(t); }; }
+  function notNode(a) { if (!a) return null; return function (t) { return !a(t); }; }
+
+  const fn = parseExpr();
+  return fn || function () { return false; };
+}
+
+let queryCount = 0;
+function runQuery() {
+  const q = document.getElementById('query').value.trim();
+  const hitsEl = document.getElementById('hits');
+  const listEl = document.getElementById('hit-list');
+  listEl.innerHTML = '';
+  if (!q) { hitsEl.textContent = 'Type a query first.'; return; }
+
+  let test;
+  try { test = parseQuery(tokenise(q)); }
+  catch (e) { hitsEl.textContent = 'That query could not be parsed. Check your brackets and quotation marks.'; return; }
+
+  const hits = RECORDS.filter(function (r) { return test(corpusText(r)); });
+  hitsEl.innerHTML = '<strong>' + hits.length + ' of 14</strong> records retrieved.';
+  hits.forEach(function (r) {
+    const chip = document.createElement('span');
+    chip.className = 'hit-chip';
+    chip.textContent = r.id;
+    listEl.appendChild(chip);
+  });
+
+  queryCount++;
+  const row = document.getElementById('query-log').insertRow(-1);
+  row.insertCell(-1).textContent = queryCount;
+  const qc = row.insertCell(-1);
+  qc.textContent = q;
+  qc.style.fontFamily = 'ui-monospace, Consolas, monospace';
+  qc.style.fontSize = '0.82rem';
+  const hc = row.insertCell(-1);
+  hc.textContent = hits.length;
+  hc.className = 'num';
+  row.insertCell(-1).textContent = hits.map(function (r) { return r.id; }).join(', ') || 'none';
+}
+document.getElementById('run-query').addEventListener('click', runQuery);
+document.getElementById('query').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { e.preventDefault(); runQuery(); }
+});
+
+/* ====================== Stage 2: screening ====================== */
+function buildRecordCard(r, withTagging) {
+  const wrap = document.createElement('div');
+  wrap.className = 'rec';
+  wrap.id = (withTagging ? 'rec-' : 'ext-') + r.id;
+
+  const head = document.createElement('div');
+  head.className = 'rec-head';
+  head.innerHTML =
+    '<span class="rec-id">' + r.id + '</span>' +
+    '<span class="rec-src">' + r.source + '</span>' +
+    '<span class="rec-title">' + escapeHtml(r.title) +
+    '<div class="rec-cite">' + escapeHtml(r.authors) + '. ' + r.year + '. <em>' + escapeHtml(r.journal) + '</em></div></span>';
+  wrap.appendChild(head);
+
+  const body = document.createElement('div');
+  body.className = 'rec-body';
+
+  const abs = document.createElement('details');
+  abs.className = 'excerpt';
+  abs.innerHTML = '<summary>Abstract</summary><div class="excerpt-body">' +
+    '<p>' + escapeHtml(r.abstract) + '</p>' +
+    '<h5>Study design as reported</h5><p>' + escapeHtml(r.design) + '</p></div>';
+  body.appendChild(abs);
+
+  const full = document.createElement('details');
+  full.className = 'excerpt';
+  let inner = '';
+  r.methods.forEach(function (m) {
+    inner += '<h5>' + escapeHtml(m[0]) + '</h5><p>' + escapeHtml(m[1]) + '</p>';
+  });
+  inner += '<h5>Reported results</h5><p>' + escapeHtml(r.results) + '</p>';
+  full.innerHTML = '<summary>Methods &amp; results excerpt (full text)</summary><div class="excerpt-body">' + inner + '</div>';
+  body.appendChild(full);
+
+  wrap.appendChild(body);
+
+  if (withTagging) {
+    const tagRow = document.createElement('div');
+    tagRow.className = 'rec-tagrow';
+
+    const dLabel = document.createElement('label');
+    dLabel.textContent = 'Decision:';
+    const dSel = document.createElement('select');
+    [['', '-- not yet decided --'], ['duplicate', 'Duplicate'], ['exclude-ta', 'Exclude: title/abstract'],
+     ['exclude-ft', 'Exclude: full text'], ['include', 'Include']].forEach(function (o) {
+      const opt = document.createElement('option');
+      opt.value = o[0]; opt.textContent = o[1];
+      dSel.appendChild(opt);
+    });
+    dSel.value = get('tag-' + r.id, '');
+
+    const rLabel = document.createElement('label');
+    rLabel.textContent = 'Reason:';
+    const rSel = document.createElement('select');
+    EXCLUSION_REASONS.forEach(function (o) {
+      const opt = document.createElement('option');
+      opt.value = o; opt.textContent = o || '-- select reason --';
+      rSel.appendChild(opt);
+    });
+    rSel.value = get('reason-' + r.id, '');
+
+    function syncReason() {
+      const show = dSel.value === 'exclude-ta' || dSel.value === 'exclude-ft';
+      rLabel.style.display = show ? '' : 'none';
+      rSel.style.display = show ? '' : 'none';
+      wrap.setAttribute('data-tag', dSel.value);
+    }
+
+    dSel.addEventListener('change', function () {
+      put('tag-' + r.id, dSel.value);
+      syncReason();
+      updateTallies();
+    });
+    rSel.addEventListener('change', function () { put('reason-' + r.id, rSel.value); });
+
+    tagRow.append(dLabel, dSel, rLabel, rSel);
+    wrap.appendChild(tagRow);
+    syncReason();
+  }
+
+  return wrap;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  });
+}
+
+const recBox = document.getElementById('records');
+RECORDS.forEach(function (r) { recBox.appendChild(buildRecordCard(r, true)); });
+
+function updateTallies() {
+  let dup = 0, exta = 0, exft = 0, inc = 0, undecided = 0;
+  RECORDS.forEach(function (r) {
+    const t = get('tag-' + r.id, '');
+    if (t === 'duplicate') dup++;
+    else if (t === 'exclude-ta') exta++;
+    else if (t === 'exclude-ft') exft++;
+    else if (t === 'include') inc++;
+    else undecided++;
+  });
+  const screened = 14 - dup;
+  const sought = screened - exta;
+  document.getElementById('t-dup').textContent = dup;
+  document.getElementById('t-screened').textContent = screened;
+  document.getElementById('t-exta').textContent = exta;
+  document.getElementById('t-sought').textContent = sought;
+  document.getElementById('t-assessed').textContent = sought;
+  document.getElementById('t-exft').textContent = exft;
+  document.getElementById('t-inc').textContent = inc;
+  const warn = document.getElementById('t-warn');
+  if (undecided > 0) {
+    warn.textContent = 'Records still undecided: ' + undecided;
+    warn.style.color = 'var(--amber)';
+  } else {
+    const consistent = (sought - exft) === inc;
+    warn.textContent = consistent
+      ? 'All 14 records have a decision. Your counts are internally consistent.'
+      : 'All 14 records have a decision, but your counts do not reconcile: assessed (' + sought + ') minus full-text exclusions (' + exft + ') should equal your included total (' + inc + ').';
+    warn.style.color = consistent ? 'var(--success)' : 'var(--danger)';
+  }
+}
+updateTallies();
+
+/* ====================== Stage 3: excerpts and scratch table ====================== */
+const extBox = document.getElementById('extraction-records');
+RECORDS.forEach(function (r) {
+  // Every record is available; the student decides which ones they included.
+  extBox.appendChild(buildRecordCard(r, false));
+});
+
+function buildScratchRows(tableId, prefix, rows) {
+  const table = document.getElementById(tableId);
+  for (let i = 0; i < rows; i++) {
+    const tr = table.insertRow(-1);
+
+    const code = document.createElement('input');
+    code.type = 'text';
+    code.placeholder = 'STD-__';
+    code.value = get(prefix + i + '-code', '');
+    code.addEventListener('input', function () { put(prefix + i + '-code', code.value); });
+    tr.insertCell(-1).appendChild(code);
+
+    const cells = [];
+    ['me', 'mn', 'pe', 'pn'].forEach(function (key, idx) {
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '0';
+      input.value = get(prefix + i + '-' + key, '');
+      input.addEventListener('input', function () { put(prefix + i + '-' + key, input.value); recalcScratch(); });
+      cells.push(input);
+      const td = tr.insertCell(-1);
+      td.className = 'num';
+      td.appendChild(input);
+      if (idx === 1 || idx === 3) {
+        const pct = tr.insertCell(-1);
+        pct.className = 'num';
+        pct.id = prefix + i + (idx === 1 ? '-mpct' : '-ppct');
+        pct.textContent = '\u2013';
+      }
+    });
+  }
+}
+
+buildScratchRows('extract-table', 'ex', 6);
+
+function pct(ev, n) {
+  const e = parseFloat(ev), t = parseFloat(n);
+  if (!isFinite(e) || !isFinite(t) || t <= 0) return '\u2013';
+  return (100 * e / t).toFixed(1) + '%';
+}
+
+function recalcScratch() {
+  for (let i = 0; i < 6; i++) {
+    const mp = document.getElementById('ex' + i + '-mpct');
+    const pp = document.getElementById('ex' + i + '-ppct');
+    if (mp) mp.textContent = pct(get('ex' + i + '-me', ''), get('ex' + i + '-mn', ''));
+    if (pp) pp.textContent = pct(get('ex' + i + '-pe', ''), get('ex' + i + '-pn', ''));
+  }
+}
+recalcScratch();
+
+/* ====================== Stage 4: Mantel-Haenszel pooling ====================== */
+const MA_ROWS = 6;
+const maTable = document.getElementById('ma-table');
+
+for (let i = 0; i < MA_ROWS; i++) {
+  const tr = maTable.insertRow(-1);
+
+  const chk = document.createElement('input');
+  chk.type = 'checkbox';
+  chk.checked = get('ma' + i + '-in', true);
+  chk.style.width = 'auto';
+  chk.addEventListener('change', function () { put('ma' + i + '-in', chk.checked); recalcMA(); });
+  const c0 = tr.insertCell(-1);
+  c0.style.textAlign = 'center';
+  c0.appendChild(chk);
+
+  const code = document.createElement('input');
+  code.type = 'text';
+  code.placeholder = 'STD-__';
+  code.value = get('ma' + i + '-code', '');
+  code.addEventListener('input', function () { put('ma' + i + '-code', code.value); recalcMA(); });
+  tr.insertCell(-1).appendChild(code);
+
+  ['me', 'mn', 'pe', 'pn'].forEach(function (key) {
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = '0';
+    input.value = get('ma' + i + '-' + key, '');
+    input.addEventListener('input', function () { put('ma' + i + '-' + key, input.value); recalcMA(); });
+    const td = tr.insertCell(-1);
+    td.className = 'num';
+    td.appendChild(input);
+  });
+
+  ['rr', 'ci', 'wt'].forEach(function (key) {
+    const td = tr.insertCell(-1);
+    td.className = 'num';
+    td.id = 'ma' + i + '-' + key;
+    td.textContent = '\u2013';
+  });
+}
+
+function maRows() {
+  const rows = [];
+  for (let i = 0; i < MA_ROWS; i++) {
+    const a = parseFloat(get('ma' + i + '-me', ''));
+    const n1 = parseFloat(get('ma' + i + '-mn', ''));
+    const c = parseFloat(get('ma' + i + '-pe', ''));
+    const n2 = parseFloat(get('ma' + i + '-pn', ''));
+    const inc = get('ma' + i + '-in', true);
+    const valid = isFinite(a) && isFinite(n1) && isFinite(c) && isFinite(n2) &&
+                  n1 > 0 && n2 > 0 && a >= 0 && c >= 0 && a <= n1 && c <= n2;
+    rows.push({
+      i: i, a: a, n1: n1, c: c, n2: n2, inc: !!inc, valid: valid,
+      code: get('ma' + i + '-code', '') || ('row ' + (i + 1))
+    });
+  }
+  return rows;
+}
+
+function recalcMA() {
+  const rows = maRows();
+  let sumR = 0, sumS = 0, sumP = 0, k = 0;
+  let sumW = 0, sumWln = 0;
+  const used = [];
+
+  rows.forEach(function (r) {
+    const rrCell = document.getElementById('ma' + r.i + '-rr');
+    const ciCell = document.getElementById('ma' + r.i + '-ci');
+    const wtCell = document.getElementById('ma' + r.i + '-wt');
+    if (!r.valid) { rrCell.textContent = '\u2013'; ciCell.textContent = '\u2013'; wtCell.textContent = '\u2013'; return; }
+
+    const N = r.n1 + r.n2;
+    const risk1 = r.a / r.n1, risk2 = r.c / r.n2;
+    let rr = risk2 > 0 ? risk1 / risk2 : NaN;
+    rrCell.textContent = isFinite(rr) ? rr.toFixed(2) : 'n/a';
+
+    // Individual 95% CI by the log method (needs non-zero cells)
+    if (r.a > 0 && r.c > 0) {
+      const se = Math.sqrt(1 / r.a - 1 / r.n1 + 1 / r.c - 1 / r.n2);
+      const lo = Math.exp(Math.log(rr) - 1.96 * se);
+      const hi = Math.exp(Math.log(rr) + 1.96 * se);
+      ciCell.textContent = lo.toFixed(2) + ' to ' + hi.toFixed(2);
+      if (r.inc) {
+        const w = 1 / (se * se);
+        sumW += w;
+        sumWln += w * Math.log(rr);
+      }
+    } else {
+      ciCell.textContent = 'not estimable';
+    }
+
+    if (r.inc) {
+      k++;
+      sumR += r.a * r.n2 / N;
+      sumS += r.c * r.n1 / N;
+      sumP += (r.n1 * r.n2 * (r.a + r.c) - r.a * r.c * N) / (N * N);
+      used.push(r);
+    }
+  });
+
+  // Mantel-Haenszel weights as a percentage of the pooled denominator
+  used.forEach(function (r) {
+    const N = r.n1 + r.n2;
+    const share = sumS > 0 ? (100 * (r.c * r.n1 / N) / sumS) : 0;
+    document.getElementById('ma' + r.i + '-wt').textContent = share.toFixed(1) + '%';
+  });
+  rows.forEach(function (r) {
+    if (!r.inc && r.valid) document.getElementById('ma' + r.i + '-wt').textContent = 'excluded';
+  });
+
+  document.getElementById('ma-k').textContent = k;
+
+  let pooled = null, lo = null, hi = null, i2 = null;
+  if (k > 0 && sumS > 0) {
+    pooled = sumR / sumS;
+    const varLn = sumP / (sumR * sumS);
+    const seLn = Math.sqrt(varLn);
+    lo = Math.exp(Math.log(pooled) - 1.96 * seLn);
+    hi = Math.exp(Math.log(pooled) + 1.96 * seLn);
+    document.getElementById('ma-rr').textContent = pooled.toFixed(2);
+    document.getElementById('ma-ci').textContent = lo.toFixed(2) + ' to ' + hi.toFixed(2);
+  } else {
+    document.getElementById('ma-rr').textContent = '\u2013';
+    document.getElementById('ma-ci').textContent = '\u2013';
+  }
+
+  if (k > 1 && sumW > 0) {
+    const ivPooled = sumWln / sumW;
+    let Q = 0;
+    used.forEach(function (r) {
+      if (r.a > 0 && r.c > 0) {
+        const se2 = 1 / r.a - 1 / r.n1 + 1 / r.c - 1 / r.n2;
+        const w = 1 / se2;
+        const d = Math.log((r.a / r.n1) / (r.c / r.n2)) - ivPooled;
+        Q += w * d * d;
+      }
+    });
+    const df = k - 1;
+    i2 = Math.max(0, (Q - df) / Q) * 100;
+    document.getElementById('ma-i2').textContent = (isFinite(i2) ? i2.toFixed(0) : '0') + '%';
+  } else {
+    document.getElementById('ma-i2').textContent = k > 0 ? 'n/a' : '\u2013';
+  }
+
+  drawForest(used, pooled, lo, hi, sumS);
+  updateSafetyTotals();
+}
+
+function drawForest(used, pooled, lo, hi, sumS) {
+  const svg = document.getElementById('forest');
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+  const W = 760;
+  const rowH = 30;
+  const top = 46;
+  const H = Math.max(180, top + used.length * rowH + 86);
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+  const plotL = 250, plotR = 650;
+  const LO = Math.log(0.2), HI = Math.log(8);     // fixed log scale 0.2 to 8
+  const xOf = function (v) {
+    const l = Math.max(LO, Math.min(HI, Math.log(v)));
+    return plotL + ((l - LO) / (HI - LO)) * (plotR - plotL);
+  };
+
+  function add(tag, attrs, text) {
+    const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    svg.appendChild(n);
+    return n;
+  }
+
+  add('text', { x: 8, y: 20, 'font-size': 12, 'font-weight': 700, fill: '#0f172a' }, 'Study');
+  add('text', { x: 150, y: 20, 'font-size': 12, 'font-weight': 700, fill: '#0f172a', 'text-anchor': 'end' }, 'RR (95% CI)');
+  add('text', { x: (plotL + plotR) / 2, y: 20, 'font-size': 12, 'font-weight': 700, fill: '#0f172a', 'text-anchor': 'middle' }, 'Risk ratio, pain freedom at 2 hours');
+  add('text', { x: W - 8, y: 20, 'font-size': 12, 'font-weight': 700, fill: '#0f172a', 'text-anchor': 'end' }, 'Weight');
+
+  if (!used.length) {
+    add('text', { x: W / 2, y: H / 2, 'font-size': 13, fill: '#94a3b8', 'text-anchor': 'middle' },
+      'Enter study counts above to build the forest plot.');
+    return;
+  }
+
+  // Axis ticks
+  [0.2, 0.5, 1, 2, 5].forEach(function (v) {
+    const x = xOf(v);
+    add('line', { x1: x, y1: top - 12, x2: x, y2: top + used.length * rowH + 8, stroke: v === 1 ? '#0f172a' : '#e2e8f0', 'stroke-width': v === 1 ? 1.5 : 1 });
+    add('text', { x: x, y: top + used.length * rowH + 24, 'font-size': 10, fill: '#64748b', 'text-anchor': 'middle' }, String(v));
+  });
+  add('text', { x: (plotL + plotR) / 2, y: top + used.length * rowH + 42, 'font-size': 10, fill: '#64748b', 'text-anchor': 'middle' },
+    'favours placebo  \u2190     \u2192  favours Migra-20');
+
+  used.forEach(function (r, idx) {
+    const y = top + idx * rowH;
+    const N = r.n1 + r.n2;
+    const rr = (r.a / r.n1) / (r.c / r.n2);
+    const share = sumS > 0 ? (r.c * r.n1 / N) / sumS : 0;
+
+    add('text', { x: 8, y: y + 4, 'font-size': 11, fill: '#1e293b' }, r.code);
+
+    let label = isFinite(rr) ? rr.toFixed(2) : 'n/a';
+    if (r.a > 0 && r.c > 0) {
+      const se = Math.sqrt(1 / r.a - 1 / r.n1 + 1 / r.c - 1 / r.n2);
+      const l = Math.exp(Math.log(rr) - 1.96 * se);
+      const h = Math.exp(Math.log(rr) + 1.96 * se);
+      label += ' (' + l.toFixed(2) + ' to ' + h.toFixed(2) + ')';
+      add('line', { x1: xOf(l), y1: y, x2: xOf(h), y2: y, stroke: '#6d28d9', 'stroke-width': 1.6 });
+      add('line', { x1: xOf(l), y1: y - 4, x2: xOf(l), y2: y + 4, stroke: '#6d28d9', 'stroke-width': 1.6 });
+      add('line', { x1: xOf(h), y1: y - 4, x2: xOf(h), y2: y + 4, stroke: '#6d28d9', 'stroke-width': 1.6 });
+    }
+    add('text', { x: 150, y: y + 4, 'font-size': 11, fill: '#334155', 'text-anchor': 'end' }, label);
+
+    const side = 6 + 14 * Math.sqrt(share);
+    if (isFinite(rr)) {
+      add('rect', {
+        x: xOf(rr) - side / 2, y: y - side / 2, width: side, height: side,
+        fill: '#6d28d9', opacity: 0.85
+      });
+    }
+    add('text', { x: W - 8, y: y + 4, 'font-size': 11, fill: '#334155', 'text-anchor': 'end' }, (share * 100).toFixed(1) + '%');
+  });
+
+  if (pooled && isFinite(pooled)) {
+    const y = top + used.length * rowH + 2;
+    const xc = xOf(pooled), xl = xOf(lo), xh = xOf(hi);
+    add('polygon', {
+      points: [xl, y, xc, y - 8, xh, y, xc, y + 8].join(' '),
+      fill: '#0f172a'
+    });
+    add('text', { x: 8, y: y + 4, 'font-size': 11, 'font-weight': 700, fill: '#0f172a' }, 'Pooled (M\u2013H)');
+    add('text', {
+      x: 150, y: y + 4, 'font-size': 11, 'font-weight': 700, fill: '#0f172a', 'text-anchor': 'end'
+    }, pooled.toFixed(2) + ' (' + lo.toFixed(2) + ' to ' + hi.toFixed(2) + ')');
+    add('text', { x: W - 8, y: y + 4, 'font-size': 11, 'font-weight': 700, fill: '#0f172a', 'text-anchor': 'end' }, '100.0%');
+  }
+}
+
+/* ====================== Stage 5: safety table ====================== */
+buildScratchRows('safety-table', 'sf', 6);
+
+function updateSafetyTotals() {
+  let sm = 0, smn = 0, sp = 0, spn = 0, any = false;
+  for (let i = 0; i < 6; i++) {
+    const me = parseFloat(get('sf' + i + '-me', ''));
+    const mn = parseFloat(get('sf' + i + '-mn', ''));
+    const pe = parseFloat(get('sf' + i + '-pe', ''));
+    const pn = parseFloat(get('sf' + i + '-pn', ''));
+    if (isFinite(me) && isFinite(mn) && mn > 0) { sm += me; smn += mn; any = true; }
+    if (isFinite(pe) && isFinite(pn) && pn > 0) { sp += pe; spn += pn; any = true; }
+    const mp = document.getElementById('sf' + i + '-mpct');
+    const pp = document.getElementById('sf' + i + '-ppct');
+    if (mp) mp.textContent = pct(get('sf' + i + '-me', ''), get('sf' + i + '-mn', ''));
+    if (pp) pp.textContent = pct(get('sf' + i + '-pe', ''), get('sf' + i + '-pn', ''));
+  }
+  document.getElementById('s-m').textContent = any && smn > 0 ? sm + ' / ' + smn : '\u2013';
+  document.getElementById('s-p').textContent = any && spn > 0 ? sp + ' / ' + spn : '\u2013';
+
+  // Efficacy totals mirror whatever is ticked in Stage 4
+  let em = 0, emn = 0, ep = 0, epn = 0, ok = false;
+  maRows().forEach(function (r) {
+    if (r.valid && r.inc) { em += r.a; emn += r.n1; ep += r.c; epn += r.n2; ok = true; }
+  });
+  document.getElementById('e-m').textContent = ok ? em + ' / ' + emn : '\u2013';
+  document.getElementById('e-p').textContent = ok ? ep + ' / ' + epn : '\u2013';
+}
+
+const scratch = document.getElementById('scratch');
+scratch.value = get('scratch', '');
+scratch.addEventListener('input', function () { put('scratch', scratch.value); });
+
+/* ====================== restore and reset ====================== */
+(function restoreStage() {
+  const s = get('stage', '1');
+  const btn = document.querySelector('.tab-btn[data-stage="' + s + '"]');
+  if (btn && s !== '1') btn.click();
+})();
+
+recalcMA();
+updateSafetyTotals();
+
+document.getElementById('reset-all').addEventListener('click', function () {
+  if (!window.confirm('Clear every stored answer, tag and timer on this computer? This cannot be undone.')) return;
+  try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ }
+  window.location.reload();
+});
+</script>
+</body>
+</html>

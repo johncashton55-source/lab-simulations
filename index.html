@@ -39,7 +39,10 @@ button:hover{background:#e1ebf5}a:focus-visible,button:focus-visible,input:focus
 {% for file in site.static_files %}
   {% assign ext = file.extname | downcase %}
   {% if ext == '.html' or ext == '.htm' %}
+    {% comment %} Never list marker keys or rubrics, even if one is copied into the repo by mistake. {% endcomment %}
+    {% unless file.basename contains 'Marker_Answer_Key' or file.basename contains 'Answer_Key' or file.basename contains 'Rubric' %}
     <li><a data-path="{{ file.path | escape }}" href="{{ file.path | relative_url | escape }}">{{ file.basename | escape }}</a></li>
+    {% endunless %}
   {% endif %}
 {% endfor %}
 {% for pg in site.html_pages %}
@@ -61,7 +64,7 @@ const groups=[
  ['Cardiovascular pharmacology', /heart|arrhythmia|cardiac|cardiovascular|ecg|atrial fibrillation|antiplatelet|low dose aspirin|nitroglycerin|(?:^|\W)gtn(?:\W|$)/i],
  ['Analgesics and inflammation', /cox|nsaid|opioid|codeine|heroin|analges|pain|corticosteroid|inflamm|aspirin|cannabinoid/i],
  ['Cancer pharmacology', /cancer|anticancer|oncolog|srb|cell viability|cell growth|growth rate|gr metric|alectinib|taxane|platinum|checkpoint|h3122|h2228|(?:^|\W)alk(?:\W|$)|egfr/i],
- ['Evidence-based medicine', /evidence|appraisal|systematic review|meta analysis|trial appraisal|(?:^|\W)ebm(?:\W|$)|prisma|critical review/i],
+ ['Evidence-based medicine', /evidence|appraisal|systematic review|meta analysis|trial appraisal|(?:^|\W)ebm(?:\W|$)|prisma|critical review|answer booklet|marking rubric/i],
  ['Other simulations', /./]
 ];
 const aliases={
@@ -70,7 +73,9 @@ const aliases={
  'clearance scrollytelling':'Drug Clearance: Interactive Scrollytelling',
  'clearance virtual lab':'Virtual PK Lab: Individualised Drug Clearance',
  'where does the drug go':'Where Does the Drug Go?',
- 'adrenoceptor lab':'Adrenoceptor Lab'
+ 'adrenoceptor lab':'Adrenoceptor Lab',
+ 'mini systematic review ebm practical exam':'Mini Systematic Review: Migra-20 (EBM Practical Exam)',
+ 'student answer booklet':'Student Answer Booklet: Migra-20 EBM Practical'
 };
 function basename(path){return path.split('/').filter(Boolean).pop()||''}
 function cleanName(path){return basename(path).replace(/\.html?$/i,'').replace(/(?:\s*\(\d+\))+\s*$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim()}
