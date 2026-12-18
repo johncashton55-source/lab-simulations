@@ -43,7 +43,7 @@ button:hover{background:#e1ebf5}a:focus-visible,button:focus-visible,input:focus
   {% endif %}
 {% endfor %}
 {% for pg in site.html_pages %}
-  {% unless pg.url == '/' or pg.url == '/index.html' or pg.url == '/404.html' %}
+ {% unless pg.url == '/' or pg.url == '/index.html' or pg.url == '/404.html' or pg.name == 'CLAUDE.md' %}
     <li><a data-path="{{ pg.url | escape }}" href="{{ pg.url | relative_url | escape }}">{{ pg.title | default: pg.name | escape }}</a></li>
   {% endunless %}
 {% endfor %}
