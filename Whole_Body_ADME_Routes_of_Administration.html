@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Whole-Body ADME: Two-Compartment Model</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --accent: #c2410c;
+      --accent-light: #ffedd5;
+      --secondary: #2563eb;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.65;
+    }
+
+    .top-nav {
+      background: #0f172a;
+      padding: 0.75rem 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .return-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      transition: background 0.2s ease;
+    }
+
+    .return-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #7c2d12 100%);
+      color: white;
+      padding: 3rem 2rem 3.5rem 2rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.3rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      max-width: 740px;
+      margin: 0 auto;
+      color: #cbd5e1;
+    }
+
+    .scrolly-container {
+      display: flex;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      gap: 2.5rem;
+      align-items: flex-start;
+    }
+
+    .narrative-col {
+      flex: 1;
+      max-width: 440px;
+    }
+
+    .step {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 10px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .step-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      margin-bottom: 0.75rem;
+    }
+
+    .step h2 {
+      font-size: 1.35rem;
+      margin-bottom: 0.75rem;
+      color: #0f172a;
+    }
+
+    .step p {
+      margin-bottom: 1rem;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .step p:last-child {
+      margin-bottom: 0;
+    }
+
+    .equation-box {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 1.12rem;
+      text-align: center;
+      margin: 1rem 0;
+      color: #0f172a;
+    }
+
+    .visual-col {
+      flex: 1.45;
+      position: sticky;
+      top: 1.5rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.07);
+    }
+
+    .vis-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .vis-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #0f172a;
+    }
+
+    .toggles {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    .toggles label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .toggles input {
+      accent-color: var(--accent);
+    }
+
+    .hdr-btn {
+      font: 600 0.78rem inherit;
+      font-family: inherit;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text-main);
+      padding: 0.3rem 0.6rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .hdr-btn:hover:not(:disabled) {
+      background: var(--accent-light);
+      border-color: #fdba74;
+    }
+
+    .hdr-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .hdr-btn.pinned {
+      background: #475569;
+      border-color: #475569;
+      color: #ffffff;
+    }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .mode-btn {
+      flex: 1;
+      min-width: 120px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn:hover {
+      background: var(--accent-light);
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* --- Flow diagram --- */
+    .diagram-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fcfcfd;
+      padding: 0.5rem 0.5rem 0.25rem 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .flow-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .box-label {
+      font: 600 11px -apple-system, "Segoe UI", Roboto, sans-serif;
+      fill: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .box-val {
+      font: 700 15px -apple-system, "Segoe UI", Roboto, sans-serif;
+      fill: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .box-sub {
+      font: 500 10px -apple-system, "Segoe UI", Roboto, sans-serif;
+      fill: #64748b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .flow-arrow {
+      fill: none;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+    }
+
+    .arrow-tag {
+      font: 600 10px -apple-system, "Segoe UI", Roboto, sans-serif;
+      fill: #94a3b8;
+    }
+
+    .player {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .play-btn {
+      background: var(--accent);
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font: 600 0.85rem inherit;
+      font-family: inherit;
+      padding: 0.4rem 0.9rem;
+      cursor: pointer;
+      min-width: 92px;
+    }
+
+    .play-btn:hover {
+      background: #9a3412;
+    }
+
+    .player input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .player .clock {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      min-width: 86px;
+      text-align: right;
+    }
+
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .metric-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.5rem;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    canvas {
+      width: 100%;
+      height: 300px;
+      display: block;
+      background: #ffffff;
+      border-radius: 8px;
+    }
+
+    .controls-panel {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .control-group.hidden {
+      display: none;
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--text-main);
+    }
+
+    .control-group label span:last-child {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .control-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .reset-btn {
+      margin-top: 1rem;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      background: #e2e8f0;
+    }
+
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.8rem;
+      color: #64748b;
+      border-top: 1px solid var(--border);
+      background: #f1f5f9;
+    }
+
+    @media (max-width: 900px) {
+      .scrolly-container {
+        flex-direction: column-reverse;
+      }
+      .visual-col {
+        position: static;
+        width: 100%;
+        padding: 1rem;
+      }
+      canvas {
+        height: 240px;
+      }
+      .narrative-col {
+        max-width: 100%;
+      }
+      .metrics-bar {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .controls-panel {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .vis-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="index.html" class="return-btn">&larr; Return to Lab Simulations Menu</a>
+</nav>
+
+<header>
+  <h1>Whole-Body ADME: The Two-Compartment Model</h1>
+  <p>Drug enters by one of four routes, moves between a central plasma compartment and a peripheral tissue compartment, and is cleared by the kidneys and liver.</p>
+</header>
+
+<div class="scrolly-container">
+  <!-- Left: explanation -->
+  <div class="narrative-col">
+
+    <div class="step">
+      <span class="step-tag">01 · The Model</span>
+      <h2>Two Boxes, Three Rate Constants</h2>
+      <p>Drug in the <strong>central compartment</strong> (plasma and well-perfused organs) either moves into the <strong>peripheral compartment</strong> (k<sub>12</sub>), returns from it (k<sub>21</sub>), or is eliminated by the liver and kidneys (k<sub>10</sub>).</p>
+      <div class="equation-box">
+        dx<sub>1</sub>/dt = R(t) &minus; (k<sub>12</sub> + k<sub>10</sub>)x<sub>1</sub> + k<sub>21</sub>x<sub>2</sub><br>
+        dx<sub>2</sub>/dt = k<sub>12</sub>x<sub>1</sub> &minus; k<sub>21</sub>x<sub>2</sub>
+      </div>
+      <p>x<sub>1</sub> and x<sub>2</sub> are drug amounts (mg) and R(t) is the input rate. Plasma concentration is C(t) = x<sub>1</sub>/V<sub>1</sub>.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-tag">02 · Clearance</span>
+      <h2>Two Organs, One Elimination Constant</h2>
+      <p>Renal and hepatic clearance add together, and dividing by the central volume gives the elimination rate constant:</p>
+      <div class="equation-box">
+        CL<sub>tot</sub> = CL<sub>R</sub> + CL<sub>H</sub> &nbsp;&nbsp;|&nbsp;&nbsp; k<sub>10</sub> = CL<sub>tot</sub> / V<sub>1</sub>
+      </div>
+      <p>Total exposure depends only on the dose that reaches the circulation and how fast it is cleared &mdash; never on how quickly it was absorbed:</p>
+      <div class="equation-box">
+        AUC<sub>0&rarr;&infin;</sub> = F &times; Dose / CL<sub>tot</sub>
+      </div>
+    </div>
+
+    <div class="step">
+      <span class="step-tag">03 · The Four Routes</span>
+      <h2>How Input Changes the Curve</h2>
+      <p>&bull; <strong>IV bolus:</strong> the whole dose starts in the central compartment, so C<sub>max</sub> is immediate and T<sub>max</sub> = 0.<br>
+      &bull; <strong>IV infusion:</strong> a constant rate of Dose/T<sub>inf</sub>, so the peak arrives when the infusion stops.<br>
+      &bull; <strong>Oral:</strong> first-order absorption at k<sub>a</sub>, and only the fraction F survives the gut wall and liver to reach the circulation.<br>
+      &bull; <strong>Transdermal patch:</strong> zero-order release over the wear time, bypassing the first pass.</p>
+      <p>Compare the oral and IV bolus curves at the same dose: oral gives a lower, later peak and an AUC smaller by exactly the factor F.</p>
+      <p>Press <strong>Pin Baseline Curve</strong> above the chart to keep the curve you are looking at as a grey reference, then change route or clearance and see the new curve against it.</p>
+    </div>
+
+    <div class="step">
+      <span class="step-tag">04 · Watch the Mass Move</span>
+      <h2>Following Every Milligram</h2>
+      <p>Press <strong>Play</strong> and watch the boxes fill and drain. The four reservoirs plus the first-pass loss always account for the entire dose:</p>
+      <div class="equation-box">
+        x<sub>depot</sub> + x<sub>1</sub> + x<sub>2</sub> + x<sub>eliminated</sub> + x<sub>lost</sub> = Dose
+      </div>
+      <p>Arrows thicken and brighten as flux through them rises. Notice that the peripheral box keeps filling for a while <em>after</em> plasma has peaked, and only drains once the plasma level falls below it.</p>
+    </div>
+
+  </div>
+
+  <!-- Right: sticky visual -->
+  <div class="visual-col">
+    <div class="vis-header">
+      <span class="vis-title" id="vis-title">Plasma Concentration vs Time</span>
+      <div class="toggles">
+        <label><input type="checkbox" id="tog-periph" checked> Peripheral</label>
+        <label><input type="checkbox" id="tog-log"> Semi-log</label>
+        <button class="hdr-btn" id="pin-btn" type="button">Pin Baseline Curve</button>
+        <button class="hdr-btn" id="clear-btn" type="button" disabled>Clear Baseline</button>
+      </div>
+    </div>
+
+    <div class="mode-bar">
+      <button class="mode-btn active" type="button" data-mode="iv">IV Bolus</button>
+      <button class="mode-btn" type="button" data-mode="infusion">IV Infusion</button>
+      <button class="mode-btn" type="button" data-mode="oral">Oral First-Pass</button>
+      <button class="mode-btn" type="button" data-mode="patch">Transdermal Patch</button>
+    </div>
+
+    <!-- Animated compartmental flow diagram -->
+    <div class="diagram-wrap">
+      <svg class="flow-svg" viewBox="0 0 760 250" role="img" aria-label="Animated compartmental flow diagram">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"></path>
+          </marker>
+          <clipPath id="clip-depot"><rect x="12" y="34" width="126" height="86" rx="7"></rect></clipPath>
+          <clipPath id="clip-central"><rect x="292" y="34" width="150" height="86" rx="7"></rect></clipPath>
+          <clipPath id="clip-periph"><rect x="292" y="160" width="150" height="76" rx="7"></rect></clipPath>
+          <clipPath id="clip-elim"><rect x="594" y="34" width="154" height="86" rx="7"></rect></clipPath>
+          <clipPath id="clip-gate"><rect x="178" y="46" width="76" height="62" rx="7"></rect></clipPath>
+        </defs>
+
+        <!-- Administration depot -->
+        <text class="box-label" x="75" y="26" text-anchor="middle">Administration Depot</text>
+        <rect x="12" y="34" width="126" height="86" rx="7" fill="#f1f5f9" stroke="#cbd5e1"></rect>
+        <g clip-path="url(#clip-depot)">
+          <rect id="fill-depot" x="12" y="34" width="126" height="0" fill="#94a3b8" opacity="0.55"></rect>
+        </g>
+        <text class="box-val" id="txt-depot" x="75" y="74" text-anchor="middle">0 mg</text>
+        <text class="box-sub" id="sub-depot" x="75" y="92" text-anchor="middle">gut / patch / line</text>
+
+        <!-- First-pass gate -->
+        <text class="box-label" x="216" y="38" text-anchor="middle">First-Pass</text>
+        <rect x="178" y="46" width="76" height="62" rx="7" fill="#f1f5f9" stroke="#cbd5e1"></rect>
+        <g clip-path="url(#clip-gate)">
+          <rect id="fill-gate" x="178" y="46" width="76" height="0" fill="#d97706" opacity="0.45"></rect>
+        </g>
+        <text class="box-val" id="txt-gate" x="216" y="74" text-anchor="middle" style="font-size:13px">F 1.00</text>
+        <text class="box-sub" id="sub-gate" x="216" y="90" text-anchor="middle">bypassed</text>
+        <text class="box-sub" id="loss-gate" x="216" y="126" text-anchor="middle" fill="#d97706">lost 0 mg</text>
+
+        <!-- Central compartment -->
+        <text class="box-label" x="367" y="26" text-anchor="middle">Central Plasma (V&#8321;)</text>
+        <rect x="292" y="34" width="150" height="86" rx="7" fill="#fff7ed" stroke="#fdba74"></rect>
+        <g clip-path="url(#clip-central)">
+          <rect id="fill-central" x="292" y="34" width="150" height="0" fill="#c2410c" opacity="0.5"></rect>
+        </g>
+        <text class="box-val" id="txt-central" x="367" y="74" text-anchor="middle">0 mg</text>
+        <text class="box-sub" id="sub-central" x="367" y="92" text-anchor="middle">0.00 mg/L</text>
+
+        <!-- Peripheral compartment -->
+        <rect x="292" y="160" width="150" height="76" rx="7" fill="#eff6ff" stroke="#93c5fd"></rect>
+        <g clip-path="url(#clip-periph)">
+          <rect id="fill-periph" x="292" y="160" width="150" height="0" fill="#2563eb" opacity="0.45"></rect>
+        </g>
+        <text class="box-label" x="367" y="152" text-anchor="middle">Peripheral Tissue</text>
+        <text class="box-val" id="txt-periph" x="367" y="196" text-anchor="middle">0 mg</text>
+        <text class="box-sub" id="sub-periph" x="367" y="214" text-anchor="middle">&nbsp;</text>
+
+        <!-- Elimination -->
+        <text class="box-label" x="671" y="26" text-anchor="middle">Renal &amp; Hepatic Elimination</text>
+        <rect x="594" y="34" width="154" height="86" rx="7" fill="#f0fdfa" stroke="#99f6e4"></rect>
+        <g clip-path="url(#clip-elim)">
+          <rect id="fill-elim" x="594" y="34" width="154" height="0" fill="#0f766e" opacity="0.45"></rect>
+        </g>
+        <text class="box-val" id="txt-elim" x="671" y="70" text-anchor="middle">0 mg</text>
+        <text class="box-sub" id="sub-elim" x="671" y="88" text-anchor="middle">renal 0 · hepatic 0</text>
+        <text class="box-sub" id="pct-elim" x="671" y="104" text-anchor="middle">0% of dose</text>
+
+        <!-- Arrows -->
+        <path class="flow-arrow" id="arr-in" d="M 140 77 L 174 77" stroke="#94a3b8" marker-end="url(#ah)"></path>
+        <path class="flow-arrow" id="arr-gate" d="M 258 77 L 288 77" stroke="#94a3b8" marker-end="url(#ah)"></path>
+        <path class="flow-arrow" id="arr-elim" d="M 446 77 L 590 77" stroke="#94a3b8" marker-end="url(#ah)"></path>
+        <path class="flow-arrow" id="arr-k12" d="M 337 124 L 337 156" stroke="#94a3b8" marker-end="url(#ah)"></path>
+        <path class="flow-arrow" id="arr-k21" d="M 397 156 L 397 124" stroke="#94a3b8" marker-end="url(#ah)"></path>
+        <text class="arrow-tag" x="157" y="68" text-anchor="middle">k&#8336;</text>
+        <text class="arrow-tag" x="518" y="68" text-anchor="middle">k&#8321;&#8320; = CL/V&#8321;</text>
+        <text class="arrow-tag" x="329" y="144" text-anchor="end">k&#8321;&#8322;</text>
+        <text class="arrow-tag" x="405" y="144" text-anchor="start">k&#8322;&#8321;</text>
+      </svg>
+    </div>
+
+    <div class="player">
+      <button class="play-btn" id="play-btn" type="button">&#9654; Play</button>
+      <input type="range" id="slider-time" min="0" max="24" step="0.05" value="0" aria-label="Time scrubber">
+      <span class="clock" id="clock">t = 0.00 h</span>
+    </div>
+
+    <div class="metrics-bar">
+      <div class="metric-card">
+        <div class="metric-label">C<sub>max</sub></div>
+        <div class="metric-val" id="m-cmax">–</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">T<sub>max</sub></div>
+        <div class="metric-val" id="m-tmax">–</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">F</div>
+        <div class="metric-val" id="m-f">–</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">CL<sub>total</sub></div>
+        <div class="metric-val" id="m-cl">–</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">t<sub>1/2,&beta;</sub></div>
+        <div class="metric-val" id="m-tb">–</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">AUC<sub>0&rarr;&infin;</sub></div>
+        <div class="metric-val" id="m-auc">–</div>
+      </div>
+    </div>
+
+    <canvas id="pkCanvas" width="760" height="300"></canvas>
+
+    <div class="controls-panel">
+      <div class="control-group">
+        <label><span>Dose</span> <span id="val-dose"></span></label>
+        <input type="range" id="slider-dose" min="50" max="1000" step="50" value="500">
+      </div>
+      <div class="control-group" data-show="infusion">
+        <label><span>Infusion duration</span> <span id="val-tinf"></span></label>
+        <input type="range" id="slider-tinf" min="0.5" max="12" step="0.5" value="2">
+      </div>
+      <div class="control-group" data-show="oral">
+        <label><span>Absorption k<sub>a</sub></span> <span id="val-ka"></span></label>
+        <input type="range" id="slider-ka" min="0.1" max="3" step="0.05" value="1">
+      </div>
+      <div class="control-group" data-show="oral">
+        <label><span>Bioavailability F</span> <span id="val-f"></span></label>
+        <input type="range" id="slider-f" min="0.05" max="1" step="0.05" value="0.6">
+      </div>
+      <div class="control-group" data-show="patch">
+        <label><span>Patch release time</span> <span id="val-trel"></span></label>
+        <input type="range" id="slider-trel" min="4" max="48" step="2" value="12">
+      </div>
+      <div class="control-group">
+        <label><span>Central volume V<sub>1</sub></span> <span id="val-v1"></span></label>
+        <input type="range" id="slider-v1" min="5" max="60" step="1" value="20">
+      </div>
+      <div class="control-group">
+        <label><span>Renal CL<sub>R</sub></span> <span id="val-clr"></span></label>
+        <input type="range" id="slider-clr" min="0" max="15" step="0.5" value="3">
+      </div>
+      <div class="control-group">
+        <label><span>Hepatic CL<sub>H</sub></span> <span id="val-clh"></span></label>
+        <input type="range" id="slider-clh" min="0.5" max="20" step="0.5" value="5">
+      </div>
+      <div class="control-group">
+        <label><span>k<sub>12</sub> (central &rarr; tissue)</span> <span id="val-k12"></span></label>
+        <input type="range" id="slider-k12" min="0" max="3" step="0.05" value="1">
+      </div>
+      <div class="control-group">
+        <label><span>k<sub>21</sub> (tissue &rarr; central)</span> <span id="val-k21"></span></label>
+        <input type="range" id="slider-k21" min="0.05" max="2" step="0.05" value="0.4">
+      </div>
+      <div class="control-group">
+        <label><span>Run time</span> <span id="val-tmax"></span></label>
+        <input type="range" id="slider-tmax" min="12" max="72" step="6" value="24">
+      </div>
+    </div>
+    <button class="reset-btn" id="reset-btn" type="button">Reset to defaults</button>
+  </div>
+</div>
+
+<footer>
+  This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
+</footer>
+
+<script>
+const canvas = document.getElementById('pkCanvas');
+const ctx = canvas.getContext('2d');
+
+const ACCENT = '#c2410c';
+const PERIPH = '#2563eb';
+const DT = 0.01;
+
+const MODE_TITLES = {
+  iv: 'IV Bolus: Whole Dose Into the Central Compartment',
+  infusion: 'IV Infusion: Zero-Order Input, Then Washout',
+  oral: 'Oral Immediate Release: First-Order k\u2090 With First-Pass Loss',
+  patch: 'Transdermal Patch: Zero-Order Release, No First Pass'
+};
+
+const DEPOT_SUB = {
+  iv: 'syringe empty',
+  infusion: 'infusion bag',
+  oral: 'gut lumen',
+  patch: 'patch reservoir'
+};
+
+const sliders = {
+  dose: document.getElementById('slider-dose'),
+  tinf: document.getElementById('slider-tinf'),
+  ka:   document.getElementById('slider-ka'),
+  f:    document.getElementById('slider-f'),
+  trel: document.getElementById('slider-trel'),
+  v1:   document.getElementById('slider-v1'),
+  clr:  document.getElementById('slider-clr'),
+  clh:  document.getElementById('slider-clh'),
+  k12:  document.getElementById('slider-k12'),
+  k21:  document.getElementById('slider-k21'),
+  tmax: document.getElementById('slider-tmax')
+};
+const defaults = {};
+for (const key in sliders) defaults[key] = sliders[key].value;
+
+const togPeriph = document.getElementById('tog-periph');
+const togLog = document.getElementById('tog-log');
+const modeButtons = document.querySelectorAll('.mode-btn');
+const timeSlider = document.getElementById('slider-time');
+const playBtn = document.getElementById('play-btn');
+const clock = document.getElementById('clock');
+
+const el = function (id) { return document.getElementById(id); };
+
+let mode = 'iv';
+let P = null;      // current parameters
+let S = null;      // current solution
+let ghost = null;  // pinned baseline run, or null
+let now = 0;       // scrubber position, hours
+let playing = false;
+let dashPhase = 0;
+let lastFrame = 0;
+
+function readParams() {
+  const p = { mode: mode };
+  for (const key in sliders) p[key] = parseFloat(sliders[key].value);
+  p.clTot = p.clr + p.clh;
+  p.k10 = p.clTot / p.v1;
+  // Only the oral route loses drug to the gut wall and hepatic first pass
+  p.fEff = mode === 'oral' ? p.f : 1;
+  return p;
+}
+
+// Rate at which drug leaves the depot (mg/h)
+function depotRate(xd, t, p) {
+  if (xd <= 0) return 0;
+  if (p.mode === 'oral') return p.ka * xd;
+  if (p.mode === 'infusion') return t < p.tinf ? p.dose / p.tinf : 0;
+  if (p.mode === 'patch') return t < p.trel ? p.dose / p.trel : 0;
+  return 0;
+}
+
+// Right-hand side: [depot, central, peripheral, eliminated, first-pass loss]
+function derivs(y, t, p) {
+  const xd = y[0], x1 = y[1], x2 = y[2];
+  const out = depotRate(xd, t, p);
+  return [
+    -out,
+    p.fEff * out - (p.k12 + p.k10) * x1 + p.k21 * x2,
+    p.k12 * x1 - p.k21 * x2,
+    p.k10 * x1,
+    (1 - p.fEff) * out
+  ];
+}
+
+// Fourth-order Runge-Kutta integration
+function solve(p) {
+  const n = Math.round(p.tmax / DT);
+  let y = [0, 0, 0, 0, 0];
+  if (p.mode === 'iv') y[1] = p.dose; else y[0] = p.dose;
+
+  const t = [0], xd = [y[0]], x1 = [y[1]], x2 = [y[2]], xe = [0], xl = [0], fin = [depotRate(y[0], 0, p)];
+  for (let i = 1; i <= n; i++) {
+    const t0 = (i - 1) * DT;
+    const k1 = derivs(y, t0, p);
+    const k2 = derivs(y.map(function (v, j) { return v + 0.5 * DT * k1[j]; }), t0 + 0.5 * DT, p);
+    const k3 = derivs(y.map(function (v, j) { return v + 0.5 * DT * k2[j]; }), t0 + 0.5 * DT, p);
+    const k4 = derivs(y.map(function (v, j) { return v + DT * k3[j]; }), t0 + DT, p);
+    y = y.map(function (v, j) { return v + (DT / 6) * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j]); });
+    if (y[0] < 0) y[0] = 0;
+    t.push(i * DT);
+    xd.push(y[0]);
+    x1.push(y[1]);
+    x2.push(y[2]);
+    xe.push(y[3]);
+    xl.push(y[4]);
+    fin.push(depotRate(y[0], i * DT, p));
+  }
+  return { t: t, xd: xd, x1: x1, x2: x2, xe: xe, xl: xl, fin: fin };
+}
+
+// Hybrid rate constants: roots of s^2 - (k12 + k21 + k10)s + k21*k10 = 0
+function hybridRates(p) {
+  const sum = p.k12 + p.k21 + p.k10;
+  const disc = Math.sqrt(Math.max(0, sum * sum - 4 * p.k21 * p.k10));
+  return { alpha: (sum + disc) / 2, beta: (sum - disc) / 2 };
+}
+
+function fmt(v, unit) {
+  const d = v >= 100 ? 0 : v >= 10 ? 1 : 2;
+  return v.toFixed(d) + ' ' + unit;
+}
+
+function updateLabels(p) {
+  el('val-dose').textContent = p.dose + ' mg';
+  el('val-tinf').textContent = p.tinf.toFixed(1) + ' h';
+  el('val-ka').textContent = p.ka.toFixed(2) + ' h\u207B\u00B9';
+  el('val-f').textContent = p.f.toFixed(2);
+  el('val-trel').textContent = p.trel + ' h';
+  el('val-v1').textContent = p.v1 + ' L';
+  el('val-clr').textContent = p.clr.toFixed(1) + ' L/h';
+  el('val-clh').textContent = p.clh.toFixed(1) + ' L/h';
+  el('val-k12').textContent = p.k12.toFixed(2) + ' h\u207B\u00B9';
+  el('val-k21').textContent = p.k21.toFixed(2) + ' h\u207B\u00B9';
+  el('val-tmax').textContent = p.tmax + ' h';
+}
+
+// Peak, time to peak and total exposure for one run
+function summarise(p, s) {
+  let cmax = 0, tAtMax = 0;
+  for (let i = 0; i < s.x1.length; i++) {
+    const c = s.x1[i] / p.v1;
+    if (c > cmax) { cmax = c; tAtMax = s.t[i]; }
+  }
+  return { cmax: cmax, tAtMax: tAtMax, auc: p.fEff * p.dose / p.clTot };
+}
+
+function updateMetrics(p, s) {
+  const sum = summarise(p, s);
+  const cmax = sum.cmax, tAtMax = sum.tAtMax;
+  const beta = hybridRates(p).beta;
+  el('m-cmax').textContent = fmt(cmax, 'mg/L');
+  el('m-tmax').textContent = fmt(tAtMax, 'h');
+  el('m-f').textContent = p.fEff.toFixed(2);
+  el('m-cl').textContent = fmt(p.clTot, 'L/h');
+  el('m-tb').textContent = fmt(Math.LN2 / beta, 'h');
+  el('m-auc').textContent = fmt(p.fEff * p.dose / p.clTot, 'mg\u00B7h/L');
+}
+
+function updateVisibility() {
+  const groups = document.querySelectorAll('.control-group[data-show]');
+  for (let i = 0; i < groups.length; i++) {
+    groups[i].classList.toggle('hidden', groups[i].getAttribute('data-show') !== mode);
+  }
+  el('vis-title').textContent = MODE_TITLES[mode];
+}
+
+// Recompute the solution after any parameter change
+function rebuild() {
+  P = readParams();
+  S = solve(P);
+  updateLabels(P);
+  updateMetrics(P, S);
+  if (parseFloat(timeSlider.max) !== P.tmax) {
+    timeSlider.max = P.tmax;
+  }
+  if (now > P.tmax) now = P.tmax;
+  timeSlider.value = now;
+}
+
+function setPlaying(on) {
+  playing = on;
+  playBtn.innerHTML = on ? '&#10074;&#10074; Pause' : '&#9654; Play';
+}
+
+// ---------- SVG diagram ----------
+
+function setFill(id, boxY, boxH, frac) {
+  const f = Math.max(0, Math.min(1, frac));
+  const h = boxH * f;
+  const r = el(id);
+  r.setAttribute('y', boxY + boxH - h);
+  r.setAttribute('height', h);
+}
+
+function setArrow(id, intensity) {
+  const a = Math.max(0, Math.min(1, intensity));
+  const p = el(id);
+  p.setAttribute('stroke', a > 0.02 ? ACCENT : '#cbd5e1');
+  p.setAttribute('stroke-width', (1.8 + 2.6 * a).toFixed(2));
+  p.setAttribute('opacity', (0.3 + 0.7 * a).toFixed(2));
+  p.setAttribute('stroke-dasharray', a > 0.02 ? '7 5' : 'none');
+  p.setAttribute('stroke-dashoffset', a > 0.02 ? (-dashPhase * (0.3 + a)).toFixed(1) : 0);
+}
+
+function drawDiagram(i) {
+  const dose = P.dose;
+  const xd = S.xd[i], x1 = S.x1[i], x2 = S.x2[i], xe = S.xe[i], xl = S.xl[i];
+
+  setFill('fill-depot', 34, 86, xd / dose);
+  setFill('fill-central', 34, 86, x1 / dose);
+  setFill('fill-periph', 160, 76, x2 / dose);
+  setFill('fill-elim', 34, 86, xe / dose);
+  setFill('fill-gate', 46, 62, P.fEff);
+
+  el('txt-depot').textContent = xd.toFixed(0) + ' mg';
+  el('sub-depot').textContent = DEPOT_SUB[P.mode];
+  el('txt-central').textContent = x1.toFixed(0) + ' mg';
+  el('sub-central').textContent = (x1 / P.v1).toFixed(2) + ' mg/L';
+  el('txt-periph').textContent = x2.toFixed(0) + ' mg';
+  el('txt-gate').textContent = 'F ' + P.fEff.toFixed(2);
+  el('sub-gate').textContent = P.mode === 'oral' ? 'gut + liver' : 'bypassed';
+  el('loss-gate').textContent = 'lost ' + xl.toFixed(0) + ' mg';
+  el('txt-elim').textContent = xe.toFixed(0) + ' mg';
+
+  const renalShare = P.clTot > 0 ? P.clr / P.clTot : 0;
+  el('sub-elim').textContent = 'renal ' + (xe * renalShare).toFixed(0) +
+    ' \u00B7 hepatic ' + (xe * (1 - renalShare)).toFixed(0);
+  el('pct-elim').textContent = (100 * xe / dose).toFixed(0) + '% of dose';
+
+  // Flux through each arrow, scaled against the dose per hour for a comparable feel
+  const scale = dose / 4;
+  const fIn = S.fin[i];
+  setArrow('arr-in', fIn / scale);
+  setArrow('arr-gate', (P.fEff * fIn) / scale);
+  setArrow('arr-elim', (P.k10 * x1) / scale);
+  setArrow('arr-k12', (P.k12 * x1) / scale);
+  setArrow('arr-k21', (P.k21 * x2) / scale);
+}
+
+// ---------- Canvas chart ----------
+
+function niceStep(range, target) {
+  const raw = range / target;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const norm = raw / mag;
+  return (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
+}
+
+function drawChart(idx) {
+  const p = P, sol = S;
+  const cp = sol.x1.map(function (x) { return x / p.v1; });
+  const ct = sol.x2.map(function (x) { return x / p.v1; });
+  const showPeriph = togPeriph.checked;
+  const isLog = togLog.checked;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const gx = 70, gy = 26, gw = 660, gh = 218;
+
+  // Scale to the tallest series on screen, the pinned baseline included
+  let yMax = 0;
+  for (let i = 0; i < cp.length; i++) {
+    if (cp[i] > yMax) yMax = cp[i];
+    if (showPeriph && ct[i] > yMax) yMax = ct[i];
+  }
+  if (ghost) {
+    for (let i = 0; i < ghost.t.length; i++) {
+      if (ghost.t[i] > p.tmax) break;
+      if (ghost.cp[i] > yMax) yMax = ghost.cp[i];
+    }
+  }
+  if (!(yMax > 0)) yMax = 1;
+  let yToPx;
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = '#64748b';
+  ctx.font = '11px sans-serif';
+
+  if (isLog) {
+    const top = Math.ceil(Math.log10(yMax));
+    const bottom = top - 4;
+    yToPx = function (c) {
+      const l = Math.log10(Math.max(c, Math.pow(10, bottom)));
+      return gy + gh - ((l - bottom) / (top - bottom)) * gh;
+    };
+    for (let e = bottom; e <= top; e++) {
+      const py = yToPx(Math.pow(10, e));
+      ctx.beginPath(); ctx.moveTo(gx, py); ctx.lineTo(gx + gw, py); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(e >= 0 ? String(Math.pow(10, e)) : Math.pow(10, e).toFixed(-e), gx - 8, py + 4);
+    }
+  } else {
+    const step = niceStep(yMax, 5);
+    yMax = Math.ceil(yMax / step) * step;
+    yToPx = function (c) { return gy + gh - (c / yMax) * gh; };
+    for (let v = 0; v <= yMax + 1e-9; v += step) {
+      const py = yToPx(v);
+      ctx.beginPath(); ctx.moveTo(gx, py); ctx.lineTo(gx + gw, py); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(String(+v.toFixed(3)), gx - 8, py + 4);
+    }
+  }
+
+  const xToPx = function (t) { return gx + (t / p.tmax) * gw; };
+  const xStep = p.tmax <= 24 ? 4 : p.tmax <= 48 ? 6 : 12;
+  for (let t = 0; t <= p.tmax; t += xStep) {
+    const px = xToPx(t);
+    ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px, gy + gh); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillText(t + 'h', px, gy + gh + 16);
+  }
+
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Time (hours)', gx + gw / 2, gy + gh + 34);
+  ctx.save();
+  ctx.translate(gx - 50, gy + gh / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(isLog ? 'Concentration (mg/L, log)' : 'Concentration (mg/L)', 0, 0);
+  ctx.restore();
+
+  // End of zero-order input
+  const marker = p.mode === 'infusion' ? p.tinf : p.mode === 'patch' ? p.trel : null;
+  if (marker !== null && marker < p.tmax) {
+    const mx = xToPx(marker);
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(mx, gy); ctx.lineTo(mx, gy + gh); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#dc2626';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.mode === 'infusion' ? 'Infusion stops' : 'Patch removed', mx, gy + 12);
+  }
+
+  const stride = Math.max(1, Math.floor(sol.t.length / 400));
+  function plot(series, colour, width, dash) {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = width;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    for (let i = 0; i < sol.t.length; i += stride) {
+      const px = xToPx(sol.t[i]);
+      const py = yToPx(series[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  if (!isLog) {
+    ctx.fillStyle = 'rgba(194, 65, 12, 0.08)';
+    ctx.beginPath();
+    ctx.moveTo(gx, gy + gh);
+    for (let i = 0; i <= idx; i += stride) ctx.lineTo(xToPx(sol.t[i]), yToPx(cp[i]));
+    ctx.lineTo(xToPx(sol.t[Math.max(0, idx)]), gy + gh);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Pinned baseline, drawn behind the live curves
+  if (ghost) {
+    const gs = Math.max(1, Math.floor(ghost.t.length / 400));
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i < ghost.t.length; i += gs) {
+      if (ghost.t[i] > p.tmax) break;
+      const px = xToPx(ghost.t[i]);
+      const py = yToPx(ghost.cp[i]);
+      if (!started) { ctx.moveTo(px, py); started = true; } else { ctx.lineTo(px, py); }
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  if (showPeriph) plot(ct, PERIPH, 2.5, [6, 4]);
+  plot(cp, ACCENT, 3.5, []);
+
+  // Current time marker and tracking dot
+  const nx = xToPx(sol.t[idx]);
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([2, 3]);
+  ctx.beginPath(); ctx.moveTo(nx, gy); ctx.lineTo(nx, gy + gh); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = ACCENT;
+  ctx.beginPath(); ctx.arc(nx, yToPx(cp[idx]), 5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  if (showPeriph) {
+    ctx.fillStyle = PERIPH;
+    ctx.beginPath(); ctx.arc(nx, yToPx(ct[idx]), 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
+  }
+
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillStyle = ACCENT;
+  ctx.fillText('\u2014 Central plasma C(t) = x\u2081/V\u2081', gx + gw - 10, gy + 18);
+  if (showPeriph) {
+    ctx.fillStyle = PERIPH;
+    ctx.fillText('--- Peripheral tissue x\u2082/V\u2081', gx + gw - 10, gy + 34);
+  }
+  if (ghost) {
+    ctx.fillStyle = '#64748b';
+    ctx.fillText('--- Baseline run', gx + gw - 10, gy + (showPeriph ? 50 : 34));
+    ctx.font = '11px sans-serif';
+    ctx.fillText(ghost.label, gx + gw - 10, gy + (showPeriph ? 64 : 48));
+    ctx.fillText('C\u2098\u2090\u2093 ' + fmt(ghost.cmax, 'mg/L') + ' \u00B7 AUC ' + fmt(ghost.auc, 'mg\u00B7h/L'),
+      gx + gw - 10, gy + (showPeriph ? 78 : 62));
+  }
+}
+
+function render() {
+  const idx = Math.max(0, Math.min(S.t.length - 1, Math.round(now / DT)));
+  clock.textContent = 't = ' + now.toFixed(2) + ' h';
+  drawDiagram(idx);
+  drawChart(idx);
+}
+
+function frame(ts) {
+  const dtReal = lastFrame ? Math.min(0.1, (ts - lastFrame) / 1000) : 0;
+  lastFrame = ts;
+
+  if (playing) {
+    now += dtReal * (P.tmax / 10); // a full run takes about ten seconds
+    if (now >= P.tmax) {
+      now = P.tmax;
+      setPlaying(false);
+    }
+    timeSlider.value = now;
+  }
+  dashPhase += dtReal * 60;
+  render();
+  requestAnimationFrame(frame);
+}
+
+// ---------- Wiring ----------
+
+for (const key in sliders) {
+  sliders[key].addEventListener('input', function () { rebuild(); });
+}
+togPeriph.addEventListener('change', render);
+togLog.addEventListener('change', render);
+
+timeSlider.addEventListener('input', function () {
+  now = parseFloat(timeSlider.value);
+  setPlaying(false);
+});
+
+playBtn.addEventListener('click', function () {
+  if (!playing && now >= P.tmax) now = 0; // replay from the start
+  setPlaying(!playing);
+});
+
+for (let i = 0; i < modeButtons.length; i++) {
+  modeButtons[i].addEventListener('click', function (ev) {
+    mode = ev.currentTarget.getAttribute('data-mode');
+    for (let j = 0; j < modeButtons.length; j++) {
+      modeButtons[j].classList.toggle('active', modeButtons[j] === ev.currentTarget);
+    }
+    updateVisibility();
+    now = 0;
+    rebuild();
+    setPlaying(true);
+  });
+}
+
+const MODE_SHORT = { iv: 'IV bolus', infusion: 'IV infusion', oral: 'Oral', patch: 'Patch' };
+
+function updateGhostBtn() {
+  el('pin-btn').classList.toggle('pinned', !!ghost);
+  el('pin-btn').textContent = ghost ? 'Re-pin Baseline' : 'Pin Baseline Curve';
+  el('clear-btn').disabled = !ghost;
+}
+
+el('pin-btn').addEventListener('click', function () {
+  const sum = summarise(P, S);
+  ghost = {
+    t: S.t.slice(),
+    cp: S.x1.map(function (x) { return x / P.v1; }),
+    cmax: sum.cmax,
+    auc: sum.auc,
+    label: MODE_SHORT[P.mode] + ' \u00B7 ' + P.dose + ' mg \u00B7 CL ' + P.clTot.toFixed(1) +
+      ' L/h \u00B7 V\u2081 ' + P.v1 + ' L' + (P.mode === 'oral' ? ' \u00B7 F ' + P.fEff.toFixed(2) : '')
+  };
+  updateGhostBtn();
+});
+
+el('clear-btn').addEventListener('click', function () {
+  ghost = null;
+  updateGhostBtn();
+});
+
+el('reset-btn').addEventListener('click', function () {
+  for (const key in sliders) sliders[key].value = defaults[key];
+  now = 0;
+  setPlaying(false);
+  rebuild();
+});
+
+updateVisibility();
+updateGhostBtn();
+rebuild();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
