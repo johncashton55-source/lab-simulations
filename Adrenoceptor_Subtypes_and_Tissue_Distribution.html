@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adrenoceptor Subtypes and Tissue Distribution: The Selectivity Window</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --accent: #0d9488;
+      --accent-light: #ccfbf1;
+      --secondary: #2563eb;
+      --secondary-light: #dbeafe;
+      --danger: #e11d48;
+      --danger-light: #ffe4e6;
+      --amber: #d97706;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.65;
+    }
+
+    .top-nav {
+      background: #0f172a;
+      padding: 0.75rem 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .return-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      transition: background 0.2s ease;
+    }
+
+    .return-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+      color: white;
+      padding: 3rem 2rem 3.5rem 2rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.3rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      max-width: 740px;
+      margin: 0 auto;
+      color: #cbd5e1;
+    }
+
+    .scrolly-container {
+      display: flex;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      gap: 2.5rem;
+      align-items: flex-start;
+    }
+
+    .narrative-col {
+      flex: 1;
+      max-width: 480px;
+      padding-bottom: 25vh;
+    }
+
+    .step {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-left: 5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 1.75rem;
+      margin-bottom: 50vh;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      opacity: 0.45;
+      transform: translateY(8px);
+      transition: all 0.35s ease;
+    }
+
+    .step:first-child {
+      margin-top: 4vh;
+    }
+
+    .step:last-child {
+      margin-bottom: 10vh;
+    }
+
+    .step.active {
+      opacity: 1;
+      border-left-color: var(--accent);
+      transform: translateY(0);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+    }
+
+    .step-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      margin-bottom: 0.75rem;
+    }
+
+    .step h2 {
+      font-size: 1.35rem;
+      margin-bottom: 0.75rem;
+      color: #0f172a;
+    }
+
+    .step p {
+      margin-bottom: 1rem;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .step p:last-child {
+      margin-bottom: 0;
+    }
+
+    .equation-box {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 1.12rem;
+      text-align: center;
+      margin: 1rem 0;
+      color: #0f172a;
+    }
+
+    .selftest {
+      margin-top: 1.1rem;
+      border-top: 1px dashed var(--border);
+      padding-top: 0.9rem;
+    }
+
+    .selftest-q {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .selftest-q::before {
+      content: "Check yourself";
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+
+    details.answer {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.5rem 0.75rem;
+    }
+
+    details.answer > summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      list-style: none;
+    }
+
+    details.answer > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.answer > summary::before {
+      content: "\25B8\00A0";
+    }
+
+    details.answer[open] > summary::before {
+      content: "\25BE\00A0";
+    }
+
+    details.answer[open] > summary {
+      margin-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.3rem;
+    }
+
+    details.answer p {
+      font-size: 0.9rem;
+      margin-bottom: 0;
+      color: var(--text-muted);
+    }
+
+    .visual-col {
+      flex: 1.35;
+      position: sticky;
+      top: 1.5rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.07);
+    }
+
+    .vis-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .vis-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #0f172a;
+    }
+
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .metric-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.6rem;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-val.blue { color: var(--secondary); }
+    .metric-val.red { color: var(--danger); }
+    .metric-val.amber { color: var(--amber); }
+
+    .metric-sub {
+      font-size: 0.7rem;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-val.status {
+      font-size: 0.82rem;
+      line-height: 1.3;
+    }
+
+    canvas {
+      width: 100%;
+      height: 420px;
+      display: block;
+      background: #ffffff;
+      border-radius: 8px;
+    }
+
+    .controls-panel {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .controls-panel.visible {
+      display: grid;
+    }
+
+    .control-group.hidden {
+      display: none;
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--text-main);
+    }
+
+    .control-group label span:last-child {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .control-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .ligand-row {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .ligand-btn {
+      flex: 1;
+      min-width: 86px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.35rem 0.5rem;
+      font: 600 0.78rem inherit;
+      font-family: inherit;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .ligand-btn:hover {
+      background: var(--accent-light);
+    }
+
+    .ligand-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .pin-btn {
+      width: 100%;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.35rem 0.5rem;
+      font: 600 0.78rem inherit;
+      font-family: inherit;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .pin-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .pin-btn.pinned {
+      background: #475569;
+      border-color: #475569;
+      color: #ffffff;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.8rem;
+      color: #64748b;
+      border-top: 1px solid var(--border);
+      background: #f1f5f9;
+    }
+
+    @media (max-width: 900px) {
+      .scrolly-container {
+        flex-direction: column-reverse;
+      }
+      .visual-col {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        width: 100%;
+        padding: 1rem;
+      }
+      canvas {
+        height: 300px;
+      }
+      .narrative-col {
+        max-width: 100%;
+      }
+      .step {
+        margin-bottom: 35vh;
+      }
+      .metrics-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .controls-panel {
+        grid-template-columns: 1fr;
+      }
+      .vis-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="index.html" class="return-btn">&larr; Return to Lab Simulations Menu</a>
+</nav>
+
+<header>
+  <h1>Adrenoceptor Subtypes and Tissue Distribution</h1>
+  <p>From a single agonist binding a G-protein coupled receptor to the clinical selectivity window that separates bronchodilation from tachycardia.</p>
+</header>
+
+<div class="scrolly-container">
+  <!-- Left Scrolling Narrative -->
+  <div class="narrative-col">
+
+    <div class="step active" data-step="1">
+      <span class="step-tag">Step 01 · Drug Targets</span>
+      <h2>Binding Is Not the Same as Responding</h2>
+      <p>&beta;-adrenoceptors are <strong>G-protein coupled receptors</strong>. An agonist such as salbutamol binds, the receptor changes shape, G<sub>s</sub> activates adenylyl cyclase, and cyclic AMP rises inside the cell.</p>
+      <p>Two separate properties decide what happens next. <strong>Affinity</strong> is how tightly the drug sticks, described by the dissociation constant K<sub>D</sub>. <strong>Intrinsic efficacy</strong> is how well the bound receptor activates its G protein.</p>
+      <div class="equation-box">
+        Occupancy = [D] / ([D] + K<sub>D</sub>)
+      </div>
+      <p>Look at the two curves on the right. The response curve sits <strong>to the left of</strong> the occupancy curve: a tissue with spare receptors reaches a maximal response while most receptors are still empty. Affinity alone never tells you the dose.</p>
+
+      <div class="selftest">
+        <p class="selftest-q">Two agonists have identical K<sub>D</sub> at the &beta;<sub>2</sub> receptor, but one produces a much larger maximal response. Which property differs, and why does K<sub>D</sub> not predict it?</p>
+        <details class="answer">
+          <summary>Reveal answer</summary>
+          <p><strong>Intrinsic efficacy differs.</strong> K<sub>D</sub> describes only the binding step &mdash; how tightly the ligand occupies the receptor. Efficacy describes what the occupied receptor then <em>does</em>: how effectively it couples to G<sub>s</sub> and generates cyclic AMP. A partial agonist can occupy every receptor and still produce a submaximal response, so affinity and efficacy must be measured separately.</p>
+        </details>
+      </div>
+    </div>
+
+    <div class="step" data-step="2">
+      <span class="step-tag">Step 02 · Dose-Response</span>
+      <h2>Reading a Log-Concentration Curve</h2>
+      <p>Plotting response against the <strong>logarithm</strong> of concentration straightens the hyperbola into the familiar sigmoid, and spreads the clinically useful range across the middle of the plot.</p>
+      <div class="equation-box">
+        Response = E<sub>max</sub> &times; [D] / ([D] + EC<sub>50</sub>)
+      </div>
+      <p><strong>EC<sub>50</sub></strong> is the concentration giving half the maximal response, and it measures <em>potency</em> &mdash; a left-shifted curve means a more potent drug. <strong>E<sub>max</sub></strong> is the ceiling, and it measures <em>efficacy</em>.</p>
+      <p>Drag the concentration slider and watch the readouts climb. Notice how little happens over the first decade, then how steeply response rises between about 20% and 80%.</p>
+
+      <div class="selftest">
+        <p class="selftest-q">Drug A has an EC<sub>50</sub> of 50 nM and drug B an EC<sub>50</sub> of 5 &micro;M, but both reach 100% relaxation. Which is more potent, which is more efficacious, and which would you expect to prescribe at the lower dose?</p>
+        <details class="answer">
+          <summary>Reveal answer</summary>
+          <p><strong>Drug A is 100-fold more potent; the two are equally efficacious.</strong> Potency is read off the x-axis (EC<sub>50</sub>), so A's curve sits two log units to the left. Efficacy is read off the y-axis (E<sub>max</sub>), and both plateau at 100%. The lower dose goes with A &mdash; but remember potency alone says nothing about safety, because the adverse-effect curve may shift left by the same amount.</p>
+        </details>
+      </div>
+    </div>
+
+    <div class="step" data-step="3">
+      <span class="step-tag">Step 03 · Subtypes</span>
+      <h2>The Same Transmitter, Different Postcodes</h2>
+      <p>Adrenaline activates every &beta;-adrenoceptor, but the subtypes are not spread evenly around the body. That uneven <strong>tissue distribution</strong> is what makes selective therapy possible at all:</p>
+      <p>&bull; <strong>&beta;<sub>2</sub> predominates</strong> in bronchial smooth muscle, where it causes relaxation and bronchodilation.<br>
+      &bull; <strong>&beta;<sub>1</sub> predominates</strong> in the SA and AV nodes and the myocardium, where it raises rate and force.<br>
+      &bull; <strong>&beta;<sub>2</sub> also sits</strong> on skeletal muscle, where activation causes the familiar fine tremor.</p>
+      <p>The schematic on the left now shows all three tissues responding live. Note that the tremor is not an unrelated toxicity: it is the <em>same</em> &beta;<sub>2</sub> receptor doing the <em>same</em> thing in a tissue we did not aim at.</p>
+
+      <div class="selftest">
+        <p class="selftest-q">A patient using salbutamol for asthma complains of shaky hands. Could a more &beta;<sub>2</sub>-selective drug solve this? Explain using tissue distribution.</p>
+        <details class="answer">
+          <summary>Reveal answer</summary>
+          <p><strong>No &mdash; greater &beta;<sub>2</sub> selectivity cannot remove it.</strong> The tremor arises at &beta;<sub>2</sub> receptors on skeletal muscle, the <em>same</em> subtype being targeted in the airway, so any drug selective for &beta;<sub>2</sub> hits both. Subtype selectivity only separates effects mediated by <em>different</em> subtypes, such as &beta;<sub>2</sub> airway versus &beta;<sub>1</sub> heart. What helps instead is reducing systemic exposure &mdash; inhaled rather than oral delivery, and correct inhaler technique.</p>
+        </details>
+      </div>
+    </div>
+
+    <div class="step" data-step="4">
+      <span class="step-tag">Step 04 · The Selectivity Window</span>
+      <h2>Two Curves, One Therapeutic Gap</h2>
+      <p>Salbutamol has roughly a hundredfold higher affinity for &beta;<sub>2</sub> than for &beta;<sub>1</sub>. Plot both tissues together and that ratio appears as a <strong>horizontal gap between two curves</strong>: bronchodilation in blue, tachycardia in crimson.</p>
+      <p>The shaded band is the <strong>therapeutic window</strong> &mdash; concentrations that relax the airway while leaving the heart close to baseline. An inhaled dose deliberately sits here, delivering drug to the airway with only modest systemic absorption.</p>
+      <p>Set the ligand to <strong>Salbutamol</strong> and sweep the slider through the shaded band. Bronchodilation climbs past 80% while the heart rate change stays in single figures.</p>
+
+      <div class="selftest">
+        <p class="selftest-q">The two salbutamol curves are separated by about 2 log units. What does that number mean in plain terms, and what would a separation of 0 log units imply for the patient?</p>
+        <details class="answer">
+          <summary>Reveal answer</summary>
+          <p><strong>Two log units is a 100-fold concentration gap</strong> between half-maximal bronchodilation and half-maximal cardiac stimulation. You can therefore raise the concentration a hundredfold above the airway EC<sub>50</sub> before the heart is half-driven &mdash; that gap <em>is</em> the therapeutic window. A separation of 0 log units means the curves sit on top of one another: every concentration that opens the airway stimulates the heart equally, so no dose is selective and the window disappears.</p>
+        </details>
+      </div>
+    </div>
+
+    <div class="step" data-step="5">
+      <span class="step-tag">Step 05 · Losing Selectivity</span>
+      <h2>Why Selectivity Is Relative, Never Absolute</h2>
+      <p>Selectivity is a <em>ratio</em>, not a switch. Push the concentration high enough and salbutamol starts occupying &beta;<sub>1</sub> receptors too: palpitations and tremor are the predictable result of nebulised or oral doses, not an idiosyncratic reaction.</p>
+      <p>Now switch to <strong>Isoprenaline</strong>. The two curves collapse onto each other, because a non-selective agonist has no &beta;<sub>2</sub>:&beta;<sub>1</sub> preference to exploit &mdash; there is no concentration that dilates the airway without driving the heart.</p>
+      <p>Finally choose <strong>Propranolol</strong>, a non-selective antagonist. Both responses to a standing isoprenaline challenge are blocked together. Blocking cardiac &beta;<sub>1</sub> is the point in angina; blocking bronchial &beta;<sub>2</sub> at the same time is why it is hazardous in asthma.</p>
+      <p>Use <strong>Pin baseline</strong> to freeze the salbutamol curves, then switch ligand and watch the gap disappear against the pinned reference.</p>
+
+      <div class="selftest">
+        <p class="selftest-q">Why is propranolol avoided in asthma, while a &beta;<sub>1</sub>-selective blocker such as bisoprolol may be used with care? And why does "selective" still not mean "safe"?</p>
+        <details class="answer">
+          <summary>Reveal answer</summary>
+          <p><strong>Propranolol blocks &beta;<sub>2</sub> as well as &beta;<sub>1</sub>,</strong> so it opposes bronchial relaxation and can precipitate bronchospasm &mdash; and it blunts the response to salbutamol used as rescue treatment. Bisoprolol has a higher affinity for &beta;<sub>1</sub>, so at low doses it blocks the heart while largely sparing the airway. But selectivity is a ratio: as the dose rises, &beta;<sub>2</sub> blockade appears, which is why these drugs are used cautiously, at the lowest effective dose, and never assumed to be airway-safe.</p>
+        </details>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right Sticky Visualization -->
+  <div class="visual-col">
+    <div class="vis-header">
+      <span class="vis-title" id="vis-title">Occupancy vs Response: Affinity Is Not Efficacy</span>
+      <span style="font-size: 0.85rem; color: #64748b;" id="vis-sub">Step 1 of 5</span>
+    </div>
+
+    <div class="metrics-bar">
+      <div class="metric-card">
+        <div class="metric-label">Bronchial &beta;<sub>2</sub></div>
+        <div class="metric-val blue" id="m-bronch">0%</div>
+        <div class="metric-sub" id="m-bronch-sub">occupancy 0%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Cardiac &beta;<sub>1</sub></div>
+        <div class="metric-val red" id="m-cardiac">+0 bpm</div>
+        <div class="metric-sub" id="m-cardiac-sub">occupancy 0%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Skeletal &beta;<sub>2</sub></div>
+        <div class="metric-val" id="m-tremor">None</div>
+        <div class="metric-sub" id="m-tremor-sub">tremor</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Selectivity</div>
+        <div class="metric-val status" id="m-status">&ndash;</div>
+        <div class="metric-sub" id="m-status-sub">&nbsp;</div>
+      </div>
+    </div>
+
+    <canvas id="adrenoCanvas" width="760" height="420"></canvas>
+
+    <div class="controls-panel" id="controls">
+      <div class="control-group" id="grp-conc">
+        <label><span>Log concentration</span> <span id="val-conc"></span></label>
+        <input type="range" id="slider-conc" min="-4" max="2" step="0.05" value="-1.3">
+      </div>
+      <div class="control-group" id="grp-ligand">
+        <label><span>Ligand</span> <span id="val-ligand"></span></label>
+        <div class="ligand-row">
+          <button class="ligand-btn active" type="button" data-lig="salbutamol">Salbutamol</button>
+          <button class="ligand-btn" type="button" data-lig="isoprenaline">Isoprenaline</button>
+          <button class="ligand-btn" type="button" data-lig="propranolol">Propranolol</button>
+        </div>
+      </div>
+      <div class="control-group" id="grp-pin">
+        <label><span>Comparison</span> <span id="val-pin">none</span></label>
+        <button class="pin-btn" id="pin-btn" type="button">Pin baseline</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
+</footer>
+
+<script>
+const canvas = document.getElementById('adrenoCanvas');
+const ctx = canvas.getContext('2d');
+
+const TEAL = '#0d9488';
+const BLUE = '#2563eb';
+const CRIMSON = '#e11d48';
+const GREY = '#94a3b8';
+
+const LMIN = -4, LMAX = 2;           // log10 micromolar
+const HR_REST = 70;                  // resting heart rate, bpm
+const HR_SPAN = 45;                  // maximal beta-1 driven increase, bpm
+
+// Potencies in micromolar. EC50 below KD represents receptor reserve.
+const LIGANDS = {
+  salbutamol: {
+    name: 'Salbutamol',
+    kind: 'agonist',
+    note: '\u03B2\u2082-selective agonist',
+    b2: { kd: 0.30, ec50: 0.05 },
+    b1: { kd: 30.0, ec50: 5.00 }
+  },
+  isoprenaline: {
+    name: 'Isoprenaline',
+    kind: 'agonist',
+    note: 'non-selective \u03B2\u2081/\u03B2\u2082 agonist',
+    b2: { kd: 0.05, ec50: 0.008 },
+    b1: { kd: 0.06, ec50: 0.010 }
+  },
+  propranolol: {
+    name: 'Propranolol',
+    kind: 'antagonist',
+    note: 'non-selective \u03B2-antagonist',
+    b2: { kd: 0.05, ic50: 0.05 },
+    b1: { kd: 0.03, ic50: 0.03 }
+  }
+};
+
+const STEP_TITLES = {
+  1: 'Occupancy vs Response: Affinity Is Not Efficacy',
+  2: 'Graded Log-Concentration Response Curve',
+  3: 'Receptor Subtypes and Their Tissue Distribution',
+  4: 'The Selectivity Window: Airway vs Heart',
+  5: 'Selectivity Breaks Down at High Concentration'
+};
+
+const state = {
+  step: 1,
+  logC: -1.3,
+  ligand: 'salbutamol',
+  mode: 'bind',     // 'bind' for steps 1-2, 'dual' for steps 3-5
+  fade: 1,
+  beat: 0,
+  t: 0
+};
+
+let pinned = null;
+
+const el = function (id) { return document.getElementById(id); };
+const sliderConc = el('slider-conc');
+const controls = el('controls');
+const ligandButtons = document.querySelectorAll('.ligand-btn');
+
+// ---------- pharmacology ----------
+
+function conc() { return Math.pow(10, state.logC); }
+
+function occupancy(c, kd) { return 100 * c / (c + kd); }
+
+// Fractional response of one tissue, 0-100
+function response(c, site, kind) {
+  if (kind === 'antagonist') {
+    // Response of a standing isoprenaline challenge as the blocker builds up
+    return 100 / (1 + c / site.ic50);
+  }
+  return 100 * c / (c + site.ec50);
+}
+
+function readTissues() {
+  const lig = LIGANDS[state.ligand];
+  const c = conc();
+  return {
+    lig: lig,
+    c: c,
+    rB2: response(c, lig.b2, lig.kind),
+    rB1: response(c, lig.b1, lig.kind),
+    oB2: occupancy(c, lig.b2.kd),
+    oB1: occupancy(c, lig.b1.kd)
+  };
+}
+
+// Where each curve crosses 50% response, in log units
+function halfPoint(site, kind) {
+  return Math.log10(kind === 'antagonist' ? site.ic50 : site.ec50);
+}
+
+function selectivity(v) {
+  if (v.lig.kind === 'antagonist') {
+    return { text: 'Non-selective blockade', cls: 'amber', sub: 'both tissues blocked' };
+  }
+  if (v.rB2 < 20) {
+    return { text: 'Below therapeutic range', cls: '', sub: 'little bronchodilation' };
+  }
+  if (v.rB1 < 15) {
+    return { text: 'Selective therapeutic window', cls: '', sub: 'airway without heart' };
+  }
+  if (v.rB1 < 40) {
+    return { text: 'Selectivity narrowing', cls: 'amber', sub: 'cardiac effect emerging' };
+  }
+  return { text: 'Loss of selectivity', cls: 'red', sub: 'adverse cardiac risk' };
+}
+
+// ---------- readouts ----------
+
+function updateMetrics() {
+  const v = readTissues();
+  const dHR = HR_SPAN * v.rB1 / 100;
+
+  el('m-bronch').textContent = v.rB2.toFixed(0) + '%';
+  el('m-bronch-sub').textContent = 'occupancy ' + v.oB2.toFixed(0) + '%';
+  el('m-cardiac').textContent = '+' + dHR.toFixed(0) + ' bpm';
+  el('m-cardiac-sub').textContent = 'occupancy ' + v.oB1.toFixed(0) + '%';
+
+  // Skeletal muscle carries the same beta-2 receptor as the airway
+  const tremor = v.lig.kind === 'antagonist' ? 0 : v.rB2;
+  const tremorTxt = tremor < 30 ? 'None' : tremor < 60 ? 'Mild' : tremor < 85 ? 'Moderate' : 'Marked';
+  el('m-tremor').textContent = tremorTxt;
+  el('m-tremor').className = 'metric-val' + (tremor >= 60 ? ' amber' : '');
+  el('m-tremor-sub').textContent = 'tremor \u00B7 ' + tremor.toFixed(0) + '%';
+
+  const sel = selectivity(v);
+  el('m-status').textContent = sel.text;
+  el('m-status').className = 'metric-val status ' + sel.cls;
+  el('m-status-sub').textContent = sel.sub;
+
+  el('val-conc').textContent = fmtConc(v.c);
+  el('val-ligand').textContent = v.lig.note;
+}
+
+function fmtConc(c) {
+  if (c >= 1) return c.toFixed(c >= 10 ? 0 : 1) + ' \u00B5M';
+  if (c >= 0.001) return (c * 1000).toFixed(c >= 0.01 ? 0 : 1) + ' nM';
+  return (c * 1e6).toFixed(0) + ' pM';
+}
+
+// ---------- scrollytelling ----------
+
+function setStep(n) {
+  const wasMode = state.mode;
+  state.step = n;
+  state.mode = n <= 2 ? 'bind' : 'dual';
+  if (state.mode !== wasMode) state.fade = 0;
+
+  el('vis-title').textContent = STEP_TITLES[n];
+  el('vis-sub').textContent = 'Step ' + n + ' of 5';
+
+  // Controls appear only once they are needed
+  controls.classList.toggle('visible', n >= 2);
+  el('grp-ligand').classList.toggle('hidden', n < 4);
+  el('grp-pin').classList.toggle('hidden', n < 4);
+
+  if (n < 4 && state.ligand !== 'salbutamol') setLigand('salbutamol');
+  updateMetrics();
+}
+
+const steps = document.querySelectorAll('.step');
+const observer = new IntersectionObserver(function (entries) {
+  entries.forEach(function (entry) {
+    if (entry.isIntersecting) {
+      steps.forEach(function (s) { s.classList.remove('active'); });
+      entry.target.classList.add('active');
+      setStep(parseInt(entry.target.getAttribute('data-step'), 10));
+    }
+  });
+}, { root: null, rootMargin: '-30% 0px -45% 0px', threshold: 0.1 });
+
+steps.forEach(function (s) { observer.observe(s); });
+
+// ---------- controls ----------
+
+function setLigand(key) {
+  state.ligand = key;
+  ligandButtons.forEach(function (b) {
+    b.classList.toggle('active', b.getAttribute('data-lig') === key);
+  });
+  updateMetrics();
+}
+
+sliderConc.addEventListener('input', function () {
+  state.logC = parseFloat(sliderConc.value);
+  updateMetrics();
+});
+
+ligandButtons.forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    setLigand(btn.getAttribute('data-lig'));
+  });
+});
+
+el('pin-btn').addEventListener('click', function () {
+  if (pinned) {
+    pinned = null;
+  } else {
+    const lig = LIGANDS[state.ligand];
+    pinned = { key: state.ligand, name: lig.name, kind: lig.kind, b2: lig.b2, b1: lig.b1 };
+  }
+  el('pin-btn').classList.toggle('pinned', !!pinned);
+  el('pin-btn').textContent = pinned ? 'Clear baseline' : 'Pin baseline';
+  el('val-pin').textContent = pinned ? pinned.name : 'none';
+});
+
+// ---------- drawing helpers ----------
+
+function xOf(logc, gx, gw) {
+  return gx + ((logc - LMIN) / (LMAX - LMIN)) * gw;
+}
+
+function yOf(pct, gy, gh) {
+  return gy + gh - (pct / 100) * gh;
+}
+
+function drawFrame(gx, gy, gw, gh, yLabel) {
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  ctx.font = '11px sans-serif';
+
+  for (let p = 0; p <= 100; p += 20) {
+    const py = yOf(p, gy, gh);
+    ctx.beginPath(); ctx.moveTo(gx, py); ctx.lineTo(gx + gw, py); ctx.stroke();
+    ctx.fillStyle = '#64748b';
+    ctx.textAlign = 'right';
+    ctx.fillText(p + '%', gx - 7, py + 4);
+  }
+
+  for (let d = LMIN; d <= LMAX; d++) {
+    const px = xOf(d, gx, gw);
+    ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px, gy + gh); ctx.stroke();
+    ctx.fillStyle = '#64748b';
+    ctx.textAlign = 'center';
+    ctx.fillText('10' + sup(d), px, gy + gh + 16);
+  }
+
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Log [drug] (\u00B5M)', gx + gw / 2, gy + gh + 36);
+  ctx.save();
+  ctx.translate(gx - 46, gy + gh / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(yLabel, 0, 0);
+  ctx.restore();
+}
+
+function sup(n) {
+  const map = { '-': '\u207B', '0': '\u2070', '1': '\u00B9', '2': '\u00B2', '3': '\u00B3', '4': '\u2074' };
+  return String(n).split('').map(function (ch) { return map[ch] || ch; }).join('');
+}
+
+function curve(fn, colour, width, dash, gx, gy, gw, gh) {
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = width;
+  ctx.setLineDash(dash);
+  ctx.beginPath();
+  for (let i = 0; i <= 180; i++) {
+    const lg = LMIN + (i / 180) * (LMAX - LMIN);
+    const px = xOf(lg, gx, gw);
+    const py = yOf(fn(Math.pow(10, lg)), gy, gh);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function marker(logx, label, colour, gx, gy, gw, gh) {
+  const px = xOf(logx, gx, gw);
+  if (px < gx || px > gx + gw) return;
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = 1.3;
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.moveTo(px, yOf(50, gy, gh));
+  ctx.lineTo(px, gy + gh);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = colour;
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, px, gy + gh - 6);
+}
+
+// ---------- steps 1-2: occupancy vs response ----------
+
+function drawBind() {
+  const gx = 62, gy = 34, gw = 650, gh = 318;
+  const lig = LIGANDS.salbutamol;
+  drawFrame(gx, gy, gw, gh, 'Occupancy or response (% of maximum)');
+
+  // Occupancy follows KD, response follows EC50
+  curve(function (c) { return occupancy(c, lig.b2.kd); }, GREY, 2.6, [6, 4], gx, gy, gw, gh);
+  curve(function (c) { return response(c, lig.b2, 'agonist'); }, TEAL, 3.5, [], gx, gy, gw, gh);
+
+  marker(Math.log10(lig.b2.ec50), 'EC\u2085\u2080', TEAL, gx, gy, gw, gh);
+  marker(Math.log10(lig.b2.kd), 'K' + '\u1D30', GREY, gx, gy, gw, gh);
+
+  // Receptor reserve: the horizontal gap between the two curves
+  const xe = xOf(Math.log10(lig.b2.ec50), gx, gw);
+  const xk = xOf(Math.log10(lig.b2.kd), gx, gw);
+  const y50 = yOf(50, gy, gh);
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(xe, y50); ctx.lineTo(xk, y50); ctx.stroke();
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('receptor reserve', (xe + xk) / 2, y50 - 8);
+
+  // Current concentration
+  const v = readTissues();
+  const cx = xOf(state.logC, gx, gw);
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(cx, gy); ctx.lineTo(cx, gy + gh); ctx.stroke();
+  ctx.setLineDash([]);
+
+  if (state.step >= 2) {
+    dot(cx, yOf(v.rB2, gy, gh), TEAL);
+    dot(cx, yOf(v.oB2, gy, gh), GREY);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = cx > gx + gw - 110 ? 'right' : 'left';
+    ctx.fillText(fmtConc(v.c) + ' \u2192 ' + v.rB2.toFixed(0) + '% response',
+      cx + (cx > gx + gw - 110 ? -8 : 8), gy + 16);
+  }
+
+  legend([
+    ['\u2014 Response (EC\u2085\u2080 ' + fmtConc(lig.b2.ec50) + ')', TEAL],
+    ['- - Occupancy (K\u1D30 ' + fmtConc(lig.b2.kd) + ')', GREY]
+  ], gx + gw, gy + 18);
+}
+
+function dot(x, y, colour) {
+  ctx.fillStyle = colour;
+  ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+}
+
+function legend(rows, xRight, yTop) {
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'right';
+  rows.forEach(function (r, i) {
+    ctx.fillStyle = r[1];
+    ctx.fillText(r[0], xRight - 10, yTop + i * 17);
+  });
+}
+
+// ---------- steps 3-5: tissue schematic + dual curves ----------
+
+function drawDual() {
+  const v = readTissues();
+  drawSchematic(v);
+
+  const gx = 268, gy = 34, gw = 444, gh = 318;
+  drawFrame(gx, gy, gw, gh, '% maximal physiological response');
+
+  const lig = v.lig;
+  const l2 = halfPoint(lig.b2, lig.kind);
+  const l1 = halfPoint(lig.b1, lig.kind);
+
+  // Therapeutic window: between the two half-maximal points, agonists only
+  if (lig.kind === 'agonist' && l1 - l2 > 0.35) {
+    const xa = xOf(l2, gx, gw), xb = xOf(l1, gx, gw);
+    ctx.fillStyle = 'rgba(13, 148, 136, 0.10)';
+    ctx.fillRect(xa, gy, xb - xa, gh);
+    ctx.strokeStyle = 'rgba(13, 148, 136, 0.55)';
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(xa, gy, xb - xa, gh);
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#0f766e';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('therapeutic window', (xa + xb) / 2, gy + gh - 22);
+    ctx.font = '10px sans-serif';
+    ctx.fillText((l1 - l2).toFixed(1) + ' log units \u2248 ' +
+      Math.round(Math.pow(10, l1 - l2)) + '-fold', (xa + xb) / 2, gy + gh - 8);
+  } else if (lig.kind === 'agonist') {
+    ctx.fillStyle = '#e11d48';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('no separation between tissues', gx + gw / 2, gy + gh - 10);
+  }
+
+  // Pinned comparison run
+  if (pinned) {
+    curve(function (c) { return response(c, pinned.b2, pinned.kind); }, GREY, 2, [5, 4], gx, gy, gw, gh);
+    curve(function (c) { return response(c, pinned.b1, pinned.kind); }, GREY, 2, [2, 3], gx, gy, gw, gh);
+  }
+
+  curve(function (c) { return response(c, lig.b2, lig.kind); }, BLUE, 3.5, [], gx, gy, gw, gh);
+  curve(function (c) { return response(c, lig.b1, lig.kind); }, CRIMSON, 3.5, [], gx, gy, gw, gh);
+
+  // Current concentration tracker
+  const cx = xOf(state.logC, gx, gw);
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(cx, gy); ctx.lineTo(cx, gy + gh); ctx.stroke();
+  ctx.setLineDash([]);
+  dot(cx, yOf(v.rB2, gy, gh), BLUE);
+  dot(cx, yOf(v.rB1, gy, gh), CRIMSON);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = cx > gx + gw - 90 ? 'right' : 'left';
+  ctx.fillText(fmtConc(v.c), cx + (cx > gx + gw - 90 ? -8 : 8), gy + 14);
+
+  const rows = lig.kind === 'antagonist'
+    ? [['\u2014 Bronchial \u03B2\u2082 response', BLUE], ['\u2014 Cardiac \u03B2\u2081 response', CRIMSON],
+       ['(response to fixed isoprenaline)', '#64748b']]
+    : [['\u2014 Bronchodilation (\u03B2\u2082)', BLUE], ['\u2014 Tachycardia (\u03B2\u2081)', CRIMSON]];
+  if (pinned) rows.push(['- - Pinned: ' + pinned.name, GREY]);
+  legend(rows, gx + gw, gy + 16);
+}
+
+function drawSchematic(v) {
+  const cxm = 132;
+  const dHR = HR_SPAN * v.rB1 / 100;
+  const hr = HR_REST + dHR;
+
+  // --- Bronchiole cross-section ---
+  ctx.fillStyle = '#334155';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Bronchial smooth muscle', cxm, 24);
+  ctx.fillStyle = '#64748b';
+  ctx.font = '10px sans-serif';
+  ctx.fillText('\u03B2\u2082-rich', cxm, 38);
+
+  const cy1 = 96;
+  const rOuter = 46;
+  const lumen = 13 + 24 * (v.rB2 / 100);   // relaxation widens the lumen
+
+  ctx.fillStyle = '#dbeafe';
+  ctx.beginPath(); ctx.arc(cxm, cy1, rOuter, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = BLUE;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(cxm, cy1, lumen, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#93c5fd';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.fillStyle = BLUE;
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText(v.rB2.toFixed(0) + '% relaxed', cxm, cy1 + rOuter + 16);
+
+  // --- Heart ---
+  ctx.fillStyle = '#334155';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('SA node & myocardium', cxm, 172);
+  ctx.fillStyle = '#64748b';
+  ctx.font = '10px sans-serif';
+  ctx.fillText('\u03B2\u2081-rich', cxm, 186);
+
+  const cy2 = 244;
+  const phase = state.beat % 1;
+  const squeeze = Math.exp(-phase * 7) * Math.sin(phase * Math.PI * 2.2);
+  const rHeart = 34 + 5 * Math.max(0, squeeze);
+
+  ctx.fillStyle = v.rB1 > 40 ? '#ffe4e6' : '#fff1f2';
+  ctx.beginPath(); ctx.arc(cxm, cy2, rHeart, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = CRIMSON;
+  ctx.lineWidth = 2 + 1.5 * Math.max(0, squeeze);
+  ctx.stroke();
+
+  ctx.fillStyle = CRIMSON;
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText(hr.toFixed(0), cxm, cy2 + 5);
+  ctx.font = '10px sans-serif';
+  ctx.fillText('bpm', cxm, cy2 + 18);
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('+' + dHR.toFixed(0) + ' bpm', cxm, cy2 + rHeart + 16);
+
+  // --- Skeletal muscle tremor ---
+  const tremor = v.lig.kind === 'antagonist' ? 0 : v.rB2;
+  ctx.fillStyle = '#334155';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('Skeletal muscle', cxm, 318);
+  ctx.fillStyle = '#64748b';
+  ctx.font = '10px sans-serif';
+  ctx.fillText('\u03B2\u2082 \u00B7 tremor', cxm, 332);
+
+  const amp = (tremor / 100) * 7;
+  const jitter = amp * Math.sin(state.t * 26);
+  ctx.save();
+  ctx.translate(jitter, 0);
+  ctx.fillStyle = tremor >= 60 ? '#fde68a' : '#f1f5f9';
+  ctx.strokeStyle = tremor >= 60 ? '#d97706' : '#cbd5e1';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  if (ctx.roundRect) { ctx.roundRect(cxm - 44, 344, 88, 26, 6); }
+  else { ctx.rect(cxm - 44, 344, 88, 26); }
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = tremor >= 60 ? '#92400e' : '#64748b';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.fillText(tremor < 30 ? 'steady' : tremor < 60 ? 'mild tremor' : 'marked tremor', cxm, 361);
+
+  // Divider
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(248, 20); ctx.lineTo(248, 390); ctx.stroke();
+}
+
+// ---------- loop ----------
+
+let last = 0;
+function loop(ts) {
+  const dt = last ? Math.min(0.08, (ts - last) / 1000) : 0;
+  last = ts;
+  state.t += dt;
+
+  // Advance the heartbeat at the current rate
+  const v = readTissues();
+  state.beat += dt * ((HR_REST + HR_SPAN * v.rB1 / 100) / 60);
+  if (state.fade < 1) state.fade = Math.min(1, state.fade + dt / 0.35);
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.globalAlpha = state.fade;
+  if (state.mode === 'bind') drawBind(); else drawDual();
+  ctx.globalAlpha = 1;
+
+  requestAnimationFrame(loop);
+}
+
+setStep(1);
+updateMetrics();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
