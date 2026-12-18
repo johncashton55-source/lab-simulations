@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Five Stories of First-Order Kinetics: Interactive Scrollytelling</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --accent: #0f766e;
+      --accent-light: #ccfbf1;
+      --secondary: #2563eb;
+      --indigo: #4f46e5;
+      --indigo-light: #e0e7ff;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.65;
+    }
+
+    .top-nav {
+      background: #0f172a;
+      padding: 0.75rem 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .return-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      transition: background 0.2s ease;
+    }
+
+    .return-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+      color: white;
+      padding: 3rem 2rem 3.5rem 2rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.3rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      max-width: 740px;
+      margin: 0 auto;
+      color: #cbd5e1;
+    }
+
+    .scrolly-container {
+      display: flex;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      gap: 2.5rem;
+      align-items: flex-start;
+    }
+
+    .narrative-col {
+      flex: 1;
+      max-width: 480px;
+      padding-bottom: 25vh;
+    }
+
+    .step {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-left: 5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 1.75rem;
+      margin-bottom: 50vh;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      opacity: 0.45;
+      transform: translateY(8px);
+      transition: all 0.35s ease;
+    }
+
+    .step:first-child {
+      margin-top: 4vh;
+    }
+
+    .step:last-child {
+      margin-bottom: 10vh;
+    }
+
+    .step.active {
+      opacity: 1;
+      border-left-color: var(--indigo);
+      transform: translateY(0);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+    }
+
+    .step-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--indigo);
+      background: var(--indigo-light);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      margin-bottom: 0.75rem;
+    }
+
+    .step h2 {
+      font-size: 1.35rem;
+      margin-bottom: 0.75rem;
+      color: #0f172a;
+    }
+
+    .step p {
+      margin-bottom: 1rem;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .equation-box {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 1.12rem;
+      text-align: center;
+      margin: 1rem 0;
+      color: #0f172a;
+    }
+
+    .visual-col {
+      flex: 1.35;
+      position: sticky;
+      top: 1.5rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.07);
+    }
+
+    .vis-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .vis-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #0f172a;
+    }
+
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .metric-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--indigo);
+      font-variant-numeric: tabular-nums;
+    }
+
+    canvas {
+      width: 100%;
+      height: 390px;
+      display: block;
+      background: #ffffff;
+      border-radius: 8px;
+    }
+
+    .controls-panel {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .controls-panel.visible {
+      display: grid;
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--text-main);
+    }
+
+    .control-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.8rem;
+      color: #64748b;
+      border-top: 1px solid var(--border);
+      background: #f1f5f9;
+    }
+
+    @media (max-width: 900px) {
+      .scrolly-container {
+        flex-direction: column-reverse;
+      }
+      .visual-col {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        width: 100%;
+        padding: 1rem;
+      }
+      canvas {
+        height: 260px;
+      }
+      .narrative-col {
+        max-width: 100%;
+      }
+      .step {
+        margin-bottom: 35vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="index.html" class="return-btn">&larr; Return to Lab Simulations Menu</a>
+</nav>
+
+<header>
+  <h1>The Five Stories of First-Order Kinetics</h1>
+  <p>What exponential curves reveal about memoryless molecules, spare enzyme capacity, steady-state symmetry, semi-log diagnostics, and total drug exposure.</p>
+</header>
+
+<div class="scrolly-container">
+  <!-- Left Scrolling Narrative -->
+  <div class="narrative-col">
+
+    <div class="step active" data-step="1">
+      <span class="step-tag">Story 01 · Memoryless Molecules</span>
+      <h2>The "Blind" Statistical Lottery</h2>
+      <p>Individual drug molecules do not age, tire out, or line up in a queue. Every molecule in plasma has the exact same constant probability of encountering an enzyme or glomerular pore in the next second.</p>
+      <div class="equation-box">
+        C(t) = C<sub>0</sub> &times; e<sup>&minus;k<sub>e</sub>t</sup> &nbsp;&nbsp;&rArr;&nbsp;&nbsp; 50% Cleared Every t<sub>1/2</sub>
+      </div>
+      <p>Whether 1,000,000 molecules or 100 molecules remain, half disappear every half-life: <strong>100% &rarr; 50% &rarr; 25% &rarr; 12.5% &rarr; 6.25% &rarr; 3.125%</strong>. The system has zero memory of how long a molecule has been in the body.</p>
+    </div>
+
+    <div class="step" data-step="2">
+      <span class="step-tag">Story 02 · Dose Proportionality</span>
+      <h2>Abundant Spare Capacity ([C] &ll; K<sub>m</sub>)</h2>
+      <p>Because clearing enzymes and transporters have abundant spare capacity, doubling the administered dose simply doubles the number of active sites engaged per second.</p>
+      <div class="equation-box">
+        2 &times; Dose &rArr; 2 &times; Plasma Concentration at Every Timepoint
+      </div>
+      <p>Look at the two curves on the right: giving <strong>200 mg</strong> vs. <strong>100 mg</strong> doubles the peak concentration, yet both curves drop by 50% at the exact same half-life intervals. Linear dose scaling gives clinicians predictable control.</p>
+    </div>
+
+    <div class="step" data-step="3">
+      <span class="step-tag">Story 03 · The Rule of 4 to 5 Half-Lives</span>
+      <h2>Mirror-Image Accumulation &amp; Washout</h2>
+      <p>Start a constant infusion and stop it 5 half-lives later. Notice the exact mathematical symmetry between climbing toward steady state and washing out to zero:</p>
+      <div class="equation-box">
+        Climb: 1 &minus; e<sup>&minus;k<sub>e</sub>t</sup> &nbsp;&nbsp;|&nbsp;&nbsp; Washout: e<sup>&minus;k<sub>e</sub>t</sup>
+      </div>
+      <p>After <strong>1 t<sub>1/2</sub></strong> you reach 50% of steady state; after <strong>3.3 t<sub>1/2</sub></strong>, 90%; and after <strong>4 to 5 t<sub>1/2</sub></strong>, 94%–97%. Crucially, <strong>the time to reach steady state depends ONLY on half-life—never on the dose!</strong></p>
+    </div>
+
+    <div class="step" data-step="4">
+      <span class="step-tag">Story 04 · Semi-Log Diagnostics</span>
+      <h2>Unbending the Curve Reveals Hidden Physiology</h2>
+      <p>Exponential curves look dramatic early and deceptively flat late, making it hard to spot subtle physiological shifts by eye. Taking the natural logarithm (<strong>ln C</strong>) unbends first-order decay into a straight line:</p>
+      <div class="equation-box">
+        ln C(t) = ln C<sub>0</sub> &minus; k<sub>e</sub> &times; t
+      </div>
+      <p>A <strong>single straight line</strong> tells you the drug occupies one well-mixed compartment with constant clearance. A <strong>hockey-stick bend</strong> (dashed curve) immediately unmasks two-compartment tissue distribution (&alpha; then &beta; phase).</p>
+    </div>
+
+    <div class="step" data-step="5">
+      <span class="step-tag">Story 05 · Total Systemic Exposure</span>
+      <h2>Area Under the Curve (AUC) = Dose / CL</h2>
+      <p>Because clearance is constant across every concentration, integrating the entire concentration-time curve from zero to infinity collapses into a remarkably simple ratio:</p>
+      <div class="equation-box">
+        AUC<sub>0&rarr;&infin;</sub> = Dose<sub>absorbed</sub> / CL
+      </div>
+      <p>Compare the rapid IV bolus (blue) against a slower oral tablet (teal) of the exact same absorbed dose: even though the oral tablet has a lower, delayed peak, the <strong>shaded Area Under the Curve is identical</strong>—proving bioequivalence in total exposure.</p>
+    </div>
+
+    <div class="step" data-step="6">
+      <span class="step-tag">06 · Interactive Story Explorer</span>
+      <h2>Test the Five Rules Yourself</h2>
+      <p>Use the sliders below the graph to test how changing <strong>Dose</strong>, <strong>Half-Life (t<sub>1/2</sub>)</strong>, and <strong>Absorption Rate</strong> affects accumulation, washout, and total AUC:</p>
+      <p>&bull; Double the <strong>Dose</strong>: watch steady state double while the 5-half-life marker stays frozen in place.<br>
+      &bull; Double the <strong>Half-Life</strong>: watch both steady state and the time-to-plateau stretch out twofold.</p>
+    </div>
+
+  </div>
+
+  <!-- Right Sticky Visualization -->
+  <div class="visual-col">
+    <div class="vis-header">
+      <span class="vis-title" id="vis-mode-label">Story 1: Constant Fractional Decay (50% per Half-Life)</span>
+      <span style="font-size: 0.85rem; color: #64748b;" id="vis-sub-label">Step 1 of 6</span>
+    </div>
+
+    <div class="metrics-bar">
+      <div class="metric-card">
+        <div class="metric-label">Half-Life (t<sub>1/2</sub>)</div>
+        <div class="metric-val" id="m-thalf">4.0 hr</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">5 &times; t<sub>1/2</sub> Window</div>
+        <div class="metric-val" id="m-5thalf">20.0 hr</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Clearance (CL)</div>
+        <div class="metric-val" id="m-cl">5.0 L/hr</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label" id="m-extra-label">Remaining at 5 t<sub>1/2</sub></div>
+        <div class="metric-val" id="m-extra">3.1%</div>
+      </div>
+    </div>
+
+    <canvas id="storiesCanvas" width="760" height="390"></canvas>
+
+    <!-- Interactive Sandbox Controls (Step 6) -->
+    <div class="controls-panel" id="sandbox-controls">
+      <div class="control-group">
+        <label><span>Infusion Rate (R<sub>in</sub>):</span> <span id="val-rin">50 mg/hr</span></label>
+        <input type="range" id="slider-rin" min="20" max="100" step="10" value="50">
+      </div>
+      <div class="control-group">
+        <label><span>Half-Life (t<sub>1/2</sub>):</span> <span id="val-thalf">4.0 hr</span></label>
+        <input type="range" id="slider-thalf" min="2" max="8" step="0.5" value="4.0">
+      </div>
+      <div class="control-group">
+        <label><span>Stop Infusion At:</span> <span id="val-stop">20 hr</span></label>
+        <input type="range" id="slider-stop" min="12" max="28" step="4" value="20">
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
+</footer>
+
+<script>
+const canvas = document.getElementById('storiesCanvas');
+const ctx = canvas.getContext('2d');
+
+let state = {
+  step: 1,
+  thalf: 4.0,
+  vd: 28.85,     // chosen so CL = 0.693 * 28.85 / 4 = 5.0 L/hr
+  rin: 50.0,     // mg/hr
+  stopTime: 20.0,
+  animTime: 0
+};
+
+const mThalf = document.getElementById('m-thalf');
+const m5Thalf = document.getElementById('m-5thalf');
+const mCl = document.getElementById('m-cl');
+const mExtraLabel = document.getElementById('m-extra-label');
+const mExtra = document.getElementById('m-extra');
+const visModeLabel = document.getElementById('vis-mode-label');
+const visSubLabel = document.getElementById('vis-sub-label');
+const sandboxControls = document.getElementById('sandbox-controls');
+
+const sliderRin = document.getElementById('slider-rin');
+const sliderThalf = document.getElementById('slider-thalf');
+const sliderStop = document.getElementById('slider-stop');
+
+function getCL() {
+  const ke = Math.LN2 / state.thalf;
+  return ke * state.vd;
+}
+
+function updateMetrics() {
+  const cl = getCL();
+  mThalf.textContent = `${state.thalf.toFixed(1)} hr`;
+  m5Thalf.textContent = `${(5 * state.thalf).toFixed(1)} hr`;
+  mCl.textContent = `${cl.toFixed(1)} L/hr`;
+
+  if (state.step === 1) {
+    mExtraLabel.innerHTML = 'Remaining at 5 t<sub>1/2</sub>';
+    mExtra.textContent = '3.125%';
+  } else if (state.step === 2) {
+    mExtraLabel.innerHTML = 'Dose Scaling';
+    mExtra.textContent = 'Linear (2x)';
+  } else if (state.step === 3 || state.step === 6) {
+    const css = state.rin / cl;
+    mExtraLabel.innerHTML = 'Steady State C<sub>ss</sub>';
+    mExtra.textContent = `${css.toFixed(1)} mg/L`;
+  } else if (state.step === 4) {
+    mExtraLabel.innerHTML = 'Semi-Log Slope';
+    mExtra.textContent = `-${(Math.LN2 / state.thalf).toFixed(3)} h⁻¹`;
+  } else if (state.step === 5) {
+    mExtraLabel.innerHTML = 'Total AUC (100 mg)';
+    mExtra.textContent = `${(100 / cl).toFixed(1)} mg·h/L`;
+  }
+}
+
+function setStep(stepNum) {
+  state.step = stepNum;
+  visSubLabel.textContent = `Step ${stepNum} of 6`;
+  sandboxControls.classList.remove('visible');
+
+  if (stepNum === 1) {
+    state.thalf = 4.0;
+    visModeLabel.textContent = 'Story 1: Constant Fractional Decay (50% per Half-Life)';
+  } else if (stepNum === 2) {
+    state.thalf = 4.0;
+    visModeLabel.textContent = 'Story 2: Linear Dose Proportionality (100 mg vs. 200 mg)';
+  } else if (stepNum === 3) {
+    state.thalf = 4.0;
+    state.rin = 50.0;
+    state.stopTime = 20.0;
+    visModeLabel.textContent = 'Story 3: Mirror-Image Accumulation & Washout (Rule of 5 t1/2)';
+  } else if (stepNum === 4) {
+    state.thalf = 4.0;
+    visModeLabel.textContent = 'Story 4: Semi-Log Transformation (1-Compartment vs. 2-Compartment)';
+  } else if (stepNum === 5) {
+    state.thalf = 4.0;
+    visModeLabel.textContent = 'Story 5: Equal AUC Across Different Routes (IV Bolus vs. Oral)';
+  } else if (stepNum === 6) {
+    state.rin = parseFloat(sliderRin.value);
+    state.thalf = parseFloat(sliderThalf.value);
+    state.stopTime = parseFloat(sliderStop.value);
+    sandboxControls.classList.add('visible');
+    visModeLabel.textContent = 'Interactive Sandbox: Accumulation, Steady State & Washout';
+  }
+
+  updateMetrics();
+}
+
+[sliderRin, sliderThalf, sliderStop].forEach(slider => {
+  slider.addEventListener('input', () => {
+    state.rin = parseFloat(sliderRin.value);
+    state.thalf = parseFloat(sliderThalf.value);
+    state.stopTime = parseFloat(sliderStop.value);
+
+    document.getElementById('val-rin').textContent = `${state.rin} mg/hr`;
+    document.getElementById('val-thalf').textContent = `${state.thalf.toFixed(1)} hr`;
+    document.getElementById('val-stop').textContent = `${state.stopTime} hr`;
+    updateMetrics();
+  });
+});
+
+const steps = document.querySelectorAll('.step');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      steps.forEach(s => s.classList.remove('active'));
+      entry.target.classList.add('active');
+      const stepNum = parseInt(entry.target.getAttribute('data-step'), 10);
+      setStep(stepNum);
+    }
+  });
+}, {
+  root: null,
+  rootMargin: '-30% 0px -45% 0px',
+  threshold: 0.1
+});
+
+steps.forEach(step => observer.observe(step));
+
+function drawAxes(gx, gy, gw, gh, maxT, maxY, yLabel, xStep = 4, yStep = 20, isLog = false) {
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+
+  for (let yv = (isLog ? -1 : 0); yv <= maxY; yv += yStep) {
+    const minY = isLog ? -1 : 0;
+    const py = gy + gh - ((yv - minY) / (maxY - minY)) * gh;
+    ctx.beginPath();
+    ctx.moveTo(gx, py);
+    ctx.lineTo(gx + gw, py);
+    ctx.stroke();
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(isLog ? yv.toFixed(1) : `${yv}`, gx - 8, py + 4);
+  }
+
+  for (let t = 0; t <= maxT; t += xStep) {
+    const px = gx + (t / maxT) * gw;
+    ctx.beginPath();
+    ctx.moveTo(px, gy);
+    ctx.lineTo(px, gy + gh);
+    ctx.stroke();
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${t}h`, px, gy + gh + 16);
+  }
+
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Time (hours)', gx + gw / 2, gy + gh + 36);
+
+  ctx.save();
+  ctx.translate(gx - 42, gy + gh / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(yLabel, 0, 0);
+  ctx.restore();
+}
+
+function drawStep1(gx, gy, gw, gh) {
+  const maxT = 24;
+  const maxC = 100;
+  drawAxes(gx, gy, gw, gh, maxT, maxC, '% of Initial Dose Remaining', 4, 20);
+
+  const ke = Math.LN2 / state.thalf;
+
+  // Exponential curve
+  ctx.strokeStyle = '#4f46e5';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  for (let i = 0; i <= 160; i++) {
+    const t = (i / 160) * maxT;
+    const c = 100 * Math.exp(-ke * t);
+    const px = gx + (t / maxT) * gw;
+    const py = gy + gh - (c / maxC) * gh;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Half-life step markers (0, 1, 2, 3, 4, 5 half-lives)
+  for (let n = 0; n <= 5; n++) {
+    const t = n * state.thalf;
+    const c = 100 * Math.pow(0.5, n);
+    const px = gx + (t / maxT) * gw;
+    const py = gy + gh - (c / maxC) * gh;
+
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(px, gy + gh);
+    ctx.lineTo(px, py);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#4f46e5';
+    ctx.beginPath();
+    ctx.arc(px, py, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${n} t½ (${c.toFixed(n > 2 ? 1 : 0)}%)`, px + 6, py - 6);
+  }
+}
+
+function drawStep2(gx, gy, gw, gh) {
+  const maxT = 24;
+  const maxC = 10;
+  drawAxes(gx, gy, gw, gh, maxT, maxC, 'Plasma Concentration (mg/L)', 4, 2);
+
+  const ke = Math.LN2 / state.thalf;
+
+  // 100 mg dose -> C0 = 3.5 mg/L
+  ctx.strokeStyle = '#0f766e';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = 0; i <= 150; i++) {
+    const t = (i / 150) * maxT;
+    const c = 3.5 * Math.exp(-ke * t);
+    const px = gx + (t / maxT) * gw;
+    const py = gy + gh - (c / maxC) * gh;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // 200 mg dose -> C0 = 7.0 mg/L
+  ctx.strokeStyle = '#4f46e5';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  for (let i = 0; i <= 150; i++) {
+    const t = (i / 150) * maxT;
+    const c = 7.0 * Math.exp(-ke * t);
+    const px = gx + (t / maxT) * gw;
+    const py = gy + gh - (c / maxC) * gh;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Vertical doubling arrows at t=0, 4, 8
+  [0, 4, 8].forEach(t => {
+    const px = gx + (t / maxT) * gw;
+    const c1 = 3.5 * Math.exp(-ke * t);
+    const c2 = 7.0 * Math.exp(-ke * t);
+    const py1 = gy + gh - (c1 / maxC) * gh;
+    const py2 = gy + gh - (c2 / maxC) * gh;
+
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(px, py1);
+    ctx.lineTo(px, py2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#dc2626';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('2×', px + 5, (py1 + py2) / 2 + 4);
+  });
+
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#4f46e5';
+  ctx.fillText('— 200 mg Dose (t½ = 4.0 hr)', gx + gw - 12, gy + 20);
+  ctx.fillStyle = '#0f766e';
+  ctx.fillText('— 100 mg Dose (t½ = 4.0 hr)', gx + gw - 12, gy + 38);
+}
+
+function drawStep3Or6(gx, gy, gw, gh) {
+  const maxT = 40;
+  const maxC = 25;
+  drawAxes(gx, gy, gw, gh, maxT, maxC, 'Plasma Concentration (mg/L)', 5, 5);
+
+  const ke = Math.LN2 / state.thalf;
+  const cl = getCL();
+  const css = state.rin / cl;
+  const stopT = state.stopTime;
+
+  // Css dashed target line
+  if (css <= maxC) {
+    const cssY = gy + gh - (css / maxC) * gh;
+    ctx.strokeStyle = '#0f766e';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(gx, cssY);
+    ctx.lineTo(gx + gw, cssY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#0f766e';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`Steady State Css = ${css.toFixed(1)} mg/L`, gx + 10, cssY - 6);
+  }
+
+  // Vertical Stop Infusion Marker
+  const stopX = gx + (stopT / maxT) * gw;
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(stopX, gy);
+  ctx.lineTo(stopX, gy + gh);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#dc2626';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`Stop Infusion (${stopT}h)`, stopX, gy + 14);
+
+  // Shaded accumulation vs washout zones
+  ctx.fillStyle = 'rgba(79, 70, 229, 0.06)';
+  ctx.fillRect(gx, gy, stopX - gx, gh);
+  ctx.fillStyle = 'rgba(15, 118, 110, 0.06)';
+  ctx.fillRect(stopX, gy, gx + gw - stopX, gh);
+
+  // Trajectory curve
+  ctx.strokeStyle = '#4f46e5';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  const cAtStop = css * (1 - Math.exp(-ke * stopT));
+  for (let i = 0; i <= 200; i++) {
+    const t = (i / 200) * maxT;
+    let c;
+    if (t <= stopT) {
+      c = css * (1 - Math.exp(-ke * t));
+    } else {
+      c = cAtStop * Math.exp(-ke * (t - stopT));
+    }
+    const px = gx + (t / maxT) * gw;
+    const py = gy + gh - (Math.min(maxC, c) / maxC) * gh;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // 5 half-life marker during climb
+  const t5 = 5 * state.thalf;
+  if (t5 <= stopT) {
+    const x5 = gx + (t5 / maxT) * gw;
+    const c5 = css * (1 - Math.exp(-ke * t5));
+    const y5 = gy + gh - (Math.min(maxC, c5) / maxC) * gh;
+    ctx.fillStyle = '#0f766e';
+    ctx.beginPath();
+    ctx.arc(x5, y5, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillText(`5 t½ (97% Css)`, x5, y5 + 18);
+  }
+}
+
+function drawStep4(gx, gy, gw, gh) {
+  const maxT = 20;
+  drawAxes(gx, gy, gw, gh, maxT, 3.0, 'Natural Log Concentration: ln(C)', 4, 1.0, true);
+
+  const ke = Math.LN2 / state.thalf;
+  const lnC0 = 2.5; // C0 ~ 12.2 mg/L
+
+  // 1-Compartment straight line
+  ctx.strokeStyle = '#4f46e5';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const t = (i / 120) * maxT;
+    const yVal = lnC0 - ke * t;
+    const px = gx + (t / maxT) * gw;
+    const py = gy + gh - ((yVal - (-1)) / 4.0) * gh;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // 2-Compartment bi-exponential curve (steep alpha distribution, then parallel beta elimination)
+  ctx.strokeStyle = '#d97706';
+  ctx.lineWidth = 2.8;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const t = (i / 120) * maxT;
+    const cTwoComp = 18 * Math.exp(-1.1 * t) + 7.5 * Math.exp(-ke * t);
+    const yVal = Math.log(cTwoComp);
+    const px = gx + (t / maxT) * gw;
+    const py = gy + gh - ((yVal - (-1)) / 4.0) * gh;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#4f46e5';
+  ctx.fillText('— 1-Compartment (Straight Line: Slope = -ke)', gx + gw - 10, gy + 20);
+  ctx.fillStyle = '#d97706';
+  ctx.fillText('--- 2-Compartment (α Distribution + β Elimination)', gx + gw - 10, gy + 38);
+}
+
+function drawStep5(gx, gy, gw, gh) {
+  const maxT = 24;
+  const maxC = 5.0;
+  drawAxes(gx, gy, gw, gh, maxT, maxC, 'Plasma Concentration (mg/L)', 4, 1.0);
+
+  const ke = Math.LN2 / state.thalf;
+  const dose = 100;
+  const c0 = dose / state.vd; // ~3.47 mg/L
+  const ka = 1.1; // oral absorption rate constant
+
+  // Shaded AUC under Oral curve
+  ctx.fillStyle = 'rgba(15, 118, 110, 0.16)';
+  ctx.beginPath();
+  ctx.moveTo(gx, gy + gh);
+  for (let i = 0; i <= 150; i++) {
+    const t = (i / 150) * maxT;
+    const cOral = c0 * (ka / (ka - ke)) * (Math.exp(-ke * t) - Math.exp(-ka * t));
+    const px = gx + (t / maxT) * gw;
+    const py = gy + gh - (cOral / maxC) * gh;
+    ctx.lineTo(px, py);
+  }
+  ctx.lineTo(gx + gw, gy + gh);
+  ctx.closePath();
+  ctx.fill();
+
+  // IV Bolus Curve
+  ctx.strokeStyle = '#2563eb';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = 0; i <= 150; i++) {
+    const t = (i / 150) * maxT;
+    const cIV = c0 * Math.exp(-ke * t);
+    const px = gx + (t / maxT) * gw;
+    const py = gy + gh - (cIV / maxC) * gh;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Oral Curve (F = 1.0)
+  ctx.strokeStyle = '#0f766e';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  for (let i = 0; i <= 150; i++) {
+    const t = (i / 150) * maxT;
+    const cOral = c0 * (ka / (ka - ke)) * (Math.exp(-ke * t) - Math.exp(-ka * t));
+    const px = gx + (t / maxT) * gw;
+    const py = gy + gh - (cOral / maxC) * gh;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#2563eb';
+  ctx.fillText('— IV Bolus (100 mg): AUC = 20.0 mg·h/L', gx + gw - 10, gy + 20);
+  ctx.fillStyle = '#0f766e';
+  ctx.fillText('— Oral Tablet (100 mg, F=1): AUC = 20.0 mg·h/L', gx + gw - 10, gy + 38);
+}
+
+function renderLoop(timestamp) {
+  state.animTime = timestamp * 0.001;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const gx = 65, gy = 30, gw = 665, gh = 305;
+
+  if (state.step === 1) {
+    drawStep1(gx, gy, gw, gh);
+  } else if (state.step === 2) {
+    drawStep2(gx, gy, gw, gh);
+  } else if (state.step === 3 || state.step === 6) {
+    drawStep3Or6(gx, gy, gw, gh);
+  } else if (state.step === 4) {
+    drawStep4(gx, gy, gw, gh);
+  } else if (state.step === 5) {
+    drawStep5(gx, gy, gw, gh);
+  }
+
+  requestAnimationFrame(renderLoop);
+}
+
+setStep(1);
+requestAnimationFrame(renderLoop);
+</script>
+</body>
+</html>
