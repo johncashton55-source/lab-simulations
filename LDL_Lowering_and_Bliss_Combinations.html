@@ -657,6 +657,13 @@
       color: var(--success);
     }
 
+    /* Absolute target met but the >=50% reduction criterion is not: neither a
+       pass nor an outright miss, so it gets its own amber state. */
+    .risk-badge.partial {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
     .risk-panel .control-label {
       font-size: 0.78rem;
       margin-bottom: 0.3rem;
@@ -666,6 +673,10 @@
        wider track and both stay on one line. */
     .risk-panel .seg {
       grid-template-columns: 0.82fr 1.18fr;
+    }
+
+    .risk-panel .seg.seg-3 {
+      grid-template-columns: repeat(3, 1fr);
     }
 
     .risk-panel .seg button {
@@ -724,7 +735,14 @@
       border-color: var(--accent);
     }
 
-    .rf-btn[aria-pressed="true"]::before {
+    /* The dot fills in step with the factor's state: hollow when absent,
+       part-filled for an intermediate category, solid at the top category. */
+    .rf-btn[data-level="1"]::before {
+      border-color: var(--accent);
+      background: var(--accent-mid);
+    }
+
+    .rf-btn[data-level="2"]::before {
       border-color: var(--accent);
       background: var(--accent);
       box-shadow: inset 0 0 0 2px #fff;
@@ -733,6 +751,12 @@
     .rf-btn:focus-visible {
       outline: 3px solid #fb923c;
       outline-offset: 2px;
+    }
+
+    /* With an odd number of factors the last one would sit alone in a half
+       row, so it spans the full width instead. */
+    .rf-btn:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
     }
 
     .rf-txt {
@@ -791,6 +815,7 @@
     }
 
     .rr-val.tier-low { color: var(--success); }
+    .rr-val.tier-mod { color: #0369a1; }
     .rr-val.tier-high { color: #b45309; }
     .rr-val.tier-vhigh { color: var(--danger); }
 
@@ -1474,27 +1499,34 @@
           <span class="risk-badge" id="riskBadge" role="status">Above target</span>
         </div>
 
-        <span class="control-label"><span>Prevention setting</span></span>
+        <span class="control-label"><span>Age band</span></span>
+        <div class="seg seg-3" role="group" aria-label="Age band">
+          <button type="button" data-age="0" aria-pressed="false">Under 50</button>
+          <button type="button" data-age="1" aria-pressed="true">50&ndash;69</button>
+          <button type="button" data-age="2" aria-pressed="false">70+</button>
+        </div>
+
+        <span class="control-label" style="margin-top:0.5rem"><span>Prevention setting</span></span>
         <div class="seg" role="group" aria-label="Prevention setting">
           <button type="button" data-prev="primary" aria-pressed="true">Primary prevention</button>
           <button type="button" data-prev="secondary" aria-pressed="false" title="Secondary prevention: prior myocardial infarction, stroke or peripheral arterial disease">Secondary &mdash; prior MI / stroke / PAD</button>
         </div>
 
-        <span class="control-label" style="margin-top:0.5rem"><span>Risk factors</span><span class="val" id="rfCount">0 of 4</span></span>
+        <span class="control-label" style="margin-top:0.5rem"><span>Risk factors</span><span class="val" id="rfCount">0 of 5</span></span>
         <div class="rf-grid" id="rfGrid" role="group" aria-label="Cardiovascular risk factors"></div>
 
         <div class="risk-readout">
           <div class="rr-cell">
             <span class="rr-lab">10-year CVD risk</span>
-            <span class="rr-val" id="rrRisk">5%</span>
+            <span class="rr-val" id="rrRisk">4.0%</span>
           </div>
           <div class="rr-cell">
             <span class="rr-lab">Risk tier</span>
-            <span class="rr-val" id="rrTier">Low / moderate</span>
+            <span class="rr-val tier-high" id="rrTier">High</span>
           </div>
           <div class="rr-cell">
             <span class="rr-lab">Target LDL-C</span>
-            <span class="rr-val" id="rrTarget">&lt; 3.0</span>
+            <span class="rr-val tier-high" id="rrTarget">&lt; 1.8</span>
           </div>
         </div>
 
@@ -1516,7 +1548,7 @@
         <span class="eq-line" id="addLine"></span>
       </div>
 
-      <p class="note">Effect sizes are rounded, typical fractional LDL-C reductions used here as theoretical model parameters. Risk is projected using RR = 0.77<sup>&Delta;LDL-C</sup> and applied to the chosen 10-year baseline risk. This is an idealised teaching model, not a clinical calculator.</p>
+      <p class="note">Effect sizes are rounded, typical fractional LDL-C reductions used here as theoretical model parameters. Risk is projected using RR = 0.77<sup>&Delta;LDL-C</sup> and applied to the estimated 10-year baseline risk above. Tier structure and LDL-C goals follow ESC/EAS 2019, with age-banded risk thresholds in the manner of SCORE2; high and very-high risk must also meet a &ge;&nbsp;50% fall from untreated baseline. The risk figure itself comes from illustrative multipliers, not a validated equation. This is an idealised teaching model, not a clinical calculator.</p>
     </div>
 
     <div class="visual-col">
@@ -1909,56 +1941,113 @@ const AGENTS = [
 /* -------------------------------------------------------------------------
    Patient risk profile.
 
-   Theoretical teaching parameters, not a validated risk equation: a baseline
-   10-year CVD risk is multiplied by a hazard-like factor for each risk factor
-   switched on, then capped at 60% so that stacking all four cannot produce an
-   impossible number. Tier thresholds and LDL-C goals follow the structure of
-   ESC/EAS and NZ cardiovascular risk guidance.
+   Theoretical teaching parameters, not a validated risk equation. A baseline
+   10-year CVD risk is scaled by age band, then multiplied by a hazard-like
+   factor for the state of each risk factor, and capped at 60% so that
+   stacking everything cannot produce an impossible number.
+
+   Tier structure and LDL-C goals follow ESC/EAS 2019; the risk thresholds are
+   banded by age in the manner of SCORE2, because a fixed cut-off cannot be
+   right at both 45 and 75. NZ guidance is deliberately NOT claimed here: it
+   scores 5-year rather than 10-year risk, so its thresholds are not
+   interchangeable with these.
    ------------------------------------------------------------------------- */
+
+/* Each factor is a graded state, not a yes/no, so that adiposity can carry
+   BMI and waist information and so clicking cycles through real categories. */
 const RISK_FACTORS = [
-  { id: 'smoke',   name: 'Smoking',                        off: 'Non-smoker', on: 'Current smoker', hr: 1.8 },
-  { id: 'fhx',     name: 'Premature family history',       off: 'Absent',     on: 'Present',        hr: 1.5 },
-  { id: 'adipose', name: 'Metabolic / central adiposity',  off: 'Absent',     on: 'Present',        hr: 1.3 },
-  { id: 'dmhtn',   name: 'Type 2 diabetes / hypertension', off: 'Absent',     on: 'Present',        hr: 1.9 }
+  { id: 'smoke', name: 'Smoking', states: [
+      { lab: 'Non-smoker', hr: 1.0 },
+      { lab: 'Current smoker', hr: 1.8 } ] },
+  { id: 'fhx', name: 'Premature family history', states: [
+      { lab: 'Absent', hr: 1.0 },
+      { lab: 'Present', hr: 1.5 } ] },
+  { id: 'adipose', name: 'Adiposity (BMI / waist)', states: [
+      { lab: 'BMI < 25, waist normal', hr: 1.0 },
+      { lab: 'BMI 25\u201329.9 overweight', hr: 1.2 },
+      { lab: 'BMI \u2265 30 or raised waist', hr: 1.4 } ] },
+  /* Type 2 diabetes is tier-setting in ESC/EAS, not merely a score nudge, so
+     it carries a floor the computed risk cannot undercut. */
+  { id: 'dm', name: 'Type 2 diabetes', minTier: 'high', states: [
+      { lab: 'Absent', hr: 1.0 },
+      { lab: 'Present', hr: 1.9 } ] },
+  { id: 'htn', name: 'Hypertension', states: [
+      { lab: 'Absent', hr: 1.0 },
+      { lab: 'Present', hr: 1.6 } ] }
 ];
-const BASE_RISK = { primary: 0.05, secondary: 0.30 };
+
+/* Age scales the absolute risk AND moves the thresholds, as SCORE2 does, so
+   that a healthy 75-year-old is not classed high-risk on age alone.
+   The bands are set so that every tier is reachable: the lowest-risk patient
+   the model can express (under 50, primary, no factors) must land in Low,
+   otherwise the Low tier is dead code and nobody is ever given the 3.0 goal. */
+const AGE_BANDS = [
+  { id: 'u50', label: 'Under 50', hr: 0.5, th: { mod: 0.025, high: 0.050, vhigh: 0.100 } },
+  { id: 'm50', label: '50\u201369', hr: 1.0, th: { mod: 0.045, high: 0.075, vhigh: 0.125 } },
+  { id: 'o70', label: '70+',      hr: 2.0, th: { mod: 0.075, high: 0.125, vhigh: 0.200 } }
+];
+
+const BASE_RISK = { primary: 0.04, secondary: 0.30 };
 const RISK_CAP = 0.60;
+
 const TIERS = {
-  low:   { key: 'low',   label: 'Low / moderate',      target: 3.0, cls: 'tier-low' },
-  high:  { key: 'high',  label: 'High',                target: 1.8, cls: 'tier-high' },
-  vhigh: { key: 'vhigh', label: 'Very high',           target: 1.4, cls: 'tier-vhigh' }
+  low:   { key: 'low',   label: 'Low',       target: 3.0, cls: 'tier-low' },
+  mod:   { key: 'mod',   label: 'Moderate',  target: 2.6, cls: 'tier-mod' },
+  high:  { key: 'high',  label: 'High',      target: 1.8, cls: 'tier-high' },
+  vhigh: { key: 'vhigh', label: 'Very high', target: 1.4, cls: 'tier-vhigh' }
 };
+const TIER_ORDER = ['low', 'mod', 'high', 'vhigh'];
+function raiseTier(a, b) { return TIER_ORDER.indexOf(b) > TIER_ORDER.indexOf(a) ? b : a; }
+
 /* ESC/EAS treat untreated LDL-C above this as high risk in its own right,
    which is why the tier can change when the baseline slider moves. */
 const SEVERE_LDL = 4.9;
 
+/* High and very-high risk carry a co-primary goal: the absolute target AND at
+   least a 50% fall from untreated baseline. Meeting only one is not at goal. */
+const PCT_GOAL = 0.5;
+const PCT_GOAL_TIERS = ['high', 'vhigh'];
+
 const sim = {
   base: 6.0,
+  age: 1,                       // index into AGE_BANDS; default 50-69
   prevention: 'primary',
-  rf: { smoke: false, fhx: false, adipose: false, dmhtn: false },
-  risk: BASE_RISK.primary,
+  rf: { smoke: 0, fhx: 0, adipose: 0, dm: 0, htn: 0 },
+  risk: 0.04,
   target: TIERS.high.target,
   on: [false, false, false, false],
   pinned: null
 };
 
 function computeRisk() {
-  let r = BASE_RISK[sim.prevention];
-  RISK_FACTORS.forEach(f => { if (sim.rf[f.id]) r *= f.hr; });
+  let r = BASE_RISK[sim.prevention] * AGE_BANDS[sim.age].hr;
+  RISK_FACTORS.forEach(f => { r *= f.states[sim.rf[f.id]].hr; });
   return Math.min(r, RISK_CAP);
 }
 
 function tierFor(risk) {
+  const th = AGE_BANDS[sim.age].th;
+  let key = 'low';
+  if (risk >= th.vhigh) key = 'vhigh';
+  else if (risk >= th.high) key = 'high';
+  else if (risk >= th.mod) key = 'mod';
+
+  // Established ASCVD overrides the score outright.
   if (sim.prevention === 'secondary') return TIERS.vhigh;
-  if (risk >= 0.20) return TIERS.vhigh;
-  if (risk >= 0.10 || sim.base >= SEVERE_LDL) return TIERS.high;
-  return TIERS.low;
+
+  // Conditions that set a floor the computed score cannot undercut.
+  if (sim.base >= SEVERE_LDL) key = raiseTier(key, 'high');
+  RISK_FACTORS.forEach(f => {
+    if (f.minTier && sim.rf[f.id] > 0) key = raiseTier(key, f.minTier);
+  });
+  return TIERS[key];
 }
 
 const els = {
   slider: document.getElementById('baseSlider'),
   baseVal: document.getElementById('baseVal'),
   prevBtns: document.querySelectorAll('[data-prev]'),
+  ageBtns: document.querySelectorAll('[data-age]'),
   rfGrid: document.getElementById('rfGrid'),
   rfCount: document.getElementById('rfCount'),
   rrRisk: document.getElementById('rrRisk'),
@@ -1988,18 +2077,24 @@ const els = {
   pCanvas: document.getElementById('projCanvas')
 };
 
-// Build the risk-factor toggles
+// Build the risk-factor controls. Each click advances to the next state and
+// wraps, so a two-state factor behaves as a toggle and adiposity steps through
+// its three BMI / waist categories.
 RISK_FACTORS.forEach(f => {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'rf-btn';
   b.dataset.rf = f.id;
+  b.dataset.level = '0';
   b.setAttribute('aria-pressed', 'false');
+  if (f.states.length > 2) {
+    b.title = `${f.name}: click to cycle through ${f.states.length} categories`;
+  }
   b.innerHTML =
     `<span class="rf-txt"><span class="rf-name">${escapeHtml(f.name)}</span>` +
-    `<span class="rf-state" data-state>${escapeHtml(f.off)}</span></span>`;
+    `<span class="rf-state" data-state>${escapeHtml(f.states[0].lab)}</span></span>`;
   b.addEventListener('click', () => {
-    sim.rf[f.id] = !sim.rf[f.id];
+    sim.rf[f.id] = (sim.rf[f.id] + 1) % f.states.length;
     updateSim();
   });
   els.rfGrid.appendChild(b);
@@ -2063,35 +2158,56 @@ function updateSim() {
   els.count.textContent = `${nOn} of 4`;
 
   // Risk panel
-  const nRf = RISK_FACTORS.filter(f => sim.rf[f.id]).length;
+  const nRf = RISK_FACTORS.filter(f => sim.rf[f.id] > 0).length;
   els.prevBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.prev === sim.prevention)));
+  els.ageBtns.forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.age === sim.age)));
   els.rfGrid.querySelectorAll('.rf-btn').forEach(b => {
     const f = RISK_FACTORS.find(x => x.id === b.dataset.rf);
-    const on = !!sim.rf[f.id];
-    b.setAttribute('aria-pressed', String(on));
-    b.querySelector('[data-state]').textContent = on ? f.on : f.off;
+    const lvl = sim.rf[f.id];
+    b.setAttribute('aria-pressed', String(lvl > 0));
+    // The dot fills in proportion to the state, so a graded factor reads as
+    // graded rather than as a plain on/off switch.
+    b.dataset.level = String(lvl === 0 ? 0 : lvl === f.states.length - 1 ? 2 : 1);
+    b.querySelector('[data-state]').textContent = f.states[lvl].lab;
   });
-  els.rfCount.textContent = `${nRf} of 4`;
-  // One decimal: the tier thresholds sit at 10% and 20%, so rounding 9.5% to
-  // "10%" would contradict the "low / moderate" tier shown beside it.
+  els.rfCount.textContent = `${nRf} of ${RISK_FACTORS.length}`;
+  // One decimal: the tier thresholds are as fine as 1%, so rounding to whole
+  // numbers would let the figure contradict the tier shown beside it.
   els.rrRisk.textContent = `${(sim.risk * 100).toFixed(1)}%${sim.risk >= RISK_CAP ? ' (cap)' : ''}`;
   els.rrTier.textContent = tier.label;
   els.rrTier.className = `rr-val ${tier.cls}`;
   els.rrTarget.textContent = `< ${tier.target.toFixed(1)}`;
   els.rrTarget.className = `rr-val ${tier.cls}`;
 
-  const atTarget = r.final < tier.target;
-  els.riskBadge.textContent = atTarget ? 'Target achieved' : 'Above target — add next agent';
-  els.riskBadge.className = `risk-badge${atTarget ? ' ok' : ''}`;
+  // ESC/EAS set a co-primary goal for high and very-high risk: the absolute
+  // target AND at least a 50% fall from untreated baseline. Testing only the
+  // absolute value would call a lightly treated low baseline "at goal".
+  const needPct = PCT_GOAL_TIERS.indexOf(tier.key) >= 0;
+  const absMet = r.final < tier.target;
+  const pctMet = !needPct || r.eTotal >= PCT_GOAL;
+  const atTarget = absMet && pctMet;
+  const pctTxt = `${(r.eTotal * 100).toFixed(0)}%`;
+  const goalTxt = `${tier.target.toFixed(1)} mmol/L`;
+
+  els.riskBadge.textContent = atTarget ? 'Target achieved'
+    : absMet ? `Below ${tier.target.toFixed(1)} but only ${pctTxt} reduction`
+    : 'Above target — add next agent';
+  els.riskBadge.className = `risk-badge${atTarget ? ' ok' : absMet ? ' partial' : ''}`;
+
   if (atTarget) {
     els.riskStatus.textContent = nOn === 0
-      ? `Baseline LDL-C is already below the ${tier.target.toFixed(1)} mmol/L goal for this profile — no agent needed in this model.`
-      : `${r.final.toFixed(2)} mmol/L on ${nOn} agent${nOn === 1 ? '' : 's'}, below the ${tier.target.toFixed(1)} mmol/L goal for this profile.`;
+      ? `Baseline LDL-C is already below the ${goalTxt} goal for this profile — no agent needed in this model.`
+      : `${r.final.toFixed(2)} mmol/L on ${nOn} agent${nOn === 1 ? '' : 's'}, below the ${goalTxt} goal` +
+        (needPct ? `, and a ${pctTxt} fall from baseline meets the \u2265 50% criterion.` : ' for this profile.');
+  } else if (absMet) {
+    els.riskStatus.textContent =
+      `${r.final.toFixed(2)} mmol/L clears the ${goalTxt} goal, but the fall from baseline is only ${pctTxt}. ` +
+      `${tier.label} risk needs both the absolute target and a \u2265 50% reduction, so this is not at goal.`;
   } else {
     const gap = r.final - tier.target;
     els.riskStatus.textContent = nOn === 4
-      ? `${r.final.toFixed(2)} mmol/L is still ${gap.toFixed(2)} mmol/L above the ${tier.target.toFixed(1)} mmol/L goal with all four agents on — the goal is out of reach from this baseline.`
-      : `${r.final.toFixed(2)} mmol/L is ${gap.toFixed(2)} mmol/L above the ${tier.target.toFixed(1)} mmol/L goal. Add the next agent.`;
+      ? `${r.final.toFixed(2)} mmol/L is still ${gap.toFixed(2)} mmol/L above the ${goalTxt} goal with all four agents on — the goal is out of reach from this baseline.`
+      : `${r.final.toFixed(2)} mmol/L is ${gap.toFixed(2)} mmol/L above the ${goalTxt} goal. Add the next agent.`;
   }
   els.list.querySelectorAll('.stack-item').forEach((li, i) => {
     li.classList.toggle('on', sim.on[i]);
@@ -2486,6 +2602,11 @@ els.presetBtns.forEach(b => b.addEventListener('click', () => {
 
 els.prevBtns.forEach(b => b.addEventListener('click', () => {
   sim.prevention = b.dataset.prev;
+  updateSim();
+}));
+
+els.ageBtns.forEach(b => b.addEventListener('click', () => {
+  sim.age = +b.dataset.age;
   updateSim();
 }));
 
