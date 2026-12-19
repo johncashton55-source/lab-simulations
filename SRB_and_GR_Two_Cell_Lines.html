@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRB and GR across two cell lines</title>
+<style>
+:root{color-scheme:light;--ink:#202d2b;--muted:#4b625d;--paper:#f4f7f4;--line:#d9e4df;--green:#176651;--plum:#974267;--light-green:#eaf5ef;--light-plum:#faeff4;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:32px 24px 48px}h1,h2,p,figure{margin:0}h1{font-size:clamp(2rem,4vw,3.1rem);letter-spacing:-.048em;line-height:1.09}h2{font-size:1.22rem;letter-spacing:-.02em;line-height:1.25}p{line-height:1.5}header p{margin:10px 0 17px;max-width:71ch;color:var(--muted)}
+button,select{font:inherit;color:inherit}button,select{border:1px solid #b4c7be;border-radius:8px;background:var(--white);padding:7px 12px}button{cursor:pointer;font-weight:620}button:hover{background:#edf5ef}button:disabled{opacity:.55;cursor:default}button[aria-pressed=true],.primary{background:var(--green);color:white;border-color:var(--green)}button[aria-pressed=true]:hover,.primary:hover{background:#104e3e}
+:focus-visible{outline:3px solid #ba6e12;outline-offset:3px}
+.modes{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);background:var(--white);border-radius:12px}.modes button{border-color:transparent}
+.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
+.set{margin:18px 0 14px;display:grid;grid-template-columns:minmax(190px,.9fr) minmax(240px,1.2fr) minmax(210px,1fr);gap:16px 24px;align-items:start}.field{display:grid;gap:5px;min-width:0}.field>label{font-weight:660}.field small,.sub,.well small,figcaption{color:var(--muted);font-size:.86rem}.field select{width:100%;min-height:40px}.field input[type=range]{width:100%;margin:7px 0 5px}.field output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--plum);white-space:nowrap}.spread{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+input[type=range]{accent-color:var(--green);min-height:24px}.treated input{accent-color:var(--plum)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px}.wells{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 8px}.well{text-align:center;padding:8px 6px 10px;border-radius:12px;background:var(--light-green);color:var(--green)}.well.drug{background:var(--light-plum);color:#843859}.well strong,.well small{display:block}.well strong.num{font-size:1.12rem;font-variant-numeric:tabular-nums}.dish{display:block;width:100%;height:clamp(106px,16vw,180px)}
+.chart{display:block;width:100%;height:249px}.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:7px;font-size:.84rem;color:var(--muted)}.legend span::before{content:"";display:inline-block;width:19px;border-top:3px solid var(--green);margin:0 6px 3px 0}.legend span+span::before{border-top:3px dashed var(--plum)}.plot-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}.clock{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:650}
+.gr-interval{margin:5px 18px 0 76px;color:var(--green);font-size:.82rem}
+.gr-interval-labels{display:flex;justify-content:space-between;gap:8px;border-top:3px solid var(--green);font-weight:700}
+.gr-interval-labels span{position:relative;padding-top:8px}
+.gr-interval-labels span::before{content:"";position:absolute;top:-7px;left:0;height:12px;border-left:2px solid var(--green)}
+.gr-interval-labels span:last-child::before{left:auto;right:0}
+.gr-interval strong{display:block;margin-bottom:5px}.gr-interval p{margin-top:5px;color:var(--muted)}
+.dose-key span::before{border-color:var(--green)}.dose-key span+span::before{border-color:#86416b}
+.dose-key{margin:8px 0}.dose-note{margin-top:7px;color:var(--ink)}
+.dose-summary{margin-top:6px;display:grid;gap:4px}
+.analysis-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.transport{margin:14px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.scrub{display:flex;align-items:center;gap:10px;flex:1 1 250px;margin-left:8px;color:var(--muted);font-size:.88rem}.scrub input{flex:1;width:55px}
+.readout{margin-top:14px}.readout>p,.dose>p{margin-top:7px}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.metric{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#f8faf8;min-width:0}.metric strong{display:block;font-size:1.05rem}.metric p{font-size:.89rem;margin-top:4px}.equation{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.stain{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:11px}.stain span{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:.86rem;font-variant-numeric:tabular-nums}.stain i{width:22px;height:22px;border-radius:50%;border:1px solid #b7728d;background:#a32b5b;flex:none}.dose{margin-top:14px}.dose .chart{height:270px}.dose-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.data{overflow:auto;margin-top:9px}.dose table{width:100%;border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums}.dose th,.dose td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}.dose th:first-child,.dose td:first-child{text-align:left}.dose tr.selected{background:var(--light-plum)}.dose td button{padding:2px 8px;font-size:.84rem}
+details{margin-top:14px}summary{font-weight:650;cursor:pointer}details p{margin:8px 0}a{color:var(--green)}[hidden]{display:none!important}
+@media(max-width:810px){.stage{grid-template-columns:1fr 1fr}.set{grid-template-columns:1fr 1fr}.dish{height:130px}.chart{height:210px}}
+@media(max-width:640px){main{padding:22px 12px 36px}.stage,.set,.metrics{grid-template-columns:1fr}.card{padding:15px}.set{gap:12px}.dish{height:130px}.chart{height:228px}.scrub{margin-left:0}}
+
+/* Added on import: site chrome (menu return link and disclaimer footer). */
+.top-nav{background:#0f172a;padding:0.75rem 1.5rem;border-bottom:1px solid rgba(255,255,255,0.1)}
+.return-btn{display:inline-flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,0.12);color:#f8fafc;text-decoration:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:0.88rem;font-weight:600;padding:0.45rem 0.9rem;border-radius:6px;transition:background 0.2s ease}
+.return-btn:hover{background:rgba(255,255,255,0.22)}
+.sim-footer{text-align:center;padding:1.5rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:0.8rem;line-height:1.6;color:#64748b;border-top:1px solid #e2e8f0;background:#f1f5f9;margin-top:2rem}</style>
+</head>
+<body>
+<nav class="top-nav"><a href="index.html" class="return-btn">&larr; Return to Lab Simulations Menu</a></nav>
+<main>
+<header>
+<h1>SRB and GR across two cell lines</h1>
+<p>The same drug slows Line A towards growth arrest and causes net cell loss in Line B at higher concentrations. Choose a cell line and run its three-day experiment, then compare both concentration–response curves.</p>
+<div class="analysis-nav">
+<div class="modes" role="group" aria-label="Analysis method">
+<button id="endpointMode" aria-pressed="false">SRB endpoint</button><button id="grMode" aria-pressed="true">GR metrics</button>
+</div>
+<a href="#doseComparison">Compare both dose responses</a>
+</div>
+</header>
+<section class="card set" aria-label="Experiment settings">
+<div class="field">
+<label for="cellLine">Cell line in the wells</label>
+<select id="cellLine"><option value="A">Line A · Cytostatic response</option><option value="B">Line B · Net cell loss at high doses</option></select>
+<small>Each line has its own control doubling time.</small>
+</div>
+<div class="field">
+<label for="doubling">Intrinsic growth</label>
+<select id="doubling">
+<option value="12">Doubling every 12 h</option><option value="18">Doubling every 18 h</option>
+<option value="24" selected>Doubling every 24 h</option><option value="36">Doubling every 36 h</option>
+<option value="48">Doubling every 48 h</option><option value="72">Doubling every 72 h</option><option value="0">No net growth</option>
+</select>
+<small>Sets the growth rate of the selected line’s control.</small>
+</div>
+<div class="field treated" id="manualField" hidden>
+<div class="spread"><label for="rate">Treated growth rate</label><output id="rateValue" for="rate"></output></div>
+<input id="rate" type="range" min="-100" max="100" step="5" value="50" aria-describedby="rateHelp">
+<small id="rateHelp">Relative to control. 0% means no net growth. Negative values mean net cell loss.</small>
+</div>
+<div class="field" id="concentrationField">
+<div class="spread"><label for="concentration">Drug concentration</label><output id="concentrationValue" for="concentration"></output></div>
+<select id="concentration"></select>
+<small>Applies the selected concentration to the treated well.</small>
+</div>
+</section>
+<div class="transport" role="group" aria-label="Experiment playback">
+<button class="primary" id="play">Run experiment</button><button id="reset">Reset time</button><button id="finish">Go to day 3</button>
+<label class="scrub" for="time">Day 0 <input id="time" aria-label="Experiment time in days" type="range" min="0" max="3" step="0.01" value="0"> Day 3</label>
+</div>
+<div class="stage">
+<section class="card">
+<div class="plot-head"><h2 id="cultureTitle">Culture wells · Line A</h2><span class="clock" id="clock">Day 0.00</span></div>
+<div class="wells">
+<div class="well"><strong>Control</strong><canvas class="dish" id="controlWell" aria-hidden="true"></canvas><strong class="num" id="controlCount"></strong><small>cells</small></div>
+<div class="well drug"><strong id="treatedTitle">Drug-treated</strong><canvas class="dish" id="treatedWell" aria-hidden="true"></canvas><strong class="num" id="treatedCount"></strong><small>cells</small></div>
+</div>
+<p class="sub">The animation shows a representative sample of each well.</p>
+</section>
+<figure class="card">
+<h2>Cell proliferation</h2>
+<div class="legend"><span>Control</span><span>Drug-treated</span></div>
+<canvas id="growth" class="chart" role="img" aria-label="Cell number over three days"></canvas>
+<figcaption id="grInterval" class="gr-interval" hidden>
+<strong>Growth interval for GR</strong>
+<div class="gr-interval-labels"><span>Day 0 baseline</span><span>Day 3 measurement</span></div>
+<p>GR compares how much each population grew over these three days.</p>
+</figcaption>
+</figure>
+</div>
+<section class="card readout" aria-labelledby="readoutTitle">
+<h2 id="readoutTitle">Day 3 · SRB endpoint</h2>
+<p id="readoutIntro"></p>
+<div id="readoutValues"></div>
+</section>
+<section class="card dose" id="doseComparison" aria-labelledby="doseTitle">
+<div class="dose-top"><h2 id="doseTitle">Concentration–response</h2><button class="primary" id="generate" aria-pressed="true">Switch to manual growth</button></div>
+<p id="doseIntro" class="sub">Run a simulated series of concentrations. Choose a point on the curve to load that concentration into the treated well.</p>
+<div id="doseResults">
+<div class="legend dose-key"><span>Line A · Cytostatic</span><span>Line B · Cell loss at high doses</span></div>
+<canvas id="doseChart" class="chart" role="img" aria-label="Concentration–response curve"></canvas>
+<p class="dose-note" id="doseNote"></p>
+<div class="sub dose-summary" id="doseSummary"></div>
+<details><summary>View and select concentrations</summary><div class="data" id="doseTable"></div></details>
+</div>
+</section>
+<details class="card">
+<summary>How the assay and simulation work</summary>
+<p>In an SRB assay, cells are fixed at the measurement time and stained with sulforhodamine B. After unbound dye is washed away, the bound dye is dissolved and its absorbance is measured. SRB estimates total cellular protein. This simulation assumes constant protein per cell and a linear relationship between cell number and blank-corrected absorbance.</p>
+<p>A Day 0 SRB reading comes from separately fixed wells. Day 3 control and treated readings come from wells incubated for the full assay. The counts in the animation represent what would have happened between those measurements.</p>
+<p>In this model, cell number follows N(t) = N₀ × 2<sup>kt</sup>, where k is the net growth rate in doublings per day. Drug action is instantaneous and constant at each concentration. Both simulated lines use a Hill slope of 2 and a midpoint of 1 µM for the effect on net growth rate. Line A approaches zero net growth. Line B approaches a net loss rate equal in magnitude to its untreated growth rate.</p>
+<p>Read the original studies on the <a href="https://pubmed.ncbi.nlm.nih.gov/2359136/">SRB assay (Skehan et al.)</a> and <a href="https://doi.org/10.1038/nmeth.3853">GR metrics (Hafner et al.)</a>.</p>
+</details>
+</main>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const initialCount = 1024;
+const endpoint = 3;
+const doses = [0, 0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30, 100];
+const colours = {ink:'#202d2b', muted:'#4b625d', grid:'#dce7e1', control:'#176651', drug:'#974267'};
+const lines = {
+  A: {doubling:24, limit:0, colour:colours.control, dashed:false},
+  B: {doubling:24, limit:-1, colour:'#86416b', dashed:true}
+};
+const state = {day:0, playing:false, mode:'gr', series:true, dose:10, cellLine:'A'};
+const ui = Object.fromEntries(['endpointMode','grMode','cellLine','doubling','manualField','rate','rateValue','cultureTitle','concentrationField','concentration','concentrationValue','play','reset','finish','time','clock','controlWell','treatedWell','controlCount','treatedCount','treatedTitle','growth','readoutTitle','readoutIntro','readoutValues','generate','doseIntro','doseResults','doseChart','doseNote','doseSummary','doseTable'].map(id => [id,get(id)]));
+const grInterval = get('grInterval');
+const number = new Intl.NumberFormat('en-NZ', {maximumFractionDigits:0});
+const fmt = (value, digits=2) => (Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value).toFixed(digits).replace('-', '−');
+const countLabel = value => number.format(value);
+const concentrationLabel = value => value === 0 ? '0 µM (vehicle)' : value + ' µM';
+const controlRate = (id=state.cellLine) => lines[id].doubling ? 24 / lines[id].doubling : 0;
+const manualFraction = () => Number(ui.rate.value) / 100;
+const doseFraction = (dose,id=state.cellLine) => 1 + (lines[id].limit - 1) * dose**2 / (1 + dose**2);
+const activeRate = () => controlRate() * (state.series ? doseFraction(state.dose) : manualFraction());
+const cells = (rate, day) => initialCount * 2 ** (rate * day);
+function measure(rate, id=state.cellLine) {
+  const nc = cells(controlRate(id), endpoint);
+  const nt = cells(rate, endpoint);
+  const controlDoublings = Math.log2(nc / initialCount);
+  const treatedDoublings = Math.log2(nt / initialCount);
+  const relative = 100 * nt / nc;
+  const gr = controlDoublings > 0 ? 2 ** (treatedDoublings / controlDoublings) - 1 : null;
+  return {nc, nt, controlDoublings, treatedDoublings, relative, gr};
+}
+function metric(title, ...paragraphs) {
+  return '<div class="metric"><strong>' + title + '</strong>' + paragraphs.map(p => '<p class="equation">' + p + '</p>').join('') + '</div>';
+}
+function updateReadout() {
+  const isGR = state.mode === 'gr';
+  ui.readoutTitle.textContent = isGR ? 'Day 3 · Growth rate inhibition (GR)' : 'Day 3 · SRB endpoint';
+  if (state.day < endpoint) {
+    ui.readoutIntro.textContent = isGR
+      ? 'Start with the Day 0 measurement. At Day 3, use the change in each well to work out how many doublings occurred.'
+      : 'At Day 3, the amount of SRB dye bound in each well gives a reading proportional to cellular protein. Run the experiment to see the endpoint calculation.';
+    ui.readoutValues.innerHTML = isGR
+      ? '<p class="sub">Day 0 baseline: ' + countLabel(initialCount) + ' cell equivalents per well.</p>'
+      : '';
+    return;
+  }
+  const m = measure(activeRate());
+  const ac = m.nc / 10000, at = m.nt / 10000;
+  if (!isGR) {
+    ui.readoutIntro.textContent = 'Compare the blank-corrected absorbances at Day 3. Under the model’s assumptions, the ratio is the same as for the two cell counts.';
+    const stain = (label, absorbance) => '<span><i aria-hidden="true" style="background:rgba(163,43,91,' +
+      (0.82 * absorbance / ac) + ')"></i>' + label + ' · ' + fmt(absorbance,5) + ' AU</span>';
+    ui.readoutValues.innerHTML = '<div class="stain" aria-label="Simulated SRB readings">' +
+      stain('Control stain',ac) + stain('Treated stain',at) + '</div><div class="metrics">' +
+      metric(fmt(m.relative,1) + '% of control', '100 × treated ÷ control',
+        '100 × ' + fmt(at,5) + ' ÷ ' + fmt(ac,5) + ' ≈ ' + fmt(m.relative,1) + '%',
+        'From the displayed cell counts: 100 × ' + countLabel(m.nt) + ' ÷ ' + countLabel(m.nc) + ' ≈ ' + fmt(m.relative,1) + '%.') +
+      metric(fmt(100-m.relative,1) + '% endpoint suppression', '100% − % of control',
+        '100% − ' + fmt(m.relative,1) + '% = ' + fmt(100-m.relative,1) + '%') +
+      '</div><p>Day 0: ' + countLabel(initialCount) + ' cells per well. The endpoint percentage compares the <em>total</em> at Day 3, including the starting cells.</p>' +
+      (m.treatedDoublings === 0 && m.controlDoublings > 0
+        ? '<p>The treated well still has its starting population. Its endpoint percentage fell because the control grew.</p>' : '');
+    return;
+  }
+  ui.readoutIntro.textContent = 'For each well, divide the Day 3 measurement by its Day 0 baseline. The log₂ of that ratio gives the net doublings over the three-day interval.';
+  const logs = metric('Net doublings from Day 0 to Day 3',
+    'Control: log₂(' + countLabel(m.nc) + ' ÷ ' + countLabel(initialCount) + ') ≈ ' + fmt(m.controlDoublings),
+    'Treated: log₂(' + countLabel(m.nt) + ' ÷ ' + countLabel(initialCount) + ') ≈ ' + fmt(m.treatedDoublings));
+  const result = m.gr === null
+    ? metric('GR undefined', 'The control has zero doublings, so the formula would divide by zero.')
+    : metric('GR = ' + fmt(m.gr,3), '2<sup>(treated doublings ÷ control doublings)</sup> − 1',
+      '2<sup>(' + fmt(m.treatedDoublings,3) + ' ÷ ' + fmt(m.controlDoublings,3) + ')</sup> − 1 ≈ ' + fmt(m.gr,3));
+  ui.readoutValues.innerHTML = '<div class="metrics">' + logs + result +
+    '</div><p>GR = 1 means growth at the control rate. GR = 0 means no net growth. GR &lt; 0 means net cell loss.</p>' +
+    (m.gr !== null && m.gr < 0 ? '<p>The treated well fell from ' + countLabel(initialCount) +
+      ' cells at Day 0 to ' + countLabel(m.nt) + ' at Day 3.</p>' : '');
+}
+function surface(canvas) {
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  const scale = window.devicePixelRatio || 1;
+  const pixelWidth = Math.round(width * scale), pixelHeight = Math.round(height * scale);
+  if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+    canvas.width = pixelWidth;
+    canvas.height = pixelHeight;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.clearRect(0,0,width,height);
+  return {ctx,width,height};
+}
+function random(seed) {
+  let value = seed >>> 0;
+  return () => {
+    value = (Math.imul(1664525,value) + 1013904223) >>> 0;
+    return value / 4294967296;
+  };
+}
+// The first cells are seeded across the well. A new cell separates from
+// a nearby parent as its birth threshold is crossed. Lost cells fade out.
+const sampleAtStart = 15;
+const visualCellCap = 180;
+const seeded = random(429);
+const sample = [];
+for (let i=0;i<visualCellCap;i++) {
+  const angle = seeded()*Math.PI*2;
+  const parent = i < sampleAtStart ? null : Math.floor(seeded()*i);
+  const distance = parent === null ? .91*Math.sqrt(seeded()) : .13 + seeded()*.20;
+  let x = Math.cos(angle)*distance, y = Math.sin(angle)*distance;
+  if (parent !== null) {x += sample[parent].x; y += sample[parent].y;}
+  const radius = Math.hypot(x,y);
+  if (radius > .93) {x *= .93/radius; y *= .93/radius;}
+  sample.push({x,y,parent,angle,size:.75+seeded()*.45});
+}
+function drawWell(canvas, count, treated) {
+  const {ctx,width,height} = surface(canvas);
+  if (!width || !height) return;
+  const cx=width/2, cy=height/2, radius=Math.min(width,height)*.45;
+  const fill = treated ? '#f9e4ec' : '#e6f4eb';
+  ctx.beginPath();ctx.arc(cx,cy,radius+3,0,Math.PI*2);
+  ctx.fillStyle='#fff';ctx.fill();
+  ctx.strokeStyle=treated?'#ce9aaf':'#9ac2ae';ctx.lineWidth=1.25;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,radius-1,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
+  ctx.save();ctx.clip();
+  const fold = count/initialCount;
+  // Log compression above one doubling keeps the wells legible at fast growth rates.
+  const population = fold <= 2 ? sampleAtStart*fold :
+    Math.min(visualCellCap, sampleAtStart*(2 + 1.65*Math.log2(fold/2)));
+  const cellSize = radius * Math.max(.036,.076 - population*.00035);
+  for (let i=0;i<Math.ceil(population);i++) {
+    const cell=sample[i];
+    const progress=Math.min(1,Math.max(0,population-i));
+    const parent=cell.parent === null ? cell : sample[cell.parent];
+    const x=cx+radius*(parent.x+(cell.x-parent.x)*progress);
+    const y=cy+radius*(parent.y+(cell.y-parent.y)*progress);
+    const size=cellSize*cell.size*(cell.parent===null?1:.60+.40*progress);
+    ctx.globalAlpha=progress;
+    ctx.beginPath();ctx.ellipse(x,y,size*1.36,size*.77,cell.angle,0,Math.PI*2);
+    ctx.fillStyle=treated?'#dca1ba':'#8dc9ac';ctx.fill();
+    ctx.strokeStyle=treated?'#9c4a6c':'#3b8c70';ctx.lineWidth=.65;ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y,size*.29,0,Math.PI*2);
+    ctx.fillStyle=treated?'#7e3e59':'#266750';ctx.fill();
+  }
+  ctx.restore();
+}
+function axes(canvas, options) {
+  const {ctx,width,height}=surface(canvas);
+  if (width < 100 || height < 110) return null;
+  const left=width < 330 ? 63 : 76, right=width-18, top=14, bottom=height-48;
+  const x=value=>left+(right-left)*(value-options.xMin)/(options.xMax-options.xMin);
+  const y=value=>bottom-(bottom-top)*(value-options.yMin)/(options.yMax-options.yMin);
+  ctx.font='12px system-ui';
+  ctx.fillStyle=colours.muted;
+  for (const [value,label] of options.yTicks) {
+    ctx.strokeStyle=colours.grid;ctx.beginPath();
+    ctx.moveTo(left,y(value));ctx.lineTo(right,y(value));ctx.stroke();
+    ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(label,left-7,y(value));
+  }
+  ctx.strokeStyle='#91a9a0';ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,bottom);ctx.lineTo(right,bottom);ctx.stroke();
+  ctx.textAlign='center';ctx.textBaseline='top';
+  for (const [value,label] of options.xTicks) ctx.fillText(label,x(value),bottom+7);
+  ctx.fillText(options.xLabel,(left+right)/2,height-17);
+  ctx.save();ctx.translate(4,(top+bottom)/2);ctx.rotate(-Math.PI/2);ctx.fillText(options.yLabel,0,0);ctx.restore();
+  return {ctx,x,y,left,right,top,bottom};
+}
+function line(ctx, points, colour, dashed=false, width=2.5) {
+  if (!points.length) return;
+  ctx.save();ctx.strokeStyle=colour;ctx.lineWidth=width;ctx.lineJoin='round';
+  ctx.setLineDash(dashed?[6,4]:[]);ctx.beginPath();
+  ctx.moveTo(...points[0]);
+  for (const point of points.slice(1)) ctx.lineTo(...point);
+  ctx.stroke();ctx.restore();
+}
+function dot(ctx,x,y,colour,radius=4) {
+  ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);
+  ctx.fillStyle=colour;ctx.fill();
+  ctx.lineWidth=1.4;ctx.strokeStyle='#fff';ctx.stroke();
+}
+function drawGrowth() {
+  const control=controlRate(), treated=activeRate();
+  const assayMax = cells(control,endpoint);
+  const step = assayMax<=2000 ? 500 : assayMax<=4000 ? 1000 : assayMax<=8000 ? 2000 : assayMax<=16000 ? 4000 : assayMax<=32000 ? 8000 : 16000;
+  const maximum = Math.max(4*step, Math.ceil(assayMax/step)*step);
+  const yTicks=Array.from({length:5},(_,i)=>[i*maximum/4,countLabel(i*maximum/4)]);
+  const graph=axes(ui.growth,{xMin:0,xMax:3,yMin:0,yMax:maximum,xLabel:'Time (days)',yLabel:'Cell number',
+    xTicks:[0,1,2,3].map(day=>[day,String(day)]),yTicks});
+  if (!graph) return;
+  const {ctx,x,y,top,bottom}=graph;
+  if (state.mode==='gr') {
+    grInterval.style.marginLeft=x(0)+'px';
+    line(ctx,[[x(endpoint),top],[x(endpoint),bottom]],'#bdd4ca',true,1);
+    if (treated<0) line(ctx,[[x(0),y(initialCount)],[x(endpoint),y(initialCount)]],'#718e83',true,1);
+  }
+  if (state.day>0) line(ctx,[[x(state.day),top],[x(state.day),bottom]],'#a8b8b0',true,1);
+  for (const [rate,colour,dashed] of [[control,colours.control,false],[treated,colours.drug,true]]) {
+    const points=Array.from({length:61},(_,i)=>{
+      const day=i*state.day/60;
+      return [x(day),y(cells(rate,day))];
+    });
+    line(ctx,points,colour,dashed);
+    dot(ctx,...points[points.length-1],colour,dashed?3.6:5);
+  }
+}
+function drawTime() {
+  const nc=cells(controlRate(),state.day), nt=cells(activeRate(),state.day);
+  ui.time.value=state.day;
+  ui.time.setAttribute('aria-valuetext','Day '+fmt(state.day));
+  ui.clock.textContent='Day '+fmt(state.day);
+  ui.controlCount.textContent=countLabel(nc);
+  ui.treatedCount.textContent=countLabel(nt);
+  ui.growth.setAttribute('aria-label','Cell number through day '+fmt(state.day)+'. Control '+countLabel(nc)+', treated '+countLabel(nt)+' cells.');
+  drawWell(ui.controlWell,nc,false);
+  drawWell(ui.treatedWell,nt,true);
+  drawGrowth();
+}
+function updateTransport() {
+  ui.play.textContent=state.playing?'Pause':state.day===0?'Run experiment':state.day===endpoint?'Run again':'Resume';
+  ui.reset.disabled=state.day===0&&!state.playing;
+  ui.finish.disabled=state.day===endpoint;
+}
+let frameId=0, lastTime=null;
+function tick(now) {
+  if (!state.playing) return;
+  if (lastTime!==null) state.day=Math.min(endpoint,state.day+(now-lastTime)/4000);
+  lastTime=now;
+  drawTime();
+  updateTransport();
+  if (state.day < endpoint) frameId=requestAnimationFrame(tick);
+  else {pause();updateReadout();}
+}
+function pause() {
+  state.playing=false;
+  cancelAnimationFrame(frameId);
+  lastTime=null;
+  updateTransport();
+}
+function seek(day) {
+  pause();
+  state.day=day;
+  drawTime();
+  updateTransport();
+  updateReadout();
+}
+function doseStatistic(isGR,id) {
+  const highDose = doses[doses.length-1];
+  const rate = controlRate(id);
+  const atMax = measure(rate*doseFraction(highDose,id),id);
+  if (isGR && atMax.gr === null) return 'GR is undefined because the control has no net growth.';
+  const high = isGR ? atMax.gr : atMax.relative;
+  const metricName = isGR ? 'GR₅₀' : 'IC₅₀';
+  const maximumLabel = isGR ? 'GR at 100 µM' : 'Day 3 at 100 µM';
+  const maximum = maximumLabel+' = '+fmt(high,isGR?3:1)+(isGR?'':'% of control')+'.';
+  const threshold = isGR ? .5 : 50;
+  if (high > threshold) return metricName+' was not reached in the tested range. '+maximum;
+  const targetFraction = isGR ? Math.log2(1.5) : 1 - 1/(endpoint*rate);
+  const fraction = (1-targetFraction)/(1-lines[id].limit);
+  const crossing = Math.sqrt(fraction/(1-fraction));
+  return metricName+' ≈ '+fmt(crossing,2)+' µM. '+maximum;
+}
+function doseValue(dose,id,isGR) {
+  const m = measure(controlRate(id)*doseFraction(dose,id),id);
+  return isGR ? m.gr : m.relative;
+}
+let doseHits=[];
+function drawDose() {
+  doseHits=[];
+  if (!state.series) return;
+  const isGR=state.mode==='gr';
+  const xDose=dose=>dose===0?-2.78:Math.log10(dose);
+  const graph=axes(ui.doseChart,{
+    xMin:-3.00,xMax:2.10,yMin:isGR?-.6:0,yMax:isGR?1.05:105,
+    xLabel:'Concentration (µM, log scale)',yLabel:isGR?'GR':'% of control',
+    xTicks:[[xDose(0),'Vehicle'],[-2,'0.01'],[-1,'0.1'],[0,'1'],[1,'10'],[2,'100']],
+    yTicks:(isGR?[-.5,0,.5,1]:[0,25,50,75,100]).map(v=>[v,String(v).replace('-','−')])
+  });
+  if (!graph) return;
+  const {ctx,x,y,left,right,top,bottom}=graph;
+  ui.doseChart.setAttribute('aria-label',(isGR?'GR':'SRB endpoint')+' concentration–response curves for Lines A and B. See the table for individual values.');
+  line(ctx,[[x(-2.38),top],[x(-2.38),bottom]],'#b8c9c1',true,1);
+  if (isGR) {
+    ctx.fillStyle='rgba(134,65,107,.07)';
+    ctx.fillRect(left,y(0),right-left,bottom-y(0));
+    line(ctx,[[left,y(0)],[right,y(0)]],'#455b54',false,2);
+  }
+  const target=isGR?.5:50;
+  line(ctx,[[x(-2),y(target)],[right,y(target)]],'#9cafaa',true,1);
+  for (const id of Object.keys(lines)) {
+    if (doseValue(0,id,isGR)===null) continue;
+    const {colour,dashed}=lines[id];
+    const curve=Array.from({length:161},(_,i)=>{
+      const log=-2+i/40;
+      return [x(log),y(doseValue(10**log,id,isGR))];
+    });
+    line(ctx,curve,colour,dashed);
+    for (const dose of doses) {
+      const px=x(xDose(dose)), py=y(doseValue(dose,id,isGR));
+      const selected=dose===state.dose && id===state.cellLine;
+      dot(ctx,px,py,colour,selected?5:3.5);
+      doseHits.push({dose,id,x:px,y:py,selected});
+    }
+  }
+  const selected=doseHits.find(point=>point.selected);
+  if (selected) {
+    ctx.beginPath();ctx.arc(selected.x,selected.y,8,0,Math.PI*2);
+    ctx.strokeStyle=lines[selected.id].colour;ctx.lineWidth=1.7;ctx.stroke();
+  }
+  if (!doseHits.length) {
+    ctx.font='13px system-ui';ctx.fillStyle=colours.muted;ctx.textBaseline='middle';
+    ctx.fillText('GR is undefined for both controls',(left+right)/2,(top+bottom)/2);
+  }
+}
+function buildDoseTable() {
+  const isGR=state.mode==='gr';
+  const columns=Object.keys(lines);
+  const heading=isGR?'GR':'% of control';
+  ui.doseTable.innerHTML='<table><thead><tr><th scope="col">Concentration</th>' +
+    columns.map(id=>'<th scope="col">Line '+id+' · '+heading+'</th>').join('')+
+    '</tr></thead><tbody>'+doses.map(dose=>{
+      const selected=dose===state.dose;
+      const values=columns.map(id=>{
+        const value=doseValue(dose,id,isGR);
+        const label=value===null?'Undefined':fmt(value,isGR?3:1)+(isGR?'':'%');
+        return '<td>'+label+'</td>';
+      }).join('');
+      return '<tr'+(selected?' class="selected"':'')+'><td><button data-dose="'+dose+'" aria-pressed="'+selected+'">'+
+        concentrationLabel(dose)+'</button></td>'+values+'</tr>';
+    }).join('')+'</tbody></table>';
+}
+function updateSettings() {
+  const isGR=state.mode==='gr';
+  grInterval.hidden=!isGR;
+  ui.endpointMode.setAttribute('aria-pressed',!isGR);
+  ui.grMode.setAttribute('aria-pressed',isGR);
+  ui.concentrationField.hidden=!state.series;
+  ui.manualField.hidden=state.series;
+  ui.doseResults.hidden=!state.series;
+  ui.generate.setAttribute('aria-pressed',state.series);
+  ui.generate.textContent=state.series?'Switch to manual growth':'Generate both curves';
+  ui.cellLine.value=state.cellLine;
+  ui.doubling.value=String(lines[state.cellLine].doubling);
+  ui.cultureTitle.textContent='Culture wells · Line '+state.cellLine;
+  ui.rateValue.textContent=fmt(100*manualFraction(),0)+'% of control rate';
+  ui.rate.setAttribute('aria-valuetext',ui.rateValue.textContent);
+  ui.concentration.value=String(state.dose);
+  ui.concentrationValue.textContent=controlRate()===0?'No net growth':fmt(100*doseFraction(state.dose),1)+'% of control rate';
+  ui.treatedTitle.textContent=state.series?'Treated · '+(state.dose===0?'vehicle':concentrationLabel(state.dose)):'Drug-treated';
+  ui.doseIntro.textContent=state.series
+    ? 'Select a point to load its cell line and drug concentration into the wells above.'
+    : 'Generate the concentration–response curves for both cell lines.';
+  ui.doseNote.textContent=isGR
+    ? 'The bold line marks GR = 0 (no net growth). Below it, the treated well ends with fewer cells than it had on Day 0.'
+    : 'Each treated well is expressed as a percentage of its own Day 3 control.';
+  drawTime();
+  updateReadout();
+  if (state.series) {
+    ui.doseSummary.innerHTML=Object.keys(lines).map(id=>'<p><strong>Line '+id+'</strong> · '+doseStatistic(isGR,id)+'</p>').join('');
+    drawDose();
+    buildDoseTable();
+  }
+}
+ui.concentration.innerHTML=doses.map(dose=>'<option value="'+dose+'">'+concentrationLabel(dose)+'</option>').join('');
+ui.play.addEventListener('click',()=>{
+  if (state.playing) {pause();return;}
+  if (state.day===endpoint) seek(0);
+  state.playing=true;
+  updateTransport();
+  frameId=requestAnimationFrame(tick);
+});
+ui.reset.addEventListener('click',()=>seek(0));
+ui.finish.addEventListener('click',()=>seek(endpoint));
+ui.time.addEventListener('input',()=>seek(Number(ui.time.value)));
+ui.rate.addEventListener('input', updateSettings);
+ui.doubling.addEventListener('change',()=>{
+  lines[state.cellLine].doubling=Number(ui.doubling.value);
+  updateSettings();
+});
+ui.cellLine.addEventListener('change',()=>{
+  state.cellLine=ui.cellLine.value;
+  updateSettings();
+});
+ui.endpointMode.addEventListener('click',()=>{state.mode='endpoint';updateSettings();});
+ui.grMode.addEventListener('click',()=>{state.mode='gr';updateSettings();});
+ui.generate.addEventListener('click',()=>{state.series=!state.series;updateSettings();});
+function pickDose(dose,id=state.cellLine) {state.dose=dose;state.cellLine=id;updateSettings();}
+ui.concentration.addEventListener('change',()=>pickDose(Number(ui.concentration.value)));
+ui.doseTable.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-dose]');
+  if (!button) return;
+  pickDose(Number(button.dataset.dose));
+  ui.doseTable.querySelector('button[aria-pressed="true"]').focus();
+});
+function hitAt(event) {
+  const box=ui.doseChart.getBoundingClientRect();
+  const mx=event.clientX-box.left, my=event.clientY-box.top;
+  const ranked=doseHits.map(point=>({point,distance:Math.hypot(point.x-mx,point.y-my)}))
+    .sort((a,b)=>a.distance-b.distance || Number(b.point.id===state.cellLine)-Number(a.point.id===state.cellLine));
+  return ranked[0]?.distance<18 ? ranked[0].point : null;
+}
+ui.doseChart.addEventListener('click',event=>{
+  const point=hitAt(event);
+  if (point) pickDose(point.dose,point.id);
+});
+ui.doseChart.addEventListener('pointermove',event=>{
+  ui.doseChart.style.cursor=hitAt(event)?'pointer':'default';
+});
+const resize = new ResizeObserver(()=>{drawTime();drawDose();});
+for (const canvas of [ui.growth,ui.controlWell,ui.treatedWell,ui.doseChart]) resize.observe(canvas);
+updateTransport();
+updateSettings();
+</script>
+<footer class="sim-footer">This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.</footer>
+</body>
+</html>

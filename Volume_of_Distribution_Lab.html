@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volume of distribution lab</title>
+<style>
+:root{color-scheme:light;--ink:#172833;--muted:#506270;--line:#d9e3e9;--panel:#fff;--bg:#eef3f5;--accent:#563582;--accent-dark:#432368;--pale:#f3eef9;--plasma:#633790;--ecf:#00726b;--lean:#20518a;--fat:#92590b;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}main{width:min(1216px,calc(100% - 40px));margin:0 auto;padding:40px 0 52px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.05rem,5vw,3.25rem);line-height:1.06;letter-spacing:-.055em}h2{font-size:1.22rem;letter-spacing:-.025em}h3{font-size:1rem}small,.muted{color:var(--muted)}header p{max-width:72ch;margin:12px 0 23px;color:var(--muted)}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);min-width:0}.setup{padding:18px 21px;margin-bottom:16px}.controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px}.field{display:grid;gap:5px;min-width:0}.field.drug{flex:1 1 275px}.field.dose{flex:0 1 144px}.field label,.control-label{font-size:.84rem;font-weight:700}button,input,select{font:inherit}button,input[type=number],select{min-height:42px;border:1px solid #bdcbd4;border-radius:9px;background:white;color:var(--ink);padding:8px 12px}select{width:100%}input[type=number]{width:100%}button{cursor:pointer;font-weight:680;white-space:nowrap}button:hover:not(:disabled){background:#edf3f6}button:disabled{opacity:.55;cursor:default}button.primary{background:var(--accent);color:white;border-color:var(--accent);min-width:124px}button.primary:hover:not(:disabled){background:var(--accent-dark)}:focus-visible{outline:3px solid #237d9e;outline-offset:3px}.drug-note{margin-top:10px;font-size:.88rem;color:var(--muted)}.workspace{display:grid;grid-template-columns:1.04fr 1fr;gap:16px;align-items:start}.body-panel,.measure,.compare{padding:19px 21px}.card-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}.card-head small{font-variant-numeric:tabular-nums}.figure{display:block;width:100%;height:auto;max-height:436px;margin:3px auto 0}.svg-label{font-weight:700;fill:var(--ink);font-size:13px}.svg-note{fill:var(--muted);font-size:11px}.callout{stroke:#abbac4;stroke-width:1;fill:none}.legend{margin:3px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.legend-item{display:grid;grid-template-columns:8px 1fr auto;align-items:center;gap:6px;font-size:.79rem;border:1px solid var(--line);padding:6px 8px;border-radius:8px}.dot{width:8px;height:8px;border-radius:50%;background:var(--colour)}.swatch-plasma{--colour:var(--plasma)}.swatch-ecf{--colour:var(--ecf)}.swatch-lean{--colour:var(--lean)}.swatch-fat{--colour:var(--fat)}.legend-item output{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.body-caption{font-size:.78rem;color:var(--muted);margin-top:8px}.timeline{margin-top:13px;border-top:1px solid var(--line);padding-top:10px}.timeline label{display:flex;justify-content:space-between;gap:5px;font-size:.82rem;font-weight:680}.timeline input{width:100%;margin:5px 0 0;accent-color:var(--accent);min-height:24px}.timeline small{display:block;margin-top:3px;font-size:.76rem}.reading{margin-top:10px;background:var(--pale);border:1px solid #e5dcef;border-radius:12px;padding:12px 15px}.metric{line-height:1.05;color:var(--accent-dark);font-weight:740;font-variant-numeric:tabular-nums;font-size:clamp(2.5rem,6vw,3.8rem);letter-spacing:-.065em}.metric .unit{font-size:1.25rem;letter-spacing:0}.metric-caption{font-size:.82rem;color:var(--muted);margin-top:5px}.formula{font-size:.95rem;margin:9px 0 5px;font-weight:720}.equation{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-size:.85rem}.equation div{border:1px solid var(--line);border-radius:9px;padding:7px 9px}.equation small{display:block;font-size:.73rem}.equation output{font-weight:730;font-variant-numeric:tabular-nums}.interpret{font-size:.86rem;color:var(--muted);margin-top:9px;min-height:2.6em}.chart-section{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.chart-section small{display:block;margin-top:2px;font-size:.77rem}.chart{width:100%;height:auto;display:block;margin:5px 0 0;overflow:visible}.chart text{font:11px system-ui,sans-serif;fill:var(--muted)}.chart .grid{stroke:#dfe8ed;stroke-width:1}.chart .axis{stroke:#a9bac6;stroke-width:1}.compare{margin-top:16px}.compare p{font-size:.88rem;color:var(--muted);margin:5px 0 10px}.compare button,.measure .record{font-size:.83rem;min-height:34px;padding:5px 10px}.measure .record{margin-top:4px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.87rem;white-space:nowrap;text-align:left}td,th{border-bottom:1px solid var(--line);padding:8px;font-variant-numeric:tabular-nums}th{background:#f1f5f7}.questions{margin-top:15px;font-size:.9rem}details{padding:9px 0;border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:680}details p,details ul{margin:6px 0;color:var(--muted)}a{color:var(--accent-dark)}.status{min-height:1.4em;font-size:.82rem;color:var(--muted);margin:4px 0}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:840px){.workspace{grid-template-columns:1fr 1fr}.body-panel,.measure{padding:14px}.legend{grid-template-columns:1fr}}
+@media(max-width:660px){main{width:calc(100% - 22px);padding-top:24px}.workspace{grid-template-columns:1fr}.body-panel,.measure,.compare,.setup{padding:13px}.legend{grid-template-columns:repeat(2,minmax(0,1fr))}.field.drug{flex-basis:100%}.field.dose{flex-basis:122px}}
+@media(max-width:365px){.legend{grid-template-columns:1fr}.svg-label{font-size:14px}}
+.equation{grid-template-columns:1fr auto 1.22fr auto 1fr;gap:5px}.equation div{padding:7px;min-width:0}.equation div:last-child{background:var(--pale);color:var(--accent-dark)}.equation output{white-space:nowrap}.metric{font-size:clamp(2rem,4vw,3.25rem)}
+@media(max-width:960px){.workspace{grid-template-columns:1fr}.legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:510px){.equation{grid-template-columns:1fr auto 1.25fr}.equation div:last-child{grid-column:2/4}.legend{grid-template-columns:1fr}.equation output{font-size:.79rem}}
+#elim{background:#006960;color:white;border-color:#006960}#elim:hover:enabled{background:#004b46}
+#halfbox{background:#e6f6f2;border-radius:10px;padding:10px 12px;margin-top:9px;color:#004f49;font-size:.87rem;font-variant-numeric:tabular-nums}
+#steps{display:flex;gap:4px;margin:7px 0}#steps span{flex:1;text-align:center;border-radius:5px;padding:4px 0;background:white;font-size:.78rem}#steps .done{background:#006960;color:white}
+#next{font-size:.82rem;min-height:32px;padding:4px 9px}
+#remaining{font-weight:700;font-size:1.05rem}
+[hidden]{display:none!important}
+#labnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+#labnav button[aria-pressed=true],#wstart:enabled{background:#006960;border-color:#006960;color:white}
+#windowLab label{font-size:.86rem;font-weight:650}
+#windowLab select{display:block;margin-top:4px;font-size:.94rem;font-weight:450}
+#wplan,#wmsg,#wstats{font-size:.91rem;line-height:1.55}
+#wplan{margin:10px 0;color:var(--muted)}#wmsg{margin:9px 0 0;font-weight:600}
+.wgrid{display:grid;grid-template-columns:21% 1fr;gap:14px}
+.wbody,.wplot{padding:16px}.wbody{text-align:center;background:linear-gradient(white,#f5f2fa)}
+.wbody svg{width:100%;max-height:395px;margin-top:10px}
+#wgraph{display:block;width:100%;font:13px system-ui;fill:#304456}
+#wstats{display:flex;flex-wrap:wrap;gap:5px 20px;margin-bottom:8px;font-variant-numeric:tabular-nums}#wseek{width:100%;accent-color:#563582}
+#wstate{padding:4px 10px;border-radius:6px;font-size:.9rem}
+#wmaths p{margin:8px 0}
+@media(max-width:780px){.wgrid{grid-template-columns:1fr}.wbody{display:flex;align-items:center;justify-content:center;gap:15px;padding:4px}.wbody svg{height:120px;width:85px}.wplot{padding:8px;overflow:auto}#wgraph{min-width:555px}#windowLab button{font-size:.85rem;white-space:normal}}
+#doses{display:flex;flex-wrap:wrap;gap:8px;border:0;margin:12px 0 0;padding:0}
+#doses legend{font-size:.86rem;font-weight:650;padding:0 0 5px}
+#doses button{flex:1 1 190px;font-size:.9rem;white-space:normal}
+#doses b{display:block;font-size:1.03rem}
+#doses button[aria-pressed=true]{background:#006960;color:white;border-color:transparent}
+#doses #wlow[aria-pressed=true]{background:#365982}
+#doses #whigh[aria-pressed=true]{background:#a43234}
+
+/* Added on import: site chrome (menu return link and disclaimer footer). */
+.top-nav{background:#0f172a;padding:0.75rem 1.5rem;border-bottom:1px solid rgba(255,255,255,0.1)}
+.return-btn{display:inline-flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,0.12);color:#f8fafc;text-decoration:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:0.88rem;font-weight:600;padding:0.45rem 0.9rem;border-radius:6px;transition:background 0.2s ease}
+.return-btn:hover{background:rgba(255,255,255,0.22)}
+.sim-footer{text-align:center;padding:1.5rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:0.8rem;line-height:1.6;color:#64748b;border-top:1px solid #e2e8f0;background:#f1f5f9;margin-top:2rem}</style>
+</head>
+<body>
+<nav class="top-nav"><a href="index.html" class="return-btn">&larr; Return to Lab Simulations Menu</a></nav>
+<main><nav id="labnav" aria-label="Lab view"><button id="tabD" aria-pressed="true">Distribution &amp; elimination</button><button id="tabW" aria-pressed="false">Therapeutic window</button></nav><div id="oldLab">
+<header>
+<h1>Volume of distribution</h1>
+<p>Choose a drug and press <strong>Inject IV</strong>. As drug leaves the plasma, watch the beaker fill. Then press <strong>Eliminate</strong> to follow the drug through five half-lives.</p>
+</header>
+<section class="card setup" aria-label="Set up the experiment">
+<div class="controls">
+  <div class="field drug"><label for="drug">Drug or tracer</label><select id="drug"></select></div>
+  <div class="field dose"><label for="dose">Model IV dose (mg)</label><input id="dose" type="number" value="60" min="1" max="1000" step="any" required inputmode="decimal"></div>
+  <button type="button" class="primary" id="start">Inject IV</button>
+  <button type="button" id="elim" disabled>Eliminate</button>
+  <button type="button" id="pause" disabled>Pause</button>
+  <button type="button" id="reset" disabled>Reset</button>
+</div>
+<p class="drug-note" id="drug-note"></p>
+</section>
+
+<div class="workspace">
+<section class="card body-panel" aria-labelledby="figure-heading">
+<div class="card-head"><h2 id="figure-heading">Where the drug goes</h2><small id="phase">Ready to inject</small></div>
+<svg class="figure" id="figure" viewBox="0 0 470 414" role="img" aria-labelledby="figure-title figure-desc">
+<title id="figure-title">IV distribution through a schematic human figure</title>
+<desc id="figure-desc">A human outline with an IV line entering the right forearm, a branched vascular network and shaded regions for interstitial fluid, lean cells and adipose. Darker colour and dots track drug entry. A graduated beaker shows the apparent volume in litres.</desc>
+<defs>
+  <path id="outline" d="M218 79 C217 73 217 70 216 66 C208 59 203 49 203 37 C203 20 215 7 234 7 C253 7 265 20 265 37 C265 49 260 59 252 66 L250 79 C262 84 277 85 287 93 Q299 103 303 119 L315 166 L335 210 Q341 223 335 230 Q327 236 320 225 L295 184 L277 142 Q274 174 279 200 Q286 218 284 243 L276 297 L268 367 L277 388 Q279 396 269 397 L248 397 Q240 396 241 388 L243 367 L241 301 L234 245 L227 301 L225 367 L227 388 Q228 396 220 397 L199 397 Q189 396 191 388 L200 367 L192 297 L184 243 Q182 218 189 200 Q194 174 191 142 L173 184 L148 225 Q141 236 133 230 Q127 223 133 210 L153 166 L165 119 Q169 103 181 93 C191 85 206 84 218 79 Z"/>
+  <clipPath id="body-clip"><use href="#outline"/></clipPath>
+  <clipPath id="inter-clip"><use href="#interstitial"/></clipPath>
+  <clipPath id="lean-clip"><use href="#lean-shape"/></clipPath>
+  <clipPath id="fat-clip"><use href="#fat-shape"/></clipPath>
+</defs>
+<use href="#outline" fill="#f2f5f7" stroke="#637985" stroke-width="1.8"/>
+<g clip-path="url(#body-clip)">
+  <g fill="#d2ece8"><path id="interstitial" d="M216 94 Q234 83 252 94 Q270 103 267 130 Q259 169 266 193 Q273 214 264 247 L248 285 L234 237 L220 285 L204 247 Q195 214 202 193 Q209 169 201 130 Q198 103 216 94Z M205 282 L216 303 L213 358 L204 360Z M263 282 L252 303 L255 358 L264 360Z"/></g><use id="shade-ecf" href="#interstitial" fill="#80c5b8" opacity="0"/>
+  <g fill="#d8e4f6"><path id="lean-shape" d="M222 112 Q205 117 214 144 Q220 162 225 154 L229 117Z M246 112 Q263 117 254 144 Q248 162 243 154 L239 117Z M214 242 Q205 245 209 260 L218 294 L225 286 L221 248Z M254 242 Q263 245 259 260 L250 294 L243 286 L247 248Z"/></g><use id="shade-lean" href="#lean-shape" fill="#7eabe0" opacity="0"/>
+  <g fill="#f5e8cd"><path id="fat-shape" d="M204 182 Q207 199 227 203 Q236 205 244 200 Q259 196 263 182 Q275 200 262 213 Q234 230 206 213 Q193 200 204 182Z M191 220 Q185 234 196 256 Q204 266 205 252 Q199 235 199 221Z M277 220 Q283 234 272 256 Q264 266 263 252 Q269 235 269 221Z"/></g><use id="shade-fat" href="#fat-shape" fill="#e1ac60" opacity="0"/>
+  <g fill="none" stroke="#c2afd7" stroke-width="4" stroke-linecap="round"><path id="vessels" d="M234 48 L234 223 M140 222 Q165 184 180 132 Q186 113 211 107 L234 103 Q252 105 257 107 Q282 113 288 132 Q303 184 328 222 M234 223 Q218 232 213 266 Q207 308 210 366 L204 388 M234 223 Q250 232 255 266 Q261 308 258 366 L264 388 M234 177 Q219 177 212 170 M234 177 Q249 177 256 170"/></g>
+  <use id="shade-plasma" href="#vessels" fill="none" stroke="#6c439c" stroke-width="4.4" stroke-linecap="round" opacity="0"/>
+  <g id="particles-ecf" clip-path="url(#inter-clip)"></g><g id="particles-lean" clip-path="url(#lean-clip)"></g><g id="particles-fat" clip-path="url(#fat-clip)"></g><g id="particles-plasma"></g>
+</g>
+<path id="iv-tube" d="M38 101 L38 153 Q38 185 71 185 L95 185 Q120 185 140 220" fill="none" stroke="#94a8b5" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="26" y="68" width="24" height="35" rx="5" fill="white" stroke="#94a8b5"/>
+<path d="M30 85 H46 V95 Q46 99 42 99 H34 Q30 99 30 95Z" fill="#d8c3ec"/>
+<circle id="iv-pulse" r="4.4" fill="#563582" opacity="0"/>
+<circle cx="140" cy="220" r="4" fill="#fff" stroke="#633790" stroke-width="2"/>
+<defs>
+<linearGradient id="solution"><stop stop-color="#7751a7"/><stop offset=".32" stop-color="#ad8ad5"/><stop offset="1" stop-color="#8152ac"/></linearGradient>
+<clipPath id="glass"><rect x="17" y="240" width="86" height="133" rx="6"/></clipPath>
+</defs>
+<g text-anchor="middle">
+<text class="svg-label" x="76" y="224">Apparent volume</text>
+<path d="M6 235 H106 Q103 239 103 245 V366 Q103 373 96 373 H24 Q17 373 17 366 V249 Q17 243 6 235Z" fill="#f1f6fa" stroke="#627a90" stroke-width="1.7"/>
+<g clip-path="url(#glass)">
+<rect id="liquid" x="17" y="373" width="86" height="0" fill="url(#solution)"/>
+<path id="surface" d="M17 0 Q60 4 103 0" fill="none" stroke="#51297a" stroke-width="2" opacity="0"/>
+<path d="M25 242V368" stroke="white" stroke-opacity=".54" stroke-width="5"/>
+</g>
+<g id="marks" text-anchor="start" font-size="11.5" fill="#344b61"></g>
+<text id="litres" x="74" y="398" font-size="18" font-weight="750" fill="#563582">— L</text>
+</g>
+<g id="flow" display="none">
+<defs><marker id="tip" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#006960"/></marker></defs>
+<g fill="none" stroke="#006960" stroke-width="2.5" marker-end="url(#tip)">
+<path id="returnLean" d="M251 138L235 150"/><path id="returnFat" d="M256 212L235 199"/><path id="returnEcf" d="M206 166L231 177"/>
+<path id="out" d="M234 186C243 238 299 303 360 303"/>
+</g>
+<circle id="traveller" r="4" fill="#563582" stroke="white"/>
+<text class="svg-label" x="366" y="307">Eliminated</text>
+<text id="removed" x="366" y="326" fill="#006960" font-weight="700" font-size="13"/>
+</g>
+<text class="svg-label" x="16" y="59">IV line</text>
+<path class="callout" d="M234 103 L312 79 H449"/><circle cx="234" cy="103" r="2.4" fill="#633790"/>
+<text class="svg-label" x="318" y="72">Plasma</text>
+<path class="callout" d="M263 158 L310 140 H449"/><circle cx="263" cy="158" r="2.4" fill="#00726b"/>
+<text class="svg-label" x="318" y="132">Interstitial fluid</text>
+<path class="callout" d="M248 142 L316 178 H449"/><circle cx="248" cy="142" r="2.4" fill="#20518a"/>
+<text class="svg-label" x="323" y="171">Lean cells</text>
+<path class="callout" d="M255 207 L333 250 H449"/><circle cx="255" cy="207" r="2.4" fill="#92590b"/>
+<text class="svg-label" x="340" y="242">Adipose</text>
+</svg>
+<div class="legend" aria-label="Drug amount in each compartment">
+  <div class="legend-item swatch-plasma"><span class="dot"></span><span>Plasma</span><output aria-live="off" id="amount-plasma">—</output></div>
+  <div class="legend-item swatch-ecf"><span class="dot"></span><span>Interstitial fluid</span><output aria-live="off" id="amount-ecf">—</output></div>
+  <div class="legend-item swatch-lean"><span class="dot"></span><span>Lean cells</span><output aria-live="off" id="amount-lean">—</output></div>
+  <div class="legend-item swatch-fat"><span class="dot"></span><span>Adipose</span><output aria-live="off" id="amount-fat">—</output></div>
+</div>
+<p class="body-caption" id="caption">The beaker shows how much fluid would hold the whole dose at the current plasma concentration. Its scale changes between drugs.</p>
+<div class="timeline">
+<label for="time"><span id="timelabel">Time after injection</span> <output aria-live="off" id="clock">0.0 min</output></label>
+<input id="time" type="range" min="0" max="30" step=".1" value="0" disabled>
+<small id="hint">Drag the slider to revisit any point in the 30-minute model run.</small>
+</div>
+</section>
+
+<section class="card measure" aria-labelledby="measurement-heading">
+<h2 id="measurement-heading">Apparent volume of distribution</h2>
+<div class="reading"><div class="metric"><output aria-live="off" id="vd">—</output> <span class="unit">L</span></div>
+<div class="metric-caption" id="specific">For a 70 kg model adult</div></div>
+<p class="formula">V<sub>d</sub> = IV dose delivered ÷ plasma concentration</p>
+<div class="equation">
+<div><small id="numerator">IV dose delivered</small><output aria-live="off" id="total">—</output></div><span aria-hidden="true">÷</span>
+<div><small>Plasma concentration</small><output aria-live="off" id="cp">—</output></div>
+<span>≈</span><div><small>Apparent V<sub>d</sub></small><output aria-live="off" id="result">—</output></div>
+</div>
+<div id="halfbox" hidden>
+<div class="card-head"><strong id="halflabel"></strong><button id="next">Next half-life →</button></div>
+<div id="steps"><span>100%</span><span>50%</span><span>25%</span><span>12.5%</span><span>6.25%</span><span>3.125%</span></div>
+<div id="remaining"></div><div id="loss"></div><div id="math"></div>
+</div>
+<p id="interpret" class="interpret">After the IV bolus mixes in plasma, follow the calculation as drug moves into other compartments.</p>
+<button type="button" class="record" id="record" disabled>Record equilibrated result</button>
+<div class="status" id="status" role="status"></div>
+<div class="chart-section">
+<h3>Plasma concentration over time</h3>
+<small id="chartnote">With no elimination, the amount in the body equals the full IV dose.</small>
+<svg viewBox="0 0 460 167" class="chart" role="img" aria-label="Graph of plasma concentration in milligrams per litre over 30 model minutes">
+<g id="chart-grid"></g>
+<path class="axis" d="M58 14 V121 H446" fill="none"/>
+<path id="curve" stroke="#563582" stroke-width="2.7" fill="none" stroke-linecap="round"/>
+<circle id="point" r="4" fill="#563582" stroke="white" stroke-width="1.3" opacity="0"/>
+<g id="halfticks"></g><text id="axisTime" x="250" y="161" text-anchor="middle">Time after injection (min)</text>
+<text id="axisY" x="14" y="69" text-anchor="middle" transform="rotate(-90 14 69)">Plasma (mg/L)</text>
+</svg>
+</div>
+</section>
+</div>
+<section class="card compare" aria-labelledby="comparison-heading">
+<div class="card-head"><h2 id="comparison-heading">Compare your trials</h2><button type="button" id="clear" disabled>Clear results</button></div>
+<p id="empty-note">Finish a run and record its result. Repeat with a different drug or dose.</p>
+<div class="table-wrap" id="results-wrap" hidden>
+<table><caption class="visually-hidden">Equilibrated trial results</caption><thead><tr><th scope="col">Drug or tracer</th><th scope="col">IV dose (mg)</th><th scope="col">Plasma (mg/L)</th><th scope="col">Apparent V<sub>d</sub> (L)</th><th scope="col">V<sub>d</sub> (L/kg)</th><th scope="col">Dose in plasma</th></tr></thead><tbody id="results"></tbody></table>
+</div>
+<div class="questions">
+<details><summary>Try this with your results</summary><ul>
+<li>Compare the plasma tracer and the extracellular drug at the same dose. Where did the difference in plasma concentration come from?</li>
+<li>Double the dose of the same drug. Predict what will happen to plasma concentration and V<sub>d</sub>.</li>
+<li>Find a drug with an apparent V<sub>d</sub> above 42 L of model body water. What does its plasma concentration tell you about where most of the dose is?</li>
+</ul></details>
+<details><summary>What happens during elimination?</summary>
+<p>Elimination starts from the equilibrated state. Pressing Eliminate early skips the remaining distribution time. As the body clears drug from plasma, tissues release drug back into plasma. We assume rapid re-equilibration and constant clearance (CL). The arrows indicate direction, and fading colour represents declining drug levels.</p>
+<p>Each half-life removes half of what remains. Amount at time t = dose × 2<sup>−t/t½</sup>. At a given clearance, a larger V<sub>d</sub> gives a longer half-life. The beaker stays at the same volume because both the amount remaining and plasma concentration fall in proportion.</p>
+<p>For <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ad8c4bd7-2ab0-437d-a2dc-4714138ed691">THC (dronabinol)</a> we use 10 L/kg and 30 hours from a terminal range of 25–36 hours. For <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f3e631c5-1204-419c-8dbe-fa9b37a77f97">amiodarone</a> we use a mean single-dose terminal half-life of 58 days. Both have multiple phases in people. Here a single exponential illustrates the terminal slope, with model clearance inferred from the chosen half-life and volume. Other examples share an illustrative clearance of 5 L/h to isolate the influence of volume. These times do not predict clinical effects.</p></details>
+<details><summary>How the model calculates distribution</summary>
+<p>The model adult has 3 L of plasma, 11 L of interstitial fluid and 28 L of intracellular water. Adipose is represented separately by a 12 L teaching compartment. Drug mixes instantly in plasma after the bolus. The subsequent movement takes place over illustrative model minutes.</p>
+<p>At equilibrium, each tissue amount equals its model volume × its tissue-to-plasma concentration ratio × plasma concentration. Adding the amounts and dividing by plasma concentration gives <strong>V<sub>d</sub> = 3 L + 11 L × K<sub>interstitial</sub> + 28 L × K<sub>lean</sub> + 12 L × K<sub>adipose</sub></strong>. A ratio above 1 means drug is more concentrated in that tissue than in plasma, which can give an apparent V<sub>d</sub> larger than total body water.</p>
+<p>At earlier time points the screen shows the instantaneous amount-to-concentration ratio as distribution proceeds. The equilibrated value is the one recorded for comparison. In this linear model, doubling the dose doubles plasma concentration at every time point and leaves the ratio unchanged.</p>
+<p>The named drugs illustrate approximate V<sub>d</sub> values reported for a 70 kg adult. Where published values span a range, the model uses one illustrative value. Tissue fractions and the 30-minute distribution period are schematic. The IV bolus is a thought experiment for every drug, regardless of clinical route. Doses are for comparison only. See the reported values for the <a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK545280/table/article-31259.table2/?report=objectonly" target="_blank" rel="noopener">drug examples in the NCBI Bookshelf</a>.</p>
+</details>
+</div>
+</section>
+</div><section id="windowLab" hidden>
+<header><h1>Therapeutic window</h1>
+<p>Give the loading dose to reach the target peak straight away. Then start maintenance dosing to replace what the body eliminates between injections.</p></header>
+<div class="card setup">
+<div class="controls">
+<label>Vd (L)<select id="wv"><option>20</option><option selected>40</option><option>80</option></select></label>
+<label>Interval (h)<select id="wi"><option>4</option><option>6</option><option selected>8</option><option>12</option><option>16</option></select></label>
+<label>Loading dose<select id="wl"><option value="0.5">Half</option><option value="1" selected>Calculated</option><option value="1.5">1.5 times</option></select></label>
+<label>Playback<select id="ws"><option value=".5">Slow</option><option selected value="1">Normal</option><option value="3">Fast</option></select></label>
+<button id="wr">Reset trial</button>
+</div>
+<fieldset id="doses"><legend>Maintenance dose</legend>
+<button id="wlow" aria-pressed="false">Low · below efficacy<b></b></button>
+<button id="wstandard" aria-pressed="true">Calculated · maintenance<b></b></button>
+<button id="whigh" aria-pressed="false">High · toxicity risk<b></b></button>
+</fieldset>
+<div id="wplan"></div>
+<div class="controls">
+<button class="primary" id="wgive"></button><button id="wstart"></button><button id="wplay">Loading dose only</button><button id="wend" hidden>Stop dosing</button><button id="wskip">Maintenance only</button>
+</div>
+<p id="wmsg" role="status"></p>
+</div>
+<div class="wgrid">
+<div class="card wbody"><h2 id="wvol"></h2><svg viewBox="107 0 255 414" role="img" aria-label="The figure darkens as plasma concentration rises">
+<defs><path id="woutline" d="M218 79 C217 73 217 70 216 66 C208 59 203 49 203 37 C203 20 215 7 234 7 C253 7 265 20 265 37 C265 49 260 59 252 66 L250 79 C262 84 277 85 287 93 Q299 103 303 119 L315 166 L335 210 Q341 223 335 230 Q327 236 320 225 L295 184 L277 142 Q274 174 279 200 Q286 218 284 243 L276 297 L268 367 L277 388 Q279 396 269 397 L248 397 Q240 396 241 388 L243 367 L241 301 L234 245 L227 301 L225 367 L227 388 Q228 396 220 397 L199 397 Q189 396 191 388 L200 367 L192 297 L184 243 Q182 218 189 200 Q194 174 191 142 L173 184 L148 225 Q141 236 133 230 Q127 223 133 210 L153 166 L165 119 Q169 103 181 93 C191 85 206 84 218 79 Z"/></defs><use href="#woutline" fill="#e8e1ef" stroke="#654d7c" stroke-width="2"/><use id="wshade" href="#woutline" fill="#552d81" opacity="0"/>
+</svg></div>
+<div class="card wplot">
+<div class="card-head"><h2 id="wcp"></h2><strong id="wstate"></strong></div>
+<svg id="wgraph" viewBox="0 0 810 340" role="img" aria-label="Plasma concentration over time with efficacy and toxicity thresholds and duration above the efficacy threshold"></svg>
+<div id="wstats"></div>
+<label id="wseeklabel" for="wseek">Time</label><input id="wseek" type="range" min="0" step=".01" max="1" value="0">
+</div></div>
+<div class="card compare">
+<h2>How much drug should each injection replace?</h2>
+<div id="wmaths"></div>
+<details><summary>How to read the graph</summary>
+<p>The lower dotted line is the minimum effective concentration (MEC). The upper line marks the model’s minimum toxic concentration (MTC). Red indicates toxicity risk. The green band is the therapeutic window.</p>
+<p>Onset of action (OOA) is the first time plasma concentration reaches the MEC. Duration of action (DOA) counts time at or above the MEC, including time at toxic concentrations. Separate bars show gaps in efficacy. Time inside the window excludes time at or above the MTC.</p>
+<p>Try maintenance alone, then repeat with a loading dose. Compare the first troughs. Compare Low and High with the calculated maintenance dose, keeping the loading dose and interval unchanged. Try a 16-hour interval to see efficacy lapse between doses.</p></details>
+<details><summary>Model assumptions</summary>
+<p>This hypothetical drug mixes instantly after each IV bolus in one apparent volume. Clearance stays fixed at 3.466 L/h (rounded). First-order elimination continues between doses. Effect follows plasma concentration without delay. The thresholds and doses are illustrative. Maintenance injections continue until you select Stop dosing. The graph follows the latest intervals while duration and toxicity totals cover the entire run.</p>
+<p>The low dose is half the calculated dose or less, chosen to give a steady-state trough no higher than 3 mg/L. The high dose is 1.5 times the calculated dose. The target of 12 mg/L is a post-dose peak. The maintenance dose replaces the loss from that peak over one interval. At steady state the average concentration is maintenance dose ÷ (clearance × interval). The peak and trough are different from that average.</p></details>
+</div></section>
+</main>
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const compartments = [
+  {id:'plasma', volume:3, colour:'#552d81'},
+  {id:'ecf', volume:11, colour:'#00615b', shape:'interstitial', rate:4.2},
+  {id:'lean', volume:28, colour:'#194578', shape:'lean-shape', rate:7},
+  {id:'fat', volume:12, colour:'#794807', shape:'fat-shape', rate:10}
+];
+const drugs = [
+  {name:'Plasma tracer', capacities:[0,0,0], description:'An ideal tracer that stays in the aqueous plasma compartment.'},
+  {name:'Warfarin · strong plasma binding', capacities:[3.8,3,0], description:'Extensive binding to plasma proteins helps keep the apparent volume relatively small.'},
+  {name:'Gentamicin · extracellular drug', capacities:[14.5,0,0], description:'A water-soluble drug that distributes mainly through extracellular fluid.'},
+  {name:'Theophylline · moderate distribution', capacities:[10,17,1.5], description:'Compare the amount remaining in plasma with gentamicin at the same dose.'},
+  {name:'Body-water tracer', capacities:[11,28,0], description:'An ideal tracer that reaches interstitial and intracellular water.'},
+  {name:'Phenytoin · plasma and tissue binding', capacities:[7,30,5.5], description:'Despite strong plasma protein binding, phenytoin also binds in tissues. Compare it with warfarin.'},
+  {name:'Lithium · intracellular distribution', capacities:[11,42,0], description:'Lithium enters cells. Compare its final apparent volume with the body-water tracer.'},
+  {name:'Fat-seeking drug · teaching example', capacities:[8,21,108], description:'A model lipophilic drug that gradually accumulates in adipose.'},
+  {name:'Propofol · lipid soluble', capacities:[10,87,180], description:'A lipid-soluble drug that distributes extensively into tissues, including fat.'},
+  {name:'Digoxin · tissue binding', capacities:[10,475,2], description:'A drug with extensive tissue binding. The model represents most of that binding in lean tissue.'},
+  {name:'THC · Δ⁹-tetrahydrocannabinol', half:30, capacities:[10,137,550], description:'THC is lipid soluble. Follow its uptake into fat, then watch the slow return to plasma during elimination.'},
+  {half:58*24, name:'Amiodarone · extensive tissue uptake', capacities:[11,1606,3000], description:'Only a tiny fraction remains in plasma. Watch how much fluid would be needed to reproduce that concentration.'}
+];
+
+const duration = 30;
+const weight = 70;
+const minutesPerSecond = 2.5;
+const injectionMillis = 800;
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const number = new Intl.NumberFormat('en-NZ',{maximumFractionDigits:3});
+let experiment = null;
+let mode = 'ready';
+let frameId = null;
+let lastTime = null;
+let modelTime = 0;
+let injectionTime = 0;
+let trials = 0;
+let dotSeed = 42;
+
+function svg(tag, attributes) {
+  const node = document.createElementNS(NS, tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key,value);
+  return node;
+}
+
+function random() {
+  dotSeed = (Math.imul(1664525,dotSeed) + 1013904223) >>> 0;
+  return dotSeed / 4294967296;
+}
+
+function makeDots(compartment) {
+  const group = $('particles-' + compartment.id);
+  const plasma = compartment.id === 'plasma';
+  const shape = $(plasma ? 'vessels' : compartment.shape);
+  const dotCount = plasma ? 53 : 65;
+  const dots = [];
+  if (plasma) {
+    const length = shape.getTotalLength();
+    for (let i = 0; i < dotCount; i++) {
+      const point = shape.getPointAtLength(((i * 19) % dotCount + .5) / dotCount * length);
+      dots.push(svg('circle',{cx:point.x,cy:point.y,r:1.45,fill:compartment.colour}));
+    }
+  } else {
+    const box = shape.getBBox();
+    for (let attempt = 0; attempt < 1600 && dots.length < dotCount; attempt++) {
+      const x = box.x + random() * box.width;
+      const y = box.y + random() * box.height;
+      if (shape.isPointInFill(new DOMPoint(x,y))) {
+        dots.push(svg('circle',{cx:x,cy:y,r:1.35 + random() * .7,fill:compartment.colour}));
+      }
+    }
+  }
+  for (const dot of dots) dot.setAttribute('visibility','hidden');
+  group.append(...dots);
+  return dots;
+}
+
+const dotSets = compartments.map(makeDots);
+const dotCounts = compartments.map(() => 0);
+const injectionLine = $('iv-tube');
+const injectionLength = injectionLine.getTotalLength();
+
+let scale = 50;
+function graduate(drug) {
+  const target = 3 + drug.capacities.reduce((a,b)=>a+b,0);
+  scale = [10,50,100,500,1000,5000].find(n=>n>=target);
+  const marks = $('marks');
+  marks.replaceChildren();
+  for(let i=0;i<=20;i++){
+    const y=373-124*i/20;
+    marks.append(svg('path',{d:'M'+(i%4?94:84)+' '+y+' H103',stroke:'#35485c','stroke-width':i%4?1:1.6}));
+    if(i%4===0){
+      const tick=svg('text',{x:109,y:y+4});
+      tick.textContent=number.format(scale*i/20)+(i===20?' L':'');
+      marks.append(tick);
+    }
+  }
+}
+function level(v){
+  const h=124*v/scale;
+  $('liquid').setAttribute('height',h);
+  $('liquid').setAttribute('y',373-h);
+  $('surface').setAttribute('transform','translate(0 '+(373-h)+')');
+  $('surface').setAttribute('opacity',h>1?1:0);
+  $('litres').textContent=v ? litres(v) : '— L';
+  $('result').value=v ? litres(v) : '—';
+}
+const litres = v=>v.toLocaleString('en-NZ',{maximumFractionDigits:2})+' L';
+const cpText = v=>Number(v.toPrecision(6)).toString();
+
+function amountAt(time) {
+  const tissues = experiment.drug.capacities.map((capacity,i) => {
+    const {rate} = compartments[i+1];
+    // Normalised exponential approach reaches the assigned partition exactly at 30 model minutes.
+    const k = Math.max(1/rate, Math.log(experiment.equilibriumVolume/3)/23);
+    const progress = Math.expm1(-time*k) / Math.expm1(-duration*k);
+    return experiment.dose * capacity / experiment.equilibriumVolume * progress;
+  });
+  const plasma = experiment.dose - tissues.reduce((total,amount) => total+amount,0);
+  return [plasma,...tissues];
+}
+
+function measureAt(time) {
+  const amounts = amountAt(time);
+  const concentration = amounts[0] / compartments[0].volume;
+  return {amounts, concentration, volume:experiment.dose/concentration};
+}
+
+function formatted(value) {
+  if (value !== 0 && Math.abs(value) < .01) return value.toPrecision(3);
+  return number.format(value);
+}
+
+function updateFigure(amounts) {
+  for (const [i,compartment] of compartments.entries()) {
+    const fraction = amounts ? amounts[i]/experiment.dose : 0;
+    const density = Math.sqrt(fraction);
+    $('shade-'+compartment.id).setAttribute('opacity',density ? .12 + .74*density : 0);
+    const dots = dotSets[i];
+    const visible = Math.round(density*dots.length);
+    for (let j = Math.min(visible,dotCounts[i]); j < Math.max(visible,dotCounts[i]); j++) {
+      dots[j].setAttribute('visibility',j < visible ? 'visible' : 'hidden');
+    }
+    dotCounts[i] = visible;
+    $('amount-'+compartment.id).textContent = amounts ? (eliminating?nfmt(amounts[i]):formatted(amounts[i]))+' mg' : '—';
+  }
+}
+
+function updateChartGrid(maximum) {
+  const grid = $('chart-grid');
+  grid.replaceChildren();
+  for (let i=0; i<=4; i++) {
+    const y = 121 - 107*i/4;
+    grid.append(svg('path',{d:'M58 '+y+' H446',stroke:'#e1e9ed','stroke-width':1}));
+    const label = svg('text',{x:51,y:y+4,'text-anchor':'end','font-size':11,fill:'#506270'});
+    label.textContent = maximum ? formatted(maximum*i/4) : '–';
+    grid.append(label);
+  }
+  for (let i=0; i<=3; i++) {
+    const x = 58 + 388*i/3;
+    const label = svg('text',{x,y:139,'text-anchor':i===3 ? 'end' : 'middle','font-size':11,fill:'#506270'});
+    label.textContent = i*10;
+    grid.append(label);
+  }
+}
+
+function drawCurve(concentration) {
+  const maximum = experiment.dose/compartments[0].volume;
+  const x = time => 58 + time/duration*388;
+  const y = cp => 121 - cp/maximum*107;
+  const segments = Math.max(1,Math.ceil(modelTime*4));
+  const path = [];
+  for (let i=0; i<=segments; i++) {
+    const t = modelTime*i/segments;
+    path.push((i===0 ? 'M' : 'L')+x(t).toFixed(2)+' '+y(amountAt(t)[0]/compartments[0].volume).toFixed(2));
+  }
+  $('curve').setAttribute('d',path.join(' '));
+  $('point').setAttribute('cx',x(modelTime));
+  $('point').setAttribute('cy',y(concentration));
+  $('point').setAttribute('opacity',1);
+}
+
+let eliminating=false;
+const initialCaption=$('caption').textContent, initialNote=$('chartnote').textContent;
+const nfmt=n=>Number(n.toPrecision(4)).toString();
+function setupPhase(on){
+  eliminating=on;
+  $('halfbox').hidden=!on;
+  $('flow').setAttribute('display',on?'inline':'none');
+  $('liquid').setAttribute('opacity',1);
+  $('halfticks').replaceChildren();
+  $('caption').textContent=on?'The arrows show drug returning to plasma and leaving the body. The fading beaker holds the same volume at a lower concentration.':initialCaption;
+  $('timelabel').textContent=on?'Time in elimination':'Time after injection';
+  $('hint').textContent=on?'Drag to inspect any point or step forward one half-life.':'Drag the slider to revisit any point in the 30-minute model run.';
+  $('numerator').textContent=on?'Drug remaining':'IV dose delivered';
+  document.querySelector('.formula').textContent=on?'Vd = amount remaining ÷ plasma concentration':'Vd = IV dose delivered ÷ plasma concentration';
+  $('axisY').textContent=on?'Plasma (% of start)':'Plasma (mg/L)';
+  document.querySelector('.chart').setAttribute('aria-label',on?'Plasma concentration as a percentage of its initial equilibrated value over five half-lives':'Plasma concentration in mg/L over 30 model minutes');
+  $('axisTime').textContent='Time after injection (min)';
+  $('chartnote').textContent=initialNote;
+}
+function eliminate(){
+  if(!experiment)return;
+  stopAnimation();
+  setupPhase(true);
+  const e=experiment;
+  e.half=e.drug.half||Math.LN2*e.equilibriumVolume/5;
+  e.cl=Math.LN2*e.equilibriumVolume/e.half;
+  e.unit=e.half>=48?'days':'h';
+  e.interval=e.half/(e.unit==='days'?24:1);
+  e.initial=measureAt(duration);
+  ['returnEcf','returnLean','returnFat'].forEach((id,i)=>$(id).setAttribute('visibility',e.drug.capacities[i]?'visible':'hidden'));
+  $('halflabel').textContent=(e.drug.half?'Terminal half-life ≈ ':'Fixed-CL exercise · t½ = ')+nfmt(e.interval)+' '+e.unit;
+  $('math').textContent='t½ = 0.693 × Vd ÷ CL   ·   '+(e.drug.half?'Inferred':'Shared teaching')+' CL = '+nfmt(e.cl)+' L/h';
+  $('chartnote').textContent='100% = '+cpText(e.initial.concentration)+' mg/L at equilibrium. Each dot marks another half-life.';
+  $('axisTime').textContent='Time since elimination began ('+e.unit+')';
+  updateChartGrid(100);
+  const grid=$('chart-grid');
+  while(grid.childNodes.length>10)grid.lastChild.remove();
+  for(let i=0;i<=5;i++){
+    const x=58+388*i/5;
+    const label=svg('text',{x,y:139,'text-anchor':i===5?'end':'middle'});
+    label.textContent=nfmt(i*e.interval);
+    grid.append(label);
+  }
+  modelTime=0;
+  mode=motion.matches?'paused':'running';
+  render();
+  if(mode==='running')frameId=requestAnimationFrame(animate);
+}
+function renderElimination(){
+  const e=experiment, count=modelTime/6, f=2**(-count), left=e.dose*f, cp=e.initial.concentration*f;
+  const elapsed=nfmt(count*e.interval)+' '+e.unit;
+  $('phase').textContent=mode==='complete'?'Five half-lives elapsed':mode==='paused'?'Elimination paused':'Elimination in progress';
+  $('clock').textContent=elapsed;
+  $('time').setAttribute('aria-valuetext',elapsed);
+  $('next').disabled=count>=5;
+  $('remaining').textContent=Number((100*f).toFixed(3))+'% remaining · '+Number(count.toFixed(2))+' × t½';
+  $('loss').textContent='Starting dose '+formatted(e.dose)+' mg · Eliminated '+nfmt(e.dose-left)+' mg';
+  $('removed').textContent=nfmt(e.dose-left)+' mg';
+  Array.from($('steps').children).forEach((v,i)=>v.classList.toggle('done',i<=count));
+  const p=$('out').getPointAtLength($('out').getTotalLength()*((count*3)%1));
+  $('traveller').setAttribute('cx',p.x);$('traveller').setAttribute('cy',p.y);
+  $('traveller').setAttribute('opacity',count===5?0:Math.sqrt(f));
+  updateFigure(e.initial.amounts.map(a=>a*f));
+  level(left/cp);
+  $('liquid').setAttribute('opacity',.04+.96*f);
+  $('vd').value=litres(left/cp).slice(0,-2);
+  $('specific').textContent=(e.equilibriumVolume/weight).toFixed(3)+' L/kg for a 70 kg model adult';
+  $('total').value=cpText(left)+' mg';
+  $('cp').value=cpText(cp)+' mg/L';
+  $('interpret').textContent=(e.drug.half?'':'The shared clearance illustrates the effect of volume. This is not a clinical half-life. ')+'Amount and plasma concentration halve together, so the apparent volume stays constant.';
+  const x=t=>58+388*t/5,y=t=>121-107*2**(-t);
+  const path=[];
+  for(let i=0;i<=150;i++){const t=count*i/150;path.push((i?'L':'M')+x(t)+' '+y(t))}
+  $('curve').setAttribute('d',path.join(' '));
+  $('point').setAttribute('cx',x(count));$('point').setAttribute('cy',y(count));$('point').setAttribute('opacity',1);
+  const ticks=$('halfticks');ticks.replaceChildren();
+  for(let i=1;i<=count;i++){
+    ticks.append(svg('path',{d:'M'+x(i)+' 14V121',stroke:'#90bdb9','stroke-dasharray':'3 3'}));
+    ticks.append(svg('circle',{cx:x(i),cy:y(i),r:3.4,fill:'#006960'}));
+    const l=svg('text',{x:x(i),y:y(i)-10,'text-anchor':i===5?'end':'middle'});
+    l.textContent=(100*2**(-i))+'%';ticks.append(l);
+  }
+}
+function render() {
+  const active = mode === 'running' || mode === 'paused' || mode === 'complete';
+  const atEnd = mode === 'complete';
+  const distribution = $('time');
+  $('phase').textContent = {ready:'Ready to inject',injecting:'IV bolus entering',running:'Distribution in progress',paused:'Paused',complete:'Distribution equilibrated'}[mode];
+  $('drug').disabled = mode === 'injecting' || mode === 'running';
+  $('dose').disabled = $('drug').disabled;
+  $('start').disabled = mode === 'injecting' || mode === 'running';
+  $('pause').disabled = mode !== 'running' && mode !== 'paused';
+  $('pause').textContent = mode === 'paused' ? 'Play' : 'Pause';
+  $('reset').disabled = mode === 'ready';
+  distribution.disabled = !active;
+  distribution.value = Math.round(modelTime*10)/10;
+  $('clock').textContent = modelTime.toFixed(1)+' min';
+  distribution.setAttribute('aria-valuetext',modelTime.toFixed(1)+' model minutes');
+  $('record').disabled = (!atEnd && !eliminating) || experiment.recorded;
+  $('elim').disabled=!active || (eliminating && !atEnd);
+  $('elim').textContent=eliminating?(atEnd?'Replay elimination':'Eliminating'):active&&!atEnd?'Skip to elimination':'Eliminate';
+  if(eliminating)return renderElimination();
+
+  if (!active) {
+    updateFigure(null);
+    level(0);
+    $('vd').value = '—';
+    $('specific').textContent = 'For a 70 kg model adult';
+    $('total').value = '0 mg';
+    $('cp').value = '0 mg/L';
+    $('interpret').textContent = 'After the IV bolus mixes in plasma, follow the calculation as drug moves into other compartments.';
+    $('curve').removeAttribute('d');
+    $('point').setAttribute('opacity',0);
+    return;
+  }
+
+  const {amounts,concentration,volume} = measureAt(modelTime);
+  updateFigure(amounts);
+  level(volume);
+  $('vd').value = litres(volume).slice(0,-2);
+  $('specific').textContent = (volume/weight).toFixed(3)+' L/kg for a 70 kg model adult';
+  $('total').value = formatted(experiment.dose)+' mg';
+  $('cp').value = cpText(concentration)+' mg/L';
+  if (experiment.equilibriumVolume === compartments[0].volume) {
+    $('interpret').textContent = 'The dose stays in 3 L of plasma, so both plasma concentration and apparent volume stay constant.';
+  } else if (volume > 42 + 1e-8) {
+    $('interpret').textContent = 'To reach this plasma concentration by dilution alone would take more fluid than the model adult’s 42 L of body water.';
+  } else if (atEnd) {
+    $('interpret').textContent = 'At equilibrium, this much fluid would be needed to dilute the full dose to the measured plasma concentration.';
+  } else {
+    $('interpret').textContent = 'As drug leaves plasma, the denominator gets smaller. The apparent volume rises while the amount in the body stays constant.';
+  }
+  drawCurve(concentration);
+}
+
+function stopAnimation() {
+  if (frameId !== null) cancelAnimationFrame(frameId);
+  frameId = null;
+  lastTime = null;
+}
+
+function animate(timestamp) {
+  if (lastTime === null) lastTime = timestamp;
+  const elapsed = timestamp-lastTime;
+  lastTime = timestamp;
+  if (mode === 'injecting') {
+    injectionTime += elapsed;
+    const progress = Math.min(injectionTime/injectionMillis,1);
+    const point = injectionLine.getPointAtLength(injectionLength*progress);
+    $('iv-pulse').setAttribute('cx',point.x);
+    $('iv-pulse').setAttribute('cy',point.y);
+    $('iv-pulse').setAttribute('opacity',progress < 1 ? 1 : 0);
+    if (progress === 1) mode = 'running';
+  } else {
+    modelTime = Math.min(duration,modelTime+elapsed/1000*(eliminating?1.2:minutesPerSecond));
+    if (modelTime === duration) mode = 'complete';
+  }
+  render();
+  if (mode === 'injecting' || mode === 'running') frameId = requestAnimationFrame(animate);
+  else stopAnimation();
+}
+
+function resetTrial() {
+  setupPhase(false);
+  stopAnimation();
+  experiment = null;
+  mode = 'ready';
+  modelTime = 0;
+  injectionTime = 0;
+  $('iv-pulse').setAttribute('opacity',0);
+  $('status').textContent = '';
+  updateChartGrid();
+  render();
+}
+
+function selectDrug() {
+  const drug = drugs[Number($('drug').value)];
+  graduate(drug);
+  $('drug-note').textContent = drug.description;
+  resetTrial();
+}
+
+function startTrial() {
+  if (!$('dose').reportValidity()) return;
+  resetTrial();
+  const drug = drugs[Number($('drug').value)];
+  experiment = {
+    drug,
+    dose:$('dose').valueAsNumber,
+    equilibriumVolume:compartments[0].volume + drug.capacities.reduce((sum,capacity) => sum+capacity,0),
+    recorded:false
+  };
+  updateChartGrid(experiment.dose / compartments[0].volume);
+  mode = motion.matches ? 'paused' : 'injecting';
+  render();
+  if (mode === 'injecting') frameId = requestAnimationFrame(animate);
+}
+
+function toggleAnimation() {
+  if (mode === 'running') {
+    stopAnimation();
+    mode = 'paused';
+  } else if (mode === 'paused') {
+    mode = 'running';
+    frameId = requestAnimationFrame(animate);
+  }
+  render();
+}
+
+function seek() {
+  if (!experiment) return;
+  stopAnimation();
+  modelTime = Number($('time').value);
+  mode = modelTime === duration ? 'complete' : 'paused';
+  render();
+}
+
+function recordTrial() {
+  if ((!eliminating && mode !== 'complete') || experiment.recorded) return;
+  const {amounts,concentration,volume} = measureAt(duration);
+  const row = document.createElement('tr');
+  const values = [
+    experiment.drug.name, formatted(experiment.dose), cpText(concentration),
+    formatted(volume), (volume/weight).toFixed(3),
+    formatted(100*amounts[0]/experiment.dose)+'%'
+  ];
+  for (const value of values) {
+    const cell = document.createElement('td');
+    cell.textContent = value;
+    row.append(cell);
+  }
+  $('results').append(row);
+  const wrap = $('results-wrap');
+  wrap.hidden = false;
+  $('empty-note').hidden = true;
+  $('clear').disabled = false;
+  experiment.recorded = true;
+  trials++;
+  $('status').textContent = 'Trial '+trials+' added to the comparison table.';
+  render();
+}
+
+function clearTrials() {
+  $('results').replaceChildren();
+  $('results-wrap').hidden = true;
+  $('empty-note').hidden = false;
+  $('clear').disabled = true;
+  trials = 0;
+  if (experiment) experiment.recorded = false;
+  $('status').textContent = 'Comparison table cleared.';
+  render();
+}
+
+$('elim').addEventListener('click',eliminate);
+$('next').addEventListener('click',()=>{
+  $('time').value=Math.min(30,6*(Math.floor(modelTime/6)+1));
+  seek();
+});
+drugs.forEach((drug,index) => $('drug').add(new Option(drug.name,String(index))));
+$('drug').addEventListener('change',selectDrug);
+$('dose').addEventListener('input',resetTrial);
+$('start').addEventListener('click',startTrial);
+$('pause').addEventListener('click',toggleAnimation);
+$('reset').addEventListener('click',resetTrial);
+$('time').addEventListener('input',seek);
+$('record').addEventListener('click',recordTrial);
+$('clear').addEventListener('click',clearTrials);
+selectDrug();
+</script>
+<script>
+(()=>{
+const el=id=>document.getElementById(id), num=id=>Number(el(id).value);
+let t=0,run='ready',playing=false,frame=0,last=null;
+const fmt=v=>String(Number(v.toFixed(2))), CL=Math.LN2*5, target=12, mec=5, mtc=15;
+let choice='wstandard';
+function config(){
+ const v=num('wv'),tau=num('wi'),k=CL/v,r=Math.exp(-k*tau),ld=v*target,md=ld*(1-r);
+ const doses={wlow:md*Math.min(.5,3/(target*r)),wstandard:md,whigh:1.5*md};
+
+ return {v,tau,k,r,ld,md,L:ld*num('wl'),M:doses[choice],doses};
+}
+let stoppedAt=null;
+let furthest=0;
+function simulate(p,time,kind){
+ const {v,tau,k,L,M}=p, rows=[];
+ let c=0,peak=0,trough=null,onset=null,doa=0,tox=0,cleared=0;
+ const dosingTime=Math.min(time,stoppedAt??time);
+ const count=kind==='ready'?0:kind==='single'||kind==='loaded'?1:Math.floor(dosingTime/tau)+1;
+ for(let i=0;i<count;i++){
+   const a=i*tau;if(a>time)break;
+   const b=i+1<count?Math.min(time,a+tau):time;
+   const dose=i===0&&kind!=='only'?L:M;
+   if(i)trough=c;
+   peak=c+dose/v;
+   const above=level=>Math.min(b-a,Math.max(0,Math.log(peak/level)/k));
+   if(peak>=mec&&onset===null)onset=a;
+   const effective=above(mec),risk=above(mtc);
+   doa+=effective;tox+=risk;
+   rows.push({a,b,before:c,peak,effective,risk,dose});
+   c=peak*Math.exp(-k*(b-a));
+   cleared+=(peak-c)*v;
+ }
+ return {rows,c,peak,trough,onset,doa,tox,cleared};
+}
+function ongoing(){
+ return (run==='both'||run==='only') && stoppedAt===null;
+}
+function horizon(p){
+ if(ongoing())return Infinity;
+ return (stoppedAt??0)+Math.max(p.tau,4*Math.LN2/p.k);
+}
+function plot(p,z,end){
+ const left=48,right=785,base=248,top=28, ymax=Math.max(20,5*Math.ceil(Math.max(0,...z.rows.map(q=>q.peak))*1.09/5));
+ const start=run==='single'?0:Math.max(0,Math.floor(t/p.tau)-9)*p.tau;
+ if(run!=='single')end=start+11*p.tau;
+ const x=a=>left+(right-left)*(a-start)/(end-start),y=c=>base-(base-top)*c/ymax;
+ const line=(a,b,c,d,col,dash='')=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+col+'" stroke-dasharray="'+dash+'"/>';
+ const txt=(a,b,s,anchor='middle',col='#34485b')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'" fill="'+col+'">'+s+'</text>';
+ const rect=(a,b,w,h,col)=>'<rect x="'+a+'" y="'+b+'" width="'+w+'" height="'+h+'" fill="'+col+'"/>';
+ let g=rect(left,top,right-left,y(mtc)-top,'#fde7e5')+rect(left,y(mtc),right-left,y(mec)-y(mtc),'#ddf5ed')+rect(left,y(mec),right-left,base-y(mec),'#eef2f6');
+ g+=txt(left,17,'Plasma concentration (mg/L)','start');
+ const step=Math.max(1,Math.ceil((end-start)/12/p.tau))*p.tau;
+ for(let a=start;a<=end;a+=step)g+=line(x(a),top,x(a),base,'#cdd9df')+txt(x(a),266,fmt(a));
+ for(const c of [0,mec,mtc,ymax])g+=txt(left-8,y(c)+4,c,'end');
+ for(const [c,col,label] of [[mtc,'#a83331','MTC · toxicity risk'],[mec,'#006958','MEC · efficacy']]){
+ g+=line(left,y(c),right,y(c),col,'5 4')+txt(right-6,y(c)-5,label,'end',col);
+ }
+ g+=line(left,base,right,base,'#82919a')+txt(415,331,'Time after first IV dose (h)');
+ for(const q of z.rows){
+   if(q.b<start||q.a>=end)continue;
+   let {a,b,before,peak,effective,risk}=q;
+   if(a<start){
+    if(b===start)continue;
+    const skipped=start-a;
+    peak*=Math.exp(-p.k*skipped);
+    before=peak;
+    effective=Math.max(0,effective-skipped);
+    risk=Math.max(0,risk-skipped);
+    a=start;
+   }
+   let d='M'+x(a)+' '+y(before)+' V'+y(peak);
+   const n=Math.max(1,Math.ceil((b-a)*5));
+   for(let j=1;j<=n;j++){const h=(b-a)*j/n;d+=' L'+x(a+h)+' '+y(peak*Math.exp(-p.k*h))}
+   g+='<path d="'+d+'" stroke="#563582" fill="none" stroke-width="2.8"/>';
+   g+='<circle cx="'+x(a)+'" cy="'+y(peak)+'" r="3.3" fill="#563582"/>';
+   g+=rect(x(a),282,x(a+effective)-x(a),7,'#00776b')+rect(x(a),292,x(a+risk)-x(a),5,'#ba3935');
+ }
+ if(z.onset!==null&&z.onset>=start)g+=txt(x(z.onset)+4,279,'↓ OOA','start','#006960');
+ g+=txt(left,313,'DOA  '+fmt(z.doa)+' h at or above MEC','start','#006960')+txt(right,313,fmt(z.tox)+' h at toxicity risk','end','#a83331');
+ if(z.rows.length)g+=line(x(t),top,x(t),base,'#604389','2 4')+'<circle cx="'+x(t)+'" cy="'+y(z.c)+'" r="5" fill="#563582" stroke="white" stroke-width="2"/>';
+ el('wgraph').innerHTML=g;
+}
+function draw(){
+ const p=config(),{v,k,tau,r,ld,md,L,M}=p,end=horizon(p),z=simulate(p,t,run);
+ const loaded=run==='loaded',ready=run==='ready',idle=loaded||ready,done=t>=end;
+ const ss=M/v/(1-r);
+ el('wvol').textContent='Vd = '+v+' L';
+ el('wshade').setAttribute('opacity',1-Math.exp(-z.c/11));
+ el('wcp').textContent=fmt(z.c)+' mg/L   ·   '+fmt(t)+' h';
+ const state=el('wstate'),high=z.c>=mtc,low=z.c<mec;
+ state.textContent=ready?'Ready':high?'Toxicity risk':low?'Below effective concentration':'Within therapeutic window';
+ state.style.background=high?'#fde7e5':low?'#edf1f5':'#ddf5ed';
+ state.style.color=high?'#982425':low?'#405162':'#006960';
+ for(const id of Object.keys(p.doses)){
+   const btn=el(id);
+   btn.setAttribute('aria-pressed',id===choice);
+   btn.querySelector('b').textContent=fmt(p.doses[id])+' mg every '+tau+' h';
+ }
+ el('wplan').textContent='Hypothetical IV drug   ·   Target peak 12 mg/L   ·   Half-life '+fmt(Math.LN2/k)+' h   ·   Predicted trough '+fmt(ss*r)+' mg/L   ·   Peak '+fmt(ss)+' mg/L'+(choice==='wstandard'&&ss*r<mec?'   ·   This interval is too long to maintain efficacy at the target peak. Try '+fmt(Math.LN2/k)+' h.':'');
+ el('wgive').textContent='1. Give '+fmt(L)+' mg loading dose';
+ el('wgive').disabled=!ready;
+ el('wstart').textContent='2. Start maintenance';
+ el('wstart').disabled=!loaded;
+ el('wskip').disabled=!ready;
+ el('wplay').disabled=ready;
+ el('wplay').textContent=idle?'Loading dose only':done?'Replay':playing?'Pause':'Resume';
+ el('wseek').disabled=idle;furthest=Math.max(furthest,t);
+ el('wseek').max=ongoing()?Math.max(11*tau,furthest,t+tau):end;
+ el('wend').hidden=!ongoing();el('wseek').value=t;
+ el('wseeklabel').textContent='Time  '+fmt(t)+(ongoing()?' h · continuous dosing':' / '+fmt(end)+' h');
+ const n=z.rows.length;
+ let message='Dosing stopped. Watch the concentration fall as elimination continues.';
+ if(ready)message='Give the loading dose, then start the selected schedule. Changing settings starts a fresh trial.';
+ else if(loaded)message='Start maintenance to repeat the dose every '+tau+' h, or choose Loading dose only.';
+ else if(done)message='Trial complete. Replay or reset to try a different schedule.';
+ else if(run==='single')message='Single IV bolus. Watch for the downward crossing of the MEC.';
+ else if(ongoing() || n*tau<=stoppedAt)message='Dose '+n+' given. Next injection at '+(n*tau)+' h.'+(ongoing()?' Select Stop dosing to watch washout.':'');
+ el('wmsg').textContent=message;
+ const items=[['Onset (OOA)',z.onset===null?'—':fmt(z.onset)+' h'],['In window',fmt(z.doa-z.tox)+' h'],['Latest Cmax',n?fmt(z.peak)+' mg/L':'—'],['Last trough',z.trough===null?'—':fmt(z.trough)+' mg/L'],['In body',fmt(z.c*v)+' mg']];
+ if(n>1){
+  const lost=(z.rows[n-2].peak-z.trough)*v;
+  const diff=M-lost;
+  items.push(['Last interval',fmt(lost)+' mg lost · '+fmt(M)+' mg given · '+(Math.abs(diff)<.005?'in balance':(diff>0?'+':'')+fmt(diff)+' mg net')]);
+ }
+ el('wstats').innerHTML=items.map(([s,f])=>'<span>'+s+' <b>'+f+'</b></span>').join('');
+ el('wmaths').innerHTML='<p><b>Loading dose</b> = target peak × Vd = 12 mg/L × '+v+' L = <b>'+fmt(ld)+' mg</b>.</p><p><b>Maintenance dose</b> = loading dose × fraction lost in '+tau+' h = '+fmt(ld)+' mg × '+fmt(100*(1-r))+'% ≈ <b>'+fmt(md)+' mg</b>. At the target peak, '+fmt(ld*r)+' mg remains just before the next injection.</p><p>With the selected maintenance dose of '+fmt(M)+' mg every '+tau+' h, the predicted steady-state trough is <b>'+fmt(ss*r)+' mg/L</b>, the peak is <b>'+fmt(ss)+' mg/L</b> and the average is <b>'+fmt(M/(CL*tau))+' mg/L</b>.</p>';
+ plot(p,z,end);
+}
+function stop(){cancelAnimationFrame(frame);playing=false;last=null}
+function tick(now){
+ if(!playing)return;
+ const p=config(),end=horizon(p);
+ if(last!==null)t=Math.min(end,t+Math.min(150,now-last)*num('ws')*p.tau/3000);
+ last=now;
+ if(t>=end)stop();else frame=requestAnimationFrame(tick);
+ draw();
+}
+function play(){stop();playing=true;frame=requestAnimationFrame(tick);draw()}
+function reset(){
+ stop();
+ run='ready';
+ stoppedAt=null;
+ furthest=0;
+ t=0;
+ draw();
+}
+el('wend').onclick=()=>{
+ stoppedAt=t;
+ play();
+};
+el('wgive').onclick=()=>{run='loaded';draw()};
+el('wstart').onclick=()=>{run='both';play()};
+el('wskip').onclick=()=>{run='only';play()};
+el('wr').onclick=reset;
+el('wplay').onclick=()=>{
+ if(playing){stop();draw();return}
+ if(run==='loaded')run='single';
+ if(t>=horizon(config()))t=0;
+ play();
+};
+el('wseek').oninput=()=>{stop();t=num('wseek');draw()};
+for(const id of ['wv','wi','wl'])el(id).onchange=reset;
+for(const id of ['wlow','wstandard','whigh'])el(id).onclick=()=>{
+ if(choice===id)return;
+ choice=id;
+ if(run==='loaded')draw();else reset();
+};
+function tab(w){
+ if(w && mode==='running')toggleAnimation();
+ if(w && mode==='injecting')resetTrial();
+ if(!w){stop();draw()}
+ el('oldLab').hidden=w;el('windowLab').hidden=!w;
+ el('tabW').setAttribute('aria-pressed',w);el('tabD').setAttribute('aria-pressed',!w);
+}
+el('tabW').onclick=()=>tab(true);el('tabD').onclick=()=>tab(false);
+reset();
+})();
+</script><footer class="sim-footer">This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.</footer>
+</body>
+</html>

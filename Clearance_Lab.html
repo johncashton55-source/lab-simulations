@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en-NZ"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clearance and steady state | Pharmacokinetics practical</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f7;color:#183349;font:16px/1.45 system-ui,sans-serif;--green:#006d65;--purple:#643596;--line:#d8e3e8}
+main{max-width:1330px;margin:auto;padding:22px}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3.4vw,41px);letter-spacing:-.045em}h2{font-size:19px;letter-spacing:-.025em}h3{font-size:16px}p{margin:6px 0}.muted,small{color:#4a6474}small{font-size:13px}header,.row,.spread{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.spread{justify-content:space-between}.panel,details{padding:17px 19px;background:white;border:1px solid var(--line);border-radius:16px;min-width:0}details{margin-top:13px}summary,button,select{cursor:pointer;font-weight:650}button,select{font:600 14px system-ui;background:white;color:inherit;border:1px solid #b8cad2;border-radius:8px;padding:9px 12px;max-width:100%}button:hover{background:#eaf5f3}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #d7963c}#play{color:white;background:var(--green);min-width:115px}#settings{margin:14px 0;display:flex;gap:12px;flex-wrap:wrap;align-items:end}label{font-size:13px;font-weight:650}select{display:block;margin-top:4px}#time{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}#practice{background:#e3f2ef;padding:10px 13px;border-radius:10px;color:#134f4a;margin:10px 0;font-size:15px}.grid{display:grid;grid-template-columns: .92fr 1.25fr;gap:14px}
+svg{display:block;width:100%;font:14px system-ui;fill:#244559}#body{max-height:335px}#curve{margin:9px 0}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0}.metrics div{background:#f1f6f8;border-radius:9px;padding:9px 12px;font-size:13px}.metrics b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.purple{color:var(--purple)}.green{color:var(--green)}.orange{color:#a74c1e}
+#math,#meaning{border-radius:9px;padding:10px 12px;background:#f3effa;margin:10px 0;font-size:15px}
+#meaning{background:#e9f5f3}#balance{margin-top:14px}.meter{display:grid;grid-template-columns:130px 1fr 110px;align-items:center;gap:10px;margin-top:10px;font-size:14px}.track{background:#eef2f5;border-radius:5px;height:17px;overflow:hidden}.track div{height:100%;width:0;background:#643596}#barout{background:#00776d}.meter strong{text-align:right}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#edf3f5}.hint{border-left:3px solid var(--green);padding-left:12px;font-size:15px;margin-top:13px}#controls{margin-left:auto}li{padding:4px 0}#feedback{font-weight:650;margin-top:10px}#footer{margin:15px 0}
+@media(max-width:920px){.grid{grid-template-columns:1fr}main{padding:12px}#controls{margin-left:0}.panel{padding:13px}#curve{min-width:510px}}@media(max-width:500px){.meter{grid-template-columns:86px 1fr 85px;font-size:13px}button,select{padding:8px}.metrics b{font-size:17px}#body{min-width:375px}}@media print{button{display:none}.grid{display:block}section{break-inside:avoid}body{background:white}}
+[hidden]{display:none!important}
+.grid.paired{grid-template-columns:1fr 1fr}
+.paired #bodyPanel{order:3;grid-column:1/-1}
+.paired #bodyPanel .scroll{float:left;width:47%}
+#workedSlope{background:#e7f5ee;border-left:3px solid #00744e;padding:10px;margin-top:10px}
+#ratesPanel p{font-size:15px}
+@media(max-width:920px){.grid.paired{grid-template-columns:1fr}.paired #bodyPanel .scroll{float:none;width:100%}#ratesGraph{min-width:490px}}
+
+/* Added on import: site chrome (menu return link and disclaimer footer). */
+.top-nav{background:#0f172a;padding:0.75rem 1.5rem;border-bottom:1px solid rgba(255,255,255,0.1)}
+.return-btn{display:inline-flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,0.12);color:#f8fafc;text-decoration:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:0.88rem;font-weight:600;padding:0.45rem 0.9rem;border-radius:6px;transition:background 0.2s ease}
+.return-btn:hover{background:rgba(255,255,255,0.22)}
+.sim-footer{text-align:center;padding:1.5rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:0.8rem;line-height:1.6;color:#64748b;border-top:1px solid #e2e8f0;background:#f1f5f9;margin-top:2rem}</style>
+<nav class="top-nav"><a href="index.html" class="return-btn">&larr; Return to Lab Simulations Menu</a></nav>
+<main>
+<header><h1>Clearance and steady state</h1><div id="time">0 h 00 min</div></header>
+<p class="muted">If we keep giving the same dose, why does the amount in the body eventually stop accumulating?</p>
+<section id="settings" class="panel">
+<label>Administration<select id="mode"><option value="bolus">Repeated IV doses</option><option value="infusion">Continuous infusion</option></select></label>
+<label id="doseLabel"><span id="doseTitle">Dose (mg)</span><select id="dose"><option>60</option><option>120</option><option>180</option><option selected>240</option><option>300</option><option>360</option><option>480</option></select></label>
+<label>Interval (h)<select id="interval"><option>4</option><option>6</option><option selected>8</option></select></label>
+<label>Clearance (L/h)<select id="clearance"><option>1.25</option><option>2.5</option><option>3.75</option><option selected>5</option></select></label>
+<label>Vd (L)<select id="volume"><option>20</option><option selected>40</option><option>80</option></select></label>
+<label>Playback<select id="speed"><option value=".5">0.5 h/s</option><option value="1" selected>1 h/s</option><option value="3">3 h/s</option><option value="8">8 h/s</option></select></label>
+<div id="controls" class="row"><button id="play">Start dosing</button><button id="restart">Restart run</button><button id="reset">Defaults</button></div>
+</section>
+<div class="spread"><div class="row"><button id="hour">Step 1 hour</button><button id="next">Finish interval</button><button id="jump">Run to balance</button></div><div class="row"><button id="halve">Halve clearance</button><button id="adjust">Match original target</button><button id="cease">Stop dosing</button></div></div>
+<div id="practice" role="status"></div>
+<div class="row" style="margin-bottom:12px"><button id="showBody" aria-pressed="true">Body and clearance beaker</button><button id="showRates" aria-pressed="false">Next step · Find steady state</button></div>
+<div class="grid" id="visuals">
+<section class="panel" id="ratesPanel" hidden>
+<div class="spread"><h2>Where do the rates meet?</h2><button id="infuse">Start fresh infusion</button></div>
+<div class="scroll"><svg id="ratesGraph" viewBox="0 0 655 314" role="img" aria-label="Elimination and input rates against plasma concentration. The green slope is clearance."></svg></div>
+<small><span class="orange">● Current concentration</span>　○ Predicted equilibrium　<span style="color:#2362b0" id="avgKey"></span></small>
+<div class="metrics"><div class="purple"><span id="inputName"></span><b id="inputRate"></b></div><div class="green">Elimination now<b id="outputRate"></b></div></div>
+<p id="rateStory"></p>
+<h3 style="margin-top:14px;color:#00744e">Why the green line slopes upwards</h3>
+<p id="rise"></p>
+<div id="workedSlope"></div>
+<details><summary>How to read the intersection</summary>
+<p>Read both rates in mg/h on identical scales. The purple line is horizontal because the prescribed input is independent of plasma concentration. The green line rises from zero because elimination rate = CL × Cp.</p>
+<p>At the intersection, input = CL × Css. Divide the input rate by clearance to find Css. With intermittent doses, use dose ÷ interval for input and the mean concentration over a complete dosing interval. Balance then holds across the whole interval.</p>
+<p>Try a fresh infusion. Run to balance and halve clearance. The green line becomes shallower. The orange dot drops vertically at first because the body still holds the same amount of drug. Watch it climb towards the new intersection. Then match the original target.</p></details>
+</section>
+<section class="panel" id="bodyPanel">
+
+<div class="spread"><h2>Where does the dose go?</h2><small id="period"></small></div>
+<div class="scroll"><svg id="body" viewBox="0 0 500 336" role="img" aria-label="Body colour follows concentration. Beaker level falls with equivalent plasma volume cleared.">
+<defs>
+<path id="outline" d="M218 79 C217 73 217 70 216 66 C208 59 203 49 203 37 C203 20 215 7 234 7 C253 7 265 20 265 37 C265 49 260 59 252 66 L250 79 C262 84 277 85 287 93 Q299 103 303 119 L315 166 L335 210 Q341 223 335 230 Q327 236 320 225 L295 184 L277 142 Q274 174 279 200 Q286 218 284 243 L276 297 L268 367 L277 388 Q279 396 269 397 L248 397 Q240 396 241 388 L243 367 L241 301 L234 245 L227 301 L225 367 L227 388 Q228 396 220 397 L199 397 Q189 396 191 388 L200 367 L192 297 L184 243 Q182 218 189 200 Q194 174 191 142 L173 184 L148 225 Q141 236 133 230 Q127 223 133 210 L153 166 L165 119 Q169 103 181 93 C191 85 206 84 218 79 Z"/>
+<linearGradient id="water" x1="0" x2="1"><stop stop-color="#65bfb4"/><stop offset=".35" stop-color="#ade5da"/><stop offset="1" stop-color="#5ab4ad"/></linearGradient>
+<clipPath id="jar"><rect x="292" y="55" width="129" height="235" rx="8"/></clipPath>
+</defs>
+<g text-anchor="middle" font-weight="650"><text x="110" y="22">Drug in the body</text><text x="360" y="22">Clearance beaker</text></g>
+<g transform="translate(-32,37) scale(.61)">
+<use href="#outline" fill="#faf9ff" stroke="#725d8b" stroke-width="2.5"/>
+<use id="shade" href="#outline" fill="#350074"/>
+<g id="vascular" stroke="#522483" fill="none" stroke-width="4" stroke-linecap="round"><path id="vessels" d="M234 48 L234 223 M140 222 Q165 184 180 132 Q186 113 211 107 L234 103 Q252 105 257 107 Q282 113 288 132 Q303 184 328 222 M234 223 Q218 232 213 266 Q207 308 210 366 L204 388 M234 223 Q250 232 255 266 Q261 308 258 366 L264 388 M234 177 Q219 177 212 170 M234 177 Q249 177 256 170"/></g>
+</g>
+<path d="M184 171H268m-9 -6 9 6 -9 6" fill="none" stroke="#00786e" stroke-width="2"/>
+<text id="clText" x="229" y="157" font-weight="700" text-anchor="middle" fill="#006d65"/>
+<path d="M277 43 H424 Q421 47 421 54 V282 Q421 290 413 290 H300 Q292 290 292 282 V60 Q292 50 277 43Z" fill="#f2f7f9" stroke="#507584" stroke-width="2"/>
+<g clip-path="url(#jar)"><rect id="liquid" fill="url(#water)" x="292" width="129"/><path d="M303 56 V286" stroke="white" opacity=".62" stroke-width="5"/></g>
+<g id="marks"></g>
+<path id="meniscus" d="M293 0 H420" stroke="#005e58" stroke-width="3"/>
+<g text-anchor="middle" font-size="18" font-weight="700"><text id="bodyValue" x="110" y="310" fill="#643596"/><text id="litres" x="360" y="310" fill="#006d65"/></g>
+<g text-anchor="middle" font-size="13"><text x="110" y="330">remaining</text><text x="360" y="330">cleared this interval</text></g></svg></div>
+<div class="metrics"><div>Plasma concentration<b id="cp" class="purple"></b></div><div>Elimination now<b id="rate" class="green"></b></div></div>
+<div id="math"></div><p class="hint" id="hourResult"></p>
+<small>Each dotted step marks one hour. The scale counts litres down from the top. The beaker resets each interval. It measures equivalent plasma volume cleared. Actual plasma volume and Vd stay constant.</small>
+</section>
+<section class="panel">
+<div class="spread"><h2>Plasma concentration</h2><strong class="purple" id="doseCount"></strong></div>
+<div class="scroll"><svg id="curve" viewBox="0 0 665 290" role="img" aria-label="Plasma concentration against time"></svg></div>
+<small><span class="purple">━ Plasma concentration</span>　<span class="green">┄ Predicted mean at steady state</span>　<span class="orange">┆ Setting change</span></small>
+<div id="meaning"></div>
+<div class="metrics"><div id="peakBox">Predicted peak<b id="peak"></b></div><div id="troughBox">Predicted trough<b id="trough"></b></div></div>
+<div class="spread"><small id="half"></small><small id="total"></small></div>
+</section></div>
+<section class="panel" id="balance">
+<div class="spread"><h2>Input and output</h2><strong id="status"></strong></div>
+<p id="barCaption" class="muted"></p>
+<div class="meter"><span>Input</span><div class="track"><div id="barin"></div></div><strong id="inVal"></strong></div>
+<div class="meter"><span>Elimination</span><div class="track"><div id="barout"></div></div><strong id="outVal"></strong></div>
+<div id="feedback"></div><p id="current"></p>
+<div class="scroll"><table><thead><tr><th>Hours</th><th>Input (mg)</th><th>Eliminated (mg)</th><th>Net (mg)</th><th>Mean input (mg/h)</th><th>Mean output (mg/h)</th><th>Mean Cp (mg/L)</th></tr></thead><tbody id="records"></tbody></table></div>
+</section>
+<details><summary>Follow one litre through the calculation</summary><p>Imagine removing all the drug from one litre of plasma at the current concentration. At 6 mg/L that would remove 6 mg. Clearing the equivalent of five litres per hour gives an instantaneous rate of 30 mg/h.</p>
+<p>Between boluses the concentration falls. Each successive litre therefore accounts for less drug. The amount eliminated during an hour is the integral of clearance × concentration over that hour. With constant clearance this equals the volume cleared × the mean concentration during that hour.</p>
+<div class="scroll"><table><thead><tr><th>Last complete hours</th><th>Cleared (L)</th><th>Mean Cp (mg/L)</th><th>Eliminated (mg)</th></tr></thead><tbody id="hourly"></tbody></table></div></details>
+<details><summary>Try three experiments</summary><ol>
+<li>With the default settings, press <b>Step 1 hour</b> twice. Compare the hourly results above. Why do the same five litres account for different amounts of drug?</li>
+<li>Press <b>Run to balance</b>. Compare the dose with the amount eliminated over eight hours. Now halve clearance. Predict the new average concentration before running to balance again. Use <b>Match original target</b> to recover the original mean.</li>
+<li>Choose Defaults and switch to continuous infusion. Each hour delivers 30 mg. Watch the elimination rate catch up with the input. Compare the final concentration with the average for repeated doses.</li></ol></details>
+<details><summary>Model and equations</summary>
+<p>One well-mixed compartment, instant IV distribution and first-order elimination. The hypothetical drug starts at zero. Drug amount A = Vd × Cp. Clearance CL has units of L/h. The rate constant k = CL / Vd and half-life = ln(2) / k.</p>
+<p>For each time segment, A(t) = A(0)e<sup>−kt</sup> + (R/k)(1 − e<sup>−kt</sup>), where R is the infusion rate. A bolus adds its dose instantly. Output follows from conservation of mass. Body shading follows a fixed high-contrast scale with half intensity at 6 mg/L. The beaker tracks the integral of clearance over time.</p>
+<p>At steady state, mean Cp = (dose / interval) / CL. Repeated bolus peak = (dose / Vd) / (1 − e<sup>−kτ</sup>), trough = peak × e<sup>−kτ</sup>. Infusion gives a constant concentration at equilibrium. The lab calls a cycle balanced when its net change is within 1% of input under stable settings.</p>
+<p>Administration, Vd and interval are fixed during a run. Restart the run to change them. Clearance changes immediately. A changed bolus dose applies to the next injection. Infusion changes take effect immediately. The table shows the latest six completed intervals.</p></details>
+<p id="footer" class="muted">Hypothetical IV drug · Teaching model</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),num=id=>Number($(id).value);
+const fmt=(x,n=2)=>Number(x.toFixed(n)).toLocaleString('en-NZ',{maximumFractionDigits:n});
+const write=(id,value)=>$(id).textContent=value;
+const signed=x=>(x>0?'+':'')+fmt(x);
+const infusion=()=>$('mode').value==='infusion';
+let time,amount,input,initialMean,cycle,hour,cycles,hours,points,events,count,stopped,started,running,lastFrame,frame;
+function settings(){
+ const tau=num('interval'),cl=num('clearance'),v=num('volume'),dose=stopped?0:num('dose');
+ const rate=dose/tau,k=cl/v,mean=rate/cl;
+ const peak=infusion()?mean:dose/v/(-Math.expm1(-k*tau));
+ return {tau,cl,v,dose,rate,k,mean,peak,trough:infusion()?mean:peak*Math.exp(-k*tau)};
+}
+function period(){
+ return {start:time,initial:amount,added:0,volume:0,area:0,changed:false,marks:[]};
+}
+function pause(){
+ running=false;cancelAnimationFrame(frame);lastFrame=null;
+}
+function reset(){
+ pause();time=amount=input=count=0;stopped=started=false;
+ cycles=[];hours=[];events=[];points=[[0,0]];cycle=period();hour=period();
+ initialMean=settings().mean;draw();
+}
+function point(){
+ const concentration=amount/num('volume');
+ const previous=points.at(-1);
+ if(previous[0]!==time||previous[1]!==concentration)points.push([time,concentration]);
+}
+function add(mg){
+ amount+=mg;input+=mg;cycle.added+=mg;hour.added+=mg;
+}
+function begin(){
+ if(started)return;
+ started=true;
+ if(!infusion()&&!stopped){add(num('dose'));count++;point()}
+}
+function result(p){
+ const duration=time-p.start;
+ const net=amount-p.initial;
+ return {...p,end:time,net,loss:p.added-net,average:duration?p.area/duration:0};
+}
+function advance(duration){
+ const p=settings();
+ const target=Math.round((time+duration)*1e8)/1e8;
+ while(time<target){
+  // Leave the completed beaker visible until the next interval begins.
+  if(time===cycle.start+p.tau){cycle=period();started=false}
+  if(time===hour.start+1)hour=period();
+  begin();
+  const end=Math.min(target,hour.start+1,time+.125);
+  const dt=end-time;
+  const delivered=infusion()?p.rate*dt:0;
+  const lossFactor=-Math.expm1(-p.k*dt);
+  const original=amount;
+  add(delivered);
+  amount=original*(1-lossFactor)+(infusion()?p.rate/p.k*lossFactor:0);
+  const loss=original+delivered-amount;
+  for(const record of [cycle,hour]){
+   record.volume+=p.cl*dt;
+   record.area+=loss/p.cl;
+  }
+  time=end;point();
+  if(time===hour.start+1){
+   hours.push(result(hour));cycle.marks.push(cycle.volume);
+   if(hours.length>8)hours.shift();
+  }
+  if(time===cycle.start+p.tau){
+   cycles.push(result(cycle));if(cycles.length>6)cycles.shift();
+  }
+ }
+ const cutoff=time-12*p.tau;
+ if(points.length>1600)points=points.filter(q=>q[0]>=cutoff);
+ events=events.filter(e=>e>=cutoff);
+}
+function balanced(row){
+ return row&&row.added>0&&!row.changed&&Math.abs(row.net)<=row.added*.01;
+}
+function tick(now){
+ if(!running)return;
+ if(lastFrame!==null)advance(Math.min(100,now-lastFrame)*num('speed')/1000);
+ lastFrame=now;draw();frame=requestAnimationFrame(tick);
+}
+function play(){
+ if(running){pause();draw();return}
+ if(!time)begin();
+ running=true;lastFrame=null;draw();frame=requestAnimationFrame(tick);
+}
+function step(byHour){
+ pause();
+ const width=byHour?1:num('interval');
+ advance(width-time%width);draw();
+}
+function jump(){
+ if(stopped)return;
+ pause();
+ const tau=num('interval');
+ do{advance(tau-time%tau)}while(!balanced(cycles.at(-1)));
+ draw();
+}
+function beaker(p){
+ const cp=amount/p.v;
+ // Use a fixed, high-contrast scale so equal concentrations retain equal shading.
+ const intensity=cp**2.25/(cp**2.25+6**2.25);
+ $('shade').setAttribute('opacity',intensity);
+ $('vascular').setAttribute('opacity',.1+.8*(1-Math.exp(-cp/7)));
+ write('bodyValue',fmt(amount,1)+' mg');
+ write('clText',fmt(p.cl)+' L/h');
+ write('litres',fmt(cycle.volume)+' L');
+ const y=litres=>56+litres*5.85;
+ const surface=y(cycle.volume);
+ $('liquid').setAttribute('y',surface);
+ $('liquid').setAttribute('height',Math.max(0,290-surface));
+ $('meniscus').setAttribute('transform','translate(0 '+surface+')');
+ let lines='';
+ for(let litres=0;litres<=40;litres+=5){
+  lines+='<path d="M410 '+y(litres)+'H425" stroke="#375668"/><text x="431" y="'+(y(litres)+5)+'">'+litres+' L</text>';
+ }
+ const elapsed=time-cycle.start;
+ for(let h=0;h<=p.tau;h++){
+  const volume=h===0?0:cycle.marks[h-1]??cycle.volume+(h-elapsed)*p.cl;
+  lines+='<path d="M292 '+y(volume)+'H420" stroke="#264b5a" stroke-width="1.5" stroke-dasharray="2 4"/>';
+ }
+ $('marks').innerHTML=lines;
+ const recent=hours.at(-1);
+ write('hourResult',recent
+  ?'Hour '+recent.end+' · '+fmt(recent.volume)+' L cleared × '+fmt(recent.average)+' mg/L mean concentration ≈ '+fmt(recent.loss)+' mg removed.'
+  :'Step one hour to see how many milligrams the cleared volume accounts for.');
+ write('period',fmt(cycle.start)+'–'+fmt(cycle.start+p.tau)+' h');
+ write('cp',fmt(cp)+' mg/L');write('rate',fmt(p.cl*cp)+' mg/h');
+ $('math').innerHTML='<b>Elimination rate = CL × Cp</b><br>'+fmt(p.cl)+' L/h × '+fmt(cp)+' mg/L ≈ '+fmt(p.cl*cp)+' mg/h';
+}
+function plot(p){
+ const start=Math.max(0,Math.floor(time/p.tau)-8)*p.tau;
+ const end=start+10*p.tau;
+ const visible=points.filter(q=>q[0]>=start);
+ const max=Math.max(p.mean,...visible.map(q=>q[1]),6);
+ const increment=Math.max(2,Math.ceil(max*1.12/4));
+ const X=t=>50+590*(t-start)/(end-start),Y=c=>236-204*c/(4*increment);
+ const label=(x,y,s,anchor='middle',colour='#345569')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+colour+'">'+s+'</text>';
+ const line=(a,b,c,d,col,dash='')=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+col+'" stroke-dasharray="'+dash+'"/>';
+ let chart=label(50,17,'Concentration (mg/L)','start')+label(345,284,'Time (h)');
+ for(let j=0;j<=4;j++){
+  const y=Y(j*increment);
+  chart+=line(50,y,640,y,'#d9e4e9')+label(41,y+5,j*increment,'end');
+ }
+ for(let h=start;h<=end;h+=p.tau){
+  chart+=line(X(h),32,X(h),236,'#e5ecef')+label(X(h),256,h);
+ }
+ if(!stopped){
+  chart+=line(50,Y(p.mean),640,Y(p.mean),'#007970','6 4');
+  chart+=label(639,Y(p.mean)-6,'Mean '+fmt(p.mean),'end','#006d65');
+ }
+ for(const e of events)if(e>=start)chart+=line(X(e),25,X(e),236,'#c05b20','4 3');
+ chart+='<polyline stroke="#643596" stroke-width="3" fill="none" stroke-linejoin="round" points="'+visible.map(([t,v])=>X(t).toFixed(2)+','+Y(v).toFixed(2)).join(' ')+'"/>';
+ chart+='<circle r="5.5" cx="'+X(time)+'" cy="'+Y(amount/p.v)+'" fill="#643596" stroke="white" stroke-width="2"/>';
+ $('curve').innerHTML=chart;
+}
+function balance(p){
+ const prev=cycles.at(-1),current=result(cycle);
+ const direct=infusion();
+ const a=direct?p.rate:prev?prev.added/p.tau:current.added/p.tau;
+ const b=direct?p.cl*amount/p.v:prev?prev.loss/p.tau:current.loss/p.tau;
+ const max=Math.max(a,b,settings().rate*1.4,1);
+ $('barin').style.width=100*a/max+'%';
+ $('barout').style.width=100*b/max+'%';
+ write('inVal',fmt(a)+' mg/h');write('outVal',fmt(b)+' mg/h');
+ write('barCaption',direct?'Instantaneous rates during infusion and washout.':prev?'Average rates for the last complete interval, '+prev.start+'–'+prev.end+' h.':'First interval · amounts given and eliminated so far, each divided by the full '+p.tau+' h.');
+ const match=direct?Math.abs(a-b)<=a*.01:balanced(prev);
+ const ready=started||time>0;
+ write('status',!ready?'Waiting for first dose':stopped?'Washout':!direct&&(!prev||events.some(e=>e>=prev.end))?'Measuring interval':match?'Within 1% of balance':a>b?'Accumulating':'Losing drug');
+ write('feedback',direct?'Net rate now = '+signed(a-b)+' mg/h.':prev?'Last interval · '+fmt(prev.added)+' mg in − '+fmt(prev.loss)+' mg out = '+signed(prev.net)+' mg change.':'Watch the eliminated amount grow towards the dose.');
+ write('current','This interval · '+fmt(current.added)+' mg given, '+fmt(current.loss)+' mg eliminated. Total in body = '+fmt(amount)+' mg.');
+ const cells=values=>'<tr>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+ $('records').innerHTML=cycles.slice().reverse().map(r=>cells([r.start+'–'+r.end,fmt(r.added),fmt(r.loss),signed(r.net),fmt(r.added/p.tau),fmt(r.loss/p.tau),fmt(r.average)])).join('')||'<tr><td colspan="7">Finish an interval to record the first result.</td></tr>';
+ $('hourly').innerHTML=hours.slice().reverse().map(r=>cells([r.start+'–'+r.end,fmt(r.volume),fmt(r.average),fmt(r.loss)])).join('');
+}
+let rateView=false;
+function selectView(showRates){
+ rateView=showRates;
+ $('ratesPanel').hidden=!showRates;
+ $('visuals').className=showRates?'grid paired':'grid';
+ $('showRates').setAttribute('aria-pressed',showRates);
+ $('showBody').setAttribute('aria-pressed',!showRates);
+ draw();
+}
+$('showRates').onclick=()=>selectView(true);
+$('showBody').onclick=()=>selectView(false);
+$('infuse').onclick=()=>{
+ $('mode').value='infusion';
+ reset();
+ play();
+};
+function rateGraph(p){
+ const cp=amount/p.v;
+ const output=cp*p.cl;
+ const previous=cycles.at(-1);
+ const showMean=!infusion()&&!stopped&&previous&&!previous.changed&&
+   Math.abs(previous.volume/p.tau-p.cl)<1e-6&&Math.abs(previous.added-p.dose)<1e-5;
+ // Keep a common scale for the standard 5 to 2.5 L/h demonstration.
+ const maxCp=Math.max(16,p.mean*1.2,p.peak*1.06,cp*1.06,showMean?previous.average*1.06:0);
+ const step=Math.ceil(maxCp/4);
+ const xmax=step*4;
+ const ymax=4*Math.ceil(Math.max(80,output*1.15,p.rate*1.2)/4);
+ const x=c=>68+509*c/xmax,y=r=>256-212*r/ymax;
+ const green='#00744e',purple='#643596',ink='#15374e';
+ const line=(a,b,c,d,colour,width=1,dash='')=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+colour+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+ const label=(a,b,s,col=ink,anchor='middle')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'" fill="'+col+'">'+s+'</text>';
+ let g=label(8,20,'Elimination (mg/h)',green,'start')+label(646,20,infusion()?'Infusion (mg/h)':'Mean input (mg/h)',purple,'end');
+ for(let j=0;j<=4;j++){
+  const r=j*ymax/4;
+  g+=line(68,y(r),577,y(r),'#d6e3e7');
+  g+=label(57,y(r)+5,r,green,'end')+label(588,y(r)+5,r,purple,'start');
+  g+=label(x(j*step),278,j*step);
+ }
+ g+=label(322,304,'Plasma concentration (mg/L)');
+ g+=line(68,44,68,256,green)+line(577,44,577,256,purple);
+ const end=Math.min(xmax,ymax/p.cl);
+ g+=line(x(0),y(0),x(end),y(end*p.cl),green,3.6);
+ g+=line(68,y(p.rate),577,y(p.rate),purple,3);
+ if(!stopped){
+  g+=line(x(p.mean),y(p.rate),x(p.mean),256,ink,1.8,'3 4');
+  g+='<circle cx="'+x(p.mean)+'" cy="'+y(p.rate)+'" r="9" fill="white" stroke="'+ink+'" stroke-width="2.5"/>';
+  const left=p.mean>xmax*.55;
+  g+=label(x(p.mean)+(left?-14:14),y(p.rate)-14,(infusion()?'Css ':'Mean Css ')+fmt(p.mean),ink,left?'end':'start');
+ }
+ if(showMean){
+  const cx=x(previous.average),cy=y(previous.average*p.cl);
+  g+='<rect x="'+(cx-6)+'" y="'+(cy-6)+'" width="12" height="12" fill="#2362b0" transform="rotate(45 '+cx+' '+cy+')"/>';
+ }
+ if(infusion()||stopped)g+=line(x(cp),y(output),x(cp),y(p.rate),'#b95514',2.5,'4 3');
+ g+='<circle cx="'+x(cp)+'" cy="'+y(output)+'" r="6" fill="#e65b08" stroke="white" stroke-width="1.7"/>';
+ $('ratesGraph').innerHTML=g;
+ $('avgKey').hidden=!showMean;
+ write('avgKey',showMean?'◆ Last interval mean '+fmt(previous.average)+' mg/L':'');
+ write('inputRate',fmt(p.rate)+' mg/h');
+ write('outputRate',fmt(output)+' mg/h');
+ write('inputName',infusion()?'Infusion rate':'Mean dose rate');
+ const delta=p.rate-output;
+ let comment;
+ if(stopped)comment='Input has stopped. Follow the orange dot down the green line towards zero.';
+ else if(infusion()){
+  comment=Math.abs(delta)<.01*p.rate?'Input and elimination agree to within 1%. The dot has reached the neighbourhood of steady state.':
+    (delta>0?'Input exceeds elimination':'Elimination exceeds input')+' by '+fmt(Math.abs(delta))+' mg/h. Concentration '+(delta>0?'rises':'falls')+' towards '+fmt(p.mean)+' mg/L.';
+ }else{
+  comment='The orange dot jumps up with each injection and falls between doses. At steady state the mean concentration reaches the intersection, while peaks and troughs continue.';
+ }
+ write('rateStory',comment);
+ const example=cp>.005?cp:p.mean||6;
+ $('workedSlope').innerHTML='<b>CL = elimination rate ÷ plasma concentration</b><br>'+(cp>.005?'At this instant':'Example on the green line')+' · '+fmt(example*p.cl)+' mg/h ÷ '+fmt(example)+' mg/L ≈ <b>'+fmt(p.cl)+' L/h</b>.';
+ write('rise','Moving 1 mg/L to the right raises the elimination rate by '+fmt(p.cl)+' mg/h. Double the concentration and the elimination rate doubles. The slope stays the same.');
+}
+
+function draw(){
+ const p=settings(),active=started||time>0;
+ for(const key of ['mode','volume','interval'])$(key).disabled=active;
+ $('dose').disabled=stopped;
+ $('halve').disabled=p.cl/2<1.25||p.cl===3.75;
+ $('jump').disabled=stopped;$('cease').disabled=!active||stopped;
+ $('adjust').disabled=stopped||!active;
+ write('doseTitle',infusion()?'mg per interval':'Dose (mg)');
+ write('play',running?'Pause':active?'Resume':'Start dosing');
+ const minutes=Math.floor(time*60+1e-6);
+ write('time',Math.floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0')+' min');
+ write('doseCount',stopped?'Input stopped':infusion()?fmt(p.rate)+' mg/h':count+(count===1?' IV dose':' IV doses'));
+ write('half','Vd '+p.v+' L · Half-life '+fmt(Math.LN2/p.k)+' h');
+ write('total','Total input '+fmt(input,1)+' mg · Eliminated '+fmt(input-amount,1)+' mg');
+ write('peak',fmt(p.peak)+' mg/L');write('trough',fmt(p.trough)+' mg/L');
+ $('peakBox').hidden=$('troughBox').hidden=infusion()||stopped;
+ $('meaning').innerHTML=stopped?'Input is zero. As Cp falls, less drug leaves the body per hour.':'<b>Mean input = '+fmt(p.dose)+' mg ÷ '+p.tau+' h = '+fmt(p.rate)+' mg/h</b><br>Predicted mean at steady state = '+fmt(p.rate)+' mg/h ÷ '+fmt(p.cl)+' L/h = <b>'+fmt(p.mean)+' mg/L</b>';
+ let instruction='Press Start dosing. Watch the body colour fade between doses. Compare input and output after each interval.';
+ if(infusion())instruction='Watch output rise as the body accumulates drug. At equilibrium, elimination matches the infusion rate.';
+ if(active&&!infusion())instruction='Compare the peaks and troughs. At steady state, each interval loses the same amount that the next dose replaces.';
+ if(active&&Math.abs(initialMean-p.mean)>.0001)instruction='The original target was '+fmt(initialMean)+' mg/L. The new schedule predicts '+fmt(p.mean)+' mg/L. What dose would restore the original mean?';
+ if(stopped)instruction='Dosing has stopped. The beaker continues to measure clearance while drug remains in the body.';
+ if(rateView&&!stopped)instruction=infusion()?'Watch the orange dot approach the intersection. Halve clearance to change the slope, then adjust the input to restore the target.':'Compare the moving dot with the mean of each complete interval. Start a fresh infusion to deliver the same average input continuously.';
+ write('practice',instruction);
+ if(rateView)rateGraph(p);
+ beaker(p);plot(p);balance(p);
+}
+function change(){
+ if(!started&&!time){reset();return}
+ if(time!==cycle.start+num('interval'))cycle.changed=true;
+ events.push(time);draw();
+}
+$('play').onclick=play;
+$('restart').onclick=reset;
+$('reset').onclick=()=>{
+ $('mode').value='bolus';$('volume').value='40';$('interval').value='8';$('clearance').value='5';$('dose').value='240';reset();
+};
+for(const id of ['volume','interval','mode'])$(id).onchange=reset;
+for(const id of ['dose','clearance'])$(id).onchange=change;
+$('hour').onclick=()=>step(true);
+$('next').onclick=()=>step(false);
+$('jump').onclick=jump;
+$('halve').onclick=()=>{$('clearance').value=String(num('clearance')/2);change()};
+$('adjust').onclick=()=>{
+ const dose=Number((initialMean*num('clearance')*num('interval')).toFixed(6));
+ if(![...$('dose').options].some(o=>Number(o.value)===dose))$('dose').add(new Option(fmt(dose),String(dose)));
+ $('dose').value=String(dose);change();
+};
+$('cease').onclick=()=>{stopped=true;change();if(!running)play()};
+reset();
+</script><footer class="sim-footer">This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.</footer>
+</html>

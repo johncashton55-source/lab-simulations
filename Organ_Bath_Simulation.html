@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virtual Organ Bath: Mystery Pharmacology Assay</title>
+<style>
+
+:root {
+  --bg:#f5f8fc; --panel:#ffffff; --panel-dark:#f7fafc; --border:#dce7ef;
+  --text:#17324c; --muted:#526b80; --accent:#1268b3; --green:#14806e;
+  --red:#bb4856; --amber:#b66d16; --purple:#6853a9;
+  --shadow:0 12px 36px rgba(24,68,101,.055); --radius:18px;
+}
+* {box-sizing:border-box}
+html {scroll-behavior:smooth}
+body {margin:0; padding:0 28px 48px; color:var(--text); background:radial-gradient(circle at 90% 2%,#e6f7f3 0,transparent 26rem),linear-gradient(180deg,#eef6fb 0,#f7f9fc 360px,#f7f9fc 100%); font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+button, input, select, textarea {font:inherit}
+.topbar {max-width:1380px;margin:0 auto 28px;padding:18px 2px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d5e5ef;gap:12px}
+.brand {display:flex;align-items:center;gap:11px;font-size:14px;font-weight:780;color:#173d5b;letter-spacing:.015em}
+.brand-mark {width:36px;height:36px;border-radius:11px;background:#167eab;color:white;display:grid;place-items:center;font-weight:800;box-shadow:0 5px 15px #0c729733;font-size:20px}
+.topbar-meta {color:#416b83;background:#e5f1f8;border:1px solid #d3e7f1;border-radius:100px;padding:5px 12px;font-size:12px;font-weight:700}
+.hero {max-width:1380px;margin:0 auto 24px;padding:23px 29px 25px;border:1px solid #d5e8f0;border-radius:22px;background:linear-gradient(110deg,#fff 6%,#effaf7 70%,#e9f5fc 100%);box-shadow:var(--shadow)}
+.eyebrow {display:block;margin:0 0 8px;color:#147d7b;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+h1 {font-size:clamp(1.45rem,2.1vw,2.15rem);letter-spacing:-.035em;line-height:1.22;margin:0 0 9px;color:#153b56;font-weight:770}
+p.sub {margin:0;color:#516f82;max-width:940px;font-size:.95rem;line-height:1.6}
+.grid {display:grid;gap:22px;max-width:1380px;margin:0 auto;align-items:start}
+.card {background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:25px;box-shadow:var(--shadow);min-width:0}
+.card h2 {font-size:1rem;letter-spacing:-.01em;line-height:1.35;color:#173c58;margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid #e5edf3;font-weight:750}
+.card h2:not(:first-child) {margin-top:4px}
+label {display:block;color:#2a4c66;font-size:.83rem;font-weight:690;margin:0 0 7px}
+input,select,textarea {background:white;color:#17324c;border:1px solid #cbdce7;border-radius:10px;padding:10px 12px;min-height:43px;width:100%;outline:none;transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus,textarea:focus {border-color:#278db6;box-shadow:0 0 0 3px #1580b421}
+input[readonly] {background:#f4f8fa;color:#506879!important}
+input[type=number] {font-variant-numeric:tabular-nums}
+button {background:#176bac;color:#fff;border:1px solid transparent;border-radius:10px;padding:11px 15px;font-weight:710;cursor:pointer;min-height:43px;transition:background .18s,transform .18s,box-shadow .18s}
+button:hover {transform:translateY(-1px);box-shadow:0 5px 14px #1c557021}
+button:active {transform:translateY(0)}
+button:focus-visible,.tab:focus-visible {outline:3px solid #7ac4e5;outline-offset:2px}
+.btn-primary,.btn-accent {background:#176bac;color:#fff}
+.btn-primary:hover,.btn-accent:hover {background:#0e588f}
+.btn-mystery {background:#f5e5bf;color:#775018;border-color:#ead29d}
+.btn-mystery:hover {background:#eed7a3}
+.btn-wash,.btn-green {background:#e0f5ec;color:#126a57;border-color:#bce4d2}
+.btn-wash:hover,.btn-green:hover {background:#c9eddc}
+.btn-dilute {background:#6459ac;color:#fff}
+.btn-dilute:hover {background:#51468f}
+.btn-danger,.btn-muted {background:#f3f6f8;color:#456174;border-color:#d9e4eb}
+.btn-danger:hover,.btn-muted:hover {background:#e7eff4}
+.btn-amber {background:#ecad48;color:#43310f}
+.btn-amber:hover {background:#e2a134}
+canvas {width:100%;height:auto;display:block;background:white;border:1px solid #dce9ef;border-radius:13px}
+.status-bar {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-bottom:17px;background:transparent;border:0;padding:0}
+.status-bar>div {border:1px solid #dfebf1;background:#f6fafc;border-radius:12px;padding:10px 13px;color:#527087;font-size:.79rem;line-height:1.45}
+.status-bar strong {display:block;color:#153d59;font-size:.99rem;margin-top:3px;letter-spacing:-.01em}
+.badge {display:inline-block;border-radius:100px;font-weight:750;font-size:.78rem;padding:4px 9px;margin-top:4px}
+.badge-ok {background:#def4e8;color:#136b51}
+.badge-warn {background:#ffebeb;color:#a43844}
+.log-box {overflow:auto;max-height:245px;border:1px solid #e2ebf0;border-radius:11px}
+table {border-collapse:collapse;width:100%;font-size:.81rem}
+th,td {text-align:left;border-bottom:1px solid #e7eef2;padding:10px 11px;vertical-align:top}
+th {background:#f5f9fc;color:#536e80;font-weight:750;position:sticky;top:0;white-space:nowrap}
+tr:last-child td {border-bottom:0}
+tbody tr:nth-child(even) {background:#fafcfd}
+#secret-box,.rubric-box {border:1px solid #dfd6a3;border-left:4px solid #c99d35;border-radius:11px;background:#fffbee;color:#344c5a;padding:15px;line-height:1.6;margin-top:12px;font-size:.84rem}
+#secret-box {display:none}
+ul {color:#526b80;line-height:1.6}
+strong {font-weight:735}
+hr {border:0!important;border-top:1px solid #e6eef2!important;margin:20px 0!important}
+.split-details {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(240px,.9fr);gap:21px;margin-top:23px}
+.split-details>div {min-width:0}
+.split-details h2 {margin-bottom:10px!important}
+@media(max-width:1050px) {.grid {grid-template-columns:1fr!important}.split-details {grid-template-columns:1fr 1fr}}
+@media(max-width:680px) {body {padding:0 15px 32px}.topbar {margin-bottom:18px}.hero {padding:21px 19px}.card {padding:18px}.split-details {grid-template-columns:1fr}.topbar-meta {display:none}.status-bar {grid-template-columns:repeat(2,minmax(0,1fr))}.status-bar>div {padding:9px}}
+@media(prefers-reduced-motion:reduce) {* {scroll-behavior:auto!important;transition:none!important}}
+
+
+.grid {grid-template-columns:360px minmax(0,1fr)}
+.grid>.card:first-child {padding:23px}
+.grid>.card:first-child label {margin-top:7px}
+.grid>.card:first-child input,.grid>.card:first-child select {margin-bottom:12px}
+.grid>.card:first-child button {width:100%;margin-bottom:9px}
+.grid>.card:first-child button[style*="background:#334155"] {background:#f3f6f8!important;color:#456174!important;border-color:#d9e4eb!important}
+.grid>.card:first-child>div[style*="margin-top: 20px"] {margin-top:17px!important}
+.grid>.card:nth-child(2)>h2:first-child::after {content:'LIVE';float:right;font-size:.67rem;letter-spacing:.09em;color:#137868;background:#dff4ec;padding:4px 9px;border-radius:100px}
+.grid>.card:nth-child(2)>div[style*="display:grid"] {display:grid;grid-template-columns:1.15fr .85fr;gap:23px;margin-top:24px!important}
+.grid>.card:nth-child(2) ul {padding-left:20px!important;margin:0;font-size:.84rem!important}
+@media(max-width:700px) {.grid>.card:nth-child(2)>div[style*="display:grid"] {grid-template-columns:1fr}}
+
+
+/* Added on import: site chrome (menu return link and disclaimer footer). */
+.top-nav{background:#0f172a;padding:0.75rem 1.5rem;border-bottom:1px solid rgba(255,255,255,0.1)}
+.return-btn{display:inline-flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,0.12);color:#f8fafc;text-decoration:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:0.88rem;font-weight:600;padding:0.45rem 0.9rem;border-radius:6px;transition:background 0.2s ease}
+.return-btn:hover{background:rgba(255,255,255,0.22)}
+.sim-footer{text-align:center;padding:1.5rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:0.8rem;line-height:1.6;color:#64748b;border-top:1px solid #e2e8f0;background:#f1f5f9;margin-top:2rem}</style>
+</head>
+<body>
+<nav class="top-nav"><a href="index.html" class="return-btn">&larr; Return to Lab Simulations Menu</a></nav>
+<div class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>Pharmacology Lab</span></div><span class="topbar-meta">INTERACTIVE LEARNING</span></div>
+
+<div class="hero"><span class="eyebrow">VIRTUAL ORGAN BATH · DIRECT DOSING</span>
+  <h1>The organ bath · mystery agent</h1>
+  <p class="sub">Determine the pharmacological mechanism and potency (EC₅₀ or pA₂) of Unknown Agent X using Reference Agonist A (Histamine).</p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>1. Organ Bath Controls</h2>
+    
+    <label>Reference Agonist A (Stock: 10 mM)</label>
+    <div style="display:flex; gap:6px;">
+      <input type="number" id="ago-conc" value="10" step="any" min="0.001">
+      <select id="ago-unit" style="width:110px;">
+        <option value="1e-9">nM</option>
+        <option value="1e-6" selected>µM</option>
+        <option value="1e-3">mM</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="doseAgonist()">+ Add Reference Agonist A</button>
+
+    <hr style="border-color: var(--border); margin: 14px 0;">
+
+    <label>Mystery Agent X (Stock: 1 mM)</label>
+    <div style="display:flex; gap:6px;">
+      <input type="number" id="mys-conc" value="1" step="any" min="0.001">
+      <select id="mys-unit" style="width:110px;">
+        <option value="1e-9">nM</option>
+        <option value="1e-6" selected>µM</option>
+        <option value="1e-3">mM</option>
+      </select>
+    </div>
+    <button class="btn-mystery" onclick="doseMystery()">+ Add Mystery Agent X</button>
+
+    <hr style="border-color: var(--border); margin: 14px 0;">
+
+    <button class="btn-wash" onclick="washBath()">Flush &amp; Wash Bath (3x Krebs)</button>
+    <button class="btn-danger" onclick="initSimulation()">Reset Tissue / New Mystery Drug</button>
+
+    <div style="margin-top: 20px;">
+      <button class="btn-muted" onclick="toggleKey()">Show / hide instructor key</button>
+      <div id="secret-box"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Live Isometric Force Transducer (Grams Tension)</h2>
+    <div class="status-bar">
+      <div>Bath [Agonist A]: <strong id="disp-ago">0 nM</strong></div>
+      <div>Bath [Mystery X]: <strong id="disp-mys">0 nM</strong></div>
+      <div>Tissue viability: <span id="disp-health" class="badge badge-ok">100% (Optimal)</span></div>
+    </div>
+
+    <canvas id="traceCanvas" width="880" height="300"></canvas>
+
+    <div class="split-details">
+      <div>
+        <h2>3. Experimental Event Log</h2>
+        <div class="log-box">
+          <table id="log-table">
+            <thead><tr><th>Time</th><th>Action</th><th>Peak Tension (g)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h2>4. Protocol Notes &amp; Troubleshooting</h2>
+        <ul style="font-size: 0.82rem; color: var(--muted); padding-left: 18px; line-height: 1.5;">
+          <li>Baseline resting tension is calibrated to <strong>1.0 g</strong>; maximum tissue contraction (Eₘₐₓ) is <strong>5.0 g</strong> (net +4.0 g).</li>
+          <li><strong>Cumulative Dosing:</strong> Adding Agonist A sequentially sums the bath concentration until washed.</li>
+          <li><strong>Tachyphylaxis Warning:</strong> Exposing tissue to concentrations &gt; 10 µM or prolonged high stimulation causes receptor desensitization. Wash thoroughly to recover.</li>
+          <li>Allow 5–10 minutes (or wait for equilibration) after adding Mystery Agent X before testing Agonist A.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('traceCanvas');
+const ctx = canvas.getContext('2d');
+
+let bathAgonistM = 0;
+let bathMysteryM = 0;
+let desensitization = 0;
+let currentTension = 1.0;
+let targetTension = 1.0;
+let timeSec = 0;
+let traceData = new Array(440).fill(1.0);
+let mysteryProfile = {};
+
+const REF_EC50 = 1e-7;
+const BASE_EMAX = 4.0;
+const HILL_N = 1.2;
+
+const MYSTERY_POOL = [
+  {
+    type: "Competitive Antagonist",
+    kb: 5e-8,
+    desc: "Schild-compliant competitive antagonist (Kb = 50 nM, pA2 = 7.30). Causes parallel rightward shift of Agonist A curve with no depression of Emax."
+  },
+  {
+    type: "Non-Competitive (Irreversible) Antagonist",
+    kb: 2e-7,
+    desc: "Non-competitive antagonist (IC50 = 200 nM). Depresses Emax insurmountable by higher Agonist A doses; minimal EC50 shift."
+  },
+  {
+    type: "Partial Agonist",
+    ec50: 3e-7,
+    efficacy: 0.35,
+    desc: "Partial Agonist (EC50 = 300 nM, intrinsic activity = 0.35). Produces modest contraction alone (~2.4g total tension) and antagonizes high doses of Agonist A."
+  },
+  {
+    type: "Positive Allosteric Modulator (PAM)",
+    kb: 1e-7,
+    alpha: 5.0,
+    desc: "Positive Allosteric Modulator (Kd = 100 nM, cooperativity α = 5). Inactive alone, but shifts Agonist A curve 5-fold to the left."
+  }
+];
+
+function initSimulation() {
+  bathAgonistM = 0;
+  bathMysteryM = 0;
+  desensitization = 0;
+  currentTension = 1.0;
+  targetTension = 1.0;
+  timeSec = 0;
+  traceData = new Array(440).fill(1.0);
+  document.querySelector('#log-table tbody').innerHTML = '';
+  
+  mysteryProfile = MYSTERY_POOL[Math.floor(Math.random() * MYSTERY_POOL.length)];
+  document.getElementById('secret-box').innerHTML = `<strong>INSTRUCTOR KEY:</strong><br>${mysteryProfile.type}<br>${mysteryProfile.desc}`;
+  
+  logEvent("Tissue equilibrated in Krebs-Henseleit buffer", 1.0);
+  updateUI();
+}
+
+function formatMolar(m) {
+  if (m === 0) return "0 nM";
+  if (m < 1e-6) return (m * 1e9).toFixed(1) + " nM";
+  if (m < 1e-3) return (m * 1e6).toFixed(2) + " µM";
+  return (m * 1e3).toFixed(2) + " mM";
+}
+
+function doseAgonist() {
+  const val = parseFloat(document.getElementById('ago-conc').value);
+  const mult = parseFloat(document.getElementById('ago-unit').value);
+  if (isNaN(val) || val <= 0) return;
+  
+  bathAgonistM += val * mult;
+  calculateResponse();
+  logEvent(`Added Agonist A (Total: ${formatMolar(bathAgonistM)})`, targetTension);
+  updateUI();
+}
+
+function doseMystery() {
+  const val = parseFloat(document.getElementById('mys-conc').value);
+  const mult = parseFloat(document.getElementById('mys-unit').value);
+  if (isNaN(val) || val <= 0) return;
+  
+  bathMysteryM += val * mult;
+  calculateResponse();
+  logEvent(`Added Mystery X (Total: ${formatMolar(bathMysteryM)})`, targetTension);
+  updateUI();
+}
+
+function washBath() {
+  bathAgonistM = 0;
+  if (mysteryProfile.type.includes("Irreversible")) {
+    bathMysteryM *= 0.8;
+  } else {
+    bathMysteryM = 0;
+  }
+  desensitization = Math.max(0, desensitization - 0.15);
+  calculateResponse();
+  logEvent("Bath flushed 3x with fresh buffer", targetTension);
+  updateUI();
+}
+
+function calculateResponse() {
+  const A = bathAgonistM;
+  const B = bathMysteryM;
+  let effectiveEmax = BASE_EMAX * (1 - desensitization);
+  let deltaTension = 0;
+
+  if (mysteryProfile.type === "Competitive Antagonist") {
+    const apparentEC50 = REF_EC50 * (1 + B / mysteryProfile.kb);
+    deltaTension = (effectiveEmax * Math.pow(A, HILL_N)) / (Math.pow(apparentEC50, HILL_N) + Math.pow(A, HILL_N));
+  } 
+  else if (mysteryProfile.type.includes("Non-Competitive")) {
+    const remainingFraction = 1 / (1 + B / mysteryProfile.kb);
+    deltaTension = (effectiveEmax * remainingFraction * Math.pow(A, HILL_N)) / (Math.pow(REF_EC50, HILL_N) + Math.pow(A, HILL_N));
+  }
+  else if (mysteryProfile.type === "Partial Agonist") {
+    const occA = (A / REF_EC50) / (1 + (A / REF_EC50) + (B / mysteryProfile.ec50));
+    const occB = (B / mysteryProfile.ec50) / (1 + (A / REF_EC50) + (B / mysteryProfile.ec50));
+    deltaTension = effectiveEmax * (occA * 1.0 + occB * mysteryProfile.efficacy);
+  }
+  else if (mysteryProfile.type.includes("Positive Allosteric")) {
+    const modFactor = (1 + mysteryProfile.alpha * (B / mysteryProfile.kb)) / (1 + (B / mysteryProfile.kb));
+    const apparentEC50 = REF_EC50 / modFactor;
+    deltaTension = (effectiveEmax * Math.pow(A, HILL_N)) / (Math.pow(apparentEC50, HILL_N) + Math.pow(A, HILL_N));
+  }
+
+  targetTension = 1.0 + deltaTension;
+
+  if (A > 1e-5 || B > 5e-5) {
+    desensitization = Math.min(0.65, desensitization + 0.12);
+  }
+}
+
+function logEvent(action, peak) {
+  const tbody = document.querySelector('#log-table tbody');
+  const mins = Math.floor(timeSec / 60).toString().padStart(2, '0');
+  const secs = (timeSec % 60).toString().padStart(2, '0');
+  const row = `<tr><td>${mins}:${secs}</td><td>${action}</td><td>${peak.toFixed(2)} g</td></tr>`;
+  tbody.insertAdjacentHTML('afterbegin', row);
+}
+
+function updateUI() {
+  document.getElementById('disp-ago').textContent = formatMolar(bathAgonistM);
+  document.getElementById('disp-mys').textContent = formatMolar(bathMysteryM);
+  
+  const healthPct = Math.round((1 - desensitization) * 100);
+  const badge = document.getElementById('disp-health');
+  badge.textContent = healthPct >= 85 ? `${healthPct}% (Optimal)` : `${healthPct}% (Desensitized!)`;
+  badge.className = healthPct >= 85 ? 'badge badge-ok' : 'badge badge-warn';
+}
+
+function toggleKey() {
+  const box = document.getElementById('secret-box');
+  box.style.display = box.style.display === 'block' ? 'none' : 'block';
+}
+
+setInterval(() => {
+  timeSec++;
+  currentTension += (targetTension - currentTension) * 0.25;
+  const noise = (Math.random() - 0.5) * 0.04;
+  traceData.push(Math.max(0.5, currentTension + noise));
+  traceData.shift();
+  drawChart();
+}, 250);
+
+function drawChart() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  ctx.strokeStyle = '#e8eff3';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = '#5d7788';
+  ctx.font = '11px sans-serif';
+  
+  for (let g = 0; g <= 6; g++) {
+    const y = canvas.height - (g / 6) * canvas.height;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
+    ctx.stroke();
+    ctx.fillText(g + ' g', 8, y - 4);
+  }
+
+  ctx.strokeStyle = '#1178ac';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let i = 0; i < traceData.length; i++) {
+    const x = (i / (traceData.length - 1)) * canvas.width;
+    const y = canvas.height - (traceData[i] / 6) * canvas.height;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+}
+
+initSimulation();
+</script>
+<footer class="sim-footer">This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.</footer>
+</body>
+</html>
