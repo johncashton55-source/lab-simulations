@@ -110,16 +110,16 @@
     }
 
     .step-tag {
-      display: inline-block;
-      font-size: 0.75rem;
+      display: block;
+      font-size: 0.8rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      background: var(--accent-light);
-      padding: 0.2rem 0.6rem;
-      border-radius: 4px;
-      margin-bottom: 0.6rem;
+      letter-spacing: 0.11em;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      padding: 0;
+      margin-bottom: 0.45rem;
     }
 
     .card h2 {
@@ -169,26 +169,71 @@
       margin-bottom: 1rem;
     }
 
+    .mode-btn, .preset-btn, .hdr-btn, .try-step, .option, .big-toggle, .scenario-btn, .mini-card {
+      cursor: pointer;
+    }
+
+    /* ---- One tactile button language for every control ---- */
     .mode-btn, .preset-btn, .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
       font: inherit;
       font-size: 0.93rem;
       font-weight: 600;
-      cursor: pointer;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      background: #f8fafc;
-      color: #334155;
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #1e293b;
       padding: 0.55rem 0.95rem;
-      transition: background 0.18s ease, color 0.18s ease;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease,
+                  transform 0.08s ease, box-shadow 0.15s ease;
+    }
+
+    /* Radio cue on the single-select controls */
+    .mode-btn::before, .preset-btn::before {
+      content: "";
+      flex: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid #94a3b8;
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .mode-btn:hover, .preset-btn:hover, .hdr-btn:hover {
-      background: #e2e8f0;
+      background: #ecfeff;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.16);
     }
 
-    .mode-btn.active {
+    .mode-btn:hover::before, .preset-btn:hover::before { border-color: var(--accent); }
+
+    .mode-btn:active, .preset-btn:active, .hdr-btn:active,
+    .try-step:active, .option:active, .mini-card:active, .scenario-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+    }
+
+    .mode-btn.active, .preset-btn.active {
       background: var(--accent);
       border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(14, 116, 144, 0.45);
+    }
+
+    .mode-btn.active::before, .preset-btn.active::before {
+      border-color: #ffffff;
+      background: #ffffff;
+      box-shadow: inset 0 0 0 2.5px var(--accent);
+    }
+
+    .mode-btn.active:hover, .preset-btn.active:hover {
+      background: #0b5f73;
+      border-color: #0b5f73;
       color: #ffffff;
     }
 
@@ -197,6 +242,13 @@
       border-color: #475569;
       color: #ffffff;
     }
+
+    .hdr-btn.pinned:hover { background: #334155; border-color: #334155; color: #ffffff; }
+
+    /* Secondary text inside a button must stay legible once the button fills */
+    .btn-sub { color: #64748b; font-weight: 600; }
+    .mode-btn.active .btn-sub, .preset-btn.active .btn-sub { color: rgba(255, 255, 255, 0.88); }
+    .mode-btn.active:hover .btn-sub, .preset-btn.active:hover .btn-sub { color: rgba(255, 255, 255, 0.92); }
 
     .preset-row {
       display: flex;
@@ -249,10 +301,11 @@
     }
 
     .metric-card {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.6rem 0.75rem;
+      background: #f1f5f9;
+      border: none;
+      border-top: 3px solid #cbd5e1;
+      border-radius: 0;
+      padding: 0.7rem 0.75rem;
       text-align: center;
     }
 
@@ -360,11 +413,14 @@
     .vignette strong { color: var(--text-main); }
 
     .badge {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 0.28rem 0.72rem;
-      border-radius: 999px;
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 0.45rem 0.9rem;
+      border-radius: 0 4px 4px 0;
+      border-left: 4px solid currentColor;
     }
 
     .badge.good { background: #dcfce7; color: #166534; }
@@ -404,19 +460,34 @@
     }
 
     .mini-card {
-      background: #f8fafc;
-      border: 1px solid var(--border);
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
       border-radius: 8px;
       padding: 0.8rem 0.9rem;
-      cursor: pointer;
       text-align: left;
       font: inherit;
       color: inherit;
-      transition: background 0.18s ease, border-color 0.18s ease;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
     }
 
-    .mini-card:hover { background: #eef2f6; }
-    .mini-card.open { border-color: var(--accent); background: #ffffff; }
+    .mini-card:hover {
+      background: #ecfeff;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.16);
+    }
+
+    .mini-card .mini-title::after {
+      content: " \25B8";
+      color: var(--accent);
+      font-weight: 800;
+      display: inline-block;
+      transition: transform 0.15s ease;
+    }
+
+    .mini-card.open { border-color: var(--accent); border-width: 2px; background: #f0fdfa; }
+    .mini-card.open .mini-title::after { content: " \25BE"; }
 
     .mini-title {
       font-size: 1.02rem;
@@ -490,16 +561,23 @@
       font: inherit;
       font-size: 0.99rem;
       text-align: left;
-      cursor: pointer;
       background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      padding: 0.55rem 0.8rem;
-      color: #334155;
-      transition: background 0.18s ease;
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      color: #1e293b;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
     }
 
-    .option:hover:enabled { background: #eef2f6; }
+    .option:hover:enabled {
+      background: #ecfeff;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.16);
+    }
+
+    .option:disabled { box-shadow: none; }
     .option:disabled { cursor: default; }
     .option.correct { border-color: #16a34a; background: #dcfce7; color: #14532d; font-weight: 600; }
     .option.wrong { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
@@ -562,16 +640,18 @@
     .guide-tag {
       font-size: 0.78rem;
       font-weight: 800;
-      letter-spacing: 0.05em;
-      color: #ffffff;
-      background: var(--accent);
-      border-radius: 5px;
-      padding: 0.25rem 0.5rem;
-      text-align: center;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: none;
+      border: none;
+      border-radius: 0;
+      padding: 0.1rem 0 0 0;
+      text-align: left;
       white-space: nowrap;
     }
 
-    .guide-row:nth-child(3) .guide-tag { background: #0f766e; }
+    .guide-row:nth-child(3) .guide-tag { color: #0f766e; }
 
     .guide-row p {
       font-size: 1.02rem;
@@ -585,9 +665,9 @@
     /* ---- Collapsible notes ---- */
     .notes {
       margin-top: 1.5rem;
-      border: 1px solid var(--border);
+      border: none;
       border-radius: 9px;
-      background: #f8fafc;
+      background: none;
     }
 
     .notes summary {
@@ -601,6 +681,11 @@
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
     }
 
     .notes summary::-webkit-details-marker { display: none; }
@@ -614,10 +699,29 @@
     }
 
     .notes[open] summary::after { content: "\2212"; }
-    .notes summary:hover { color: var(--accent); }
+    .notes summary:hover {
+      color: var(--accent);
+      background: #ecfeff;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.16);
+    }
+
+    .notes summary:active { transform: translateY(1px); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14); }
+
+    .notes[open] summary {
+      border-radius: 8px 8px 0 0;
+      border-bottom-color: var(--border);
+      background: #f0fdfa;
+      border-color: var(--accent);
+    }
 
     .notes-body {
-      padding: 0 1.1rem 1.1rem 1.1rem;
+      background: #f8fafc;
+      border: 1.5px solid var(--accent);
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      padding: 1.1rem;
       font-size: 0.97rem;
       line-height: 1.72;
       color: var(--text-muted);
@@ -655,18 +759,34 @@
       font: inherit;
       font-size: 0.93rem;
       font-weight: 600;
-      cursor: pointer;
-      border: 1px solid #cbd5e1;
-      border-radius: 999px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
       background: #ffffff;
-      color: #334155;
-      padding: 0.45rem 0.95rem;
-      transition: background 0.18s ease;
+      color: #1e293b;
+      padding: 0.55rem 1rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
     }
 
-    .try-step:hover { background: #e2e8f0; }
-    .try-step.done { border-color: #86efac; background: #f0fdf4; color: #166534; }
-    .try-step.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .try-step:hover {
+      background: #ecfeff;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.16);
+    }
+
+    .try-step.done::after { content: " \2713"; color: #16a34a; font-weight: 800; }
+    .try-step.done { border-color: #16a34a; }
+
+    .try-step.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(14, 116, 144, 0.45);
+    }
+
+    .try-step.active::after { content: " \2713"; color: #ffffff; font-weight: 800; }
+    .try-step.active:hover { background: #0b5f73; border-color: #0b5f73; }
 
     .try-prompt {
       margin-top: 0.85rem;
@@ -684,23 +804,61 @@
     }
 
     .scenario-btn {
+      position: relative;
       font: inherit;
       text-align: left;
-      cursor: pointer;
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      background: #f8fafc;
+      border: 1.5px solid #94a3b8;
+      border-radius: 10px;
+      background: #ffffff;
       color: inherit;
-      padding: 1.1rem 1.2rem;
-      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      padding: 1.1rem 1.2rem 1.1rem 3rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
     }
 
-    .scenario-btn:hover { background: #eef2f6; }
+    .scenario-btn::before {
+      content: "";
+      position: absolute;
+      left: 1.15rem;
+      top: 1.35rem;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2.5px solid #94a3b8;
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .scenario-btn:hover {
+      background: #ecfeff;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    .scenario-btn:hover::before { border-color: var(--accent); }
 
     .scenario-btn.active {
       border-color: var(--accent);
-      background: #ffffff;
-      box-shadow: 0 6px 16px -6px rgba(14, 116, 144, 0.45);
+      border-width: 2.5px;
+      background: #f0fdfa;
+      box-shadow: 0 5px 14px -4px rgba(14, 116, 144, 0.5);
+    }
+
+    .scenario-btn.active::before {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 4px var(--accent);
+    }
+
+    .scenario-btn.active::after {
+      content: "\2713\00a0 Selected";
+      position: absolute;
+      right: 1.1rem;
+      top: 1.1rem;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--accent);
     }
 
     .scenario-kicker {
@@ -742,7 +900,7 @@
       font-size: 1.02rem;
       font-weight: 700;
       cursor: pointer;
-      border: none;
+      border: 1.5px solid #0b5f73;
       border-radius: 9px;
       background: var(--accent);
       color: #ffffff;
@@ -803,13 +961,14 @@
       font-size: 1.04rem;
       font-weight: 600;
       line-height: 1.6;
-      border-radius: 9px;
+      border-radius: 0 4px 4px 0;
       padding: 0.9rem 1.1rem;
       margin-bottom: 1.25rem;
+      border-left: 5px solid currentColor;
     }
 
-    .status-line.trapped { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
-    .status-line.reabsorbed { background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
+    .status-line.trapped { background: #dcfce7; color: #14532d; }
+    .status-line.reabsorbed { background: #fee2e2; color: #7f1d1d; }
 
     @media (max-width: 900px) {
       header { padding: 2.25rem 1.25rem 2.5rem 1.25rem; }
@@ -1449,33 +1608,24 @@ function drawFrame(ctx, gx, gy, gw, gh) {
   ctx.strokeRect(gx, gy, gw, gh);
 }
 
-/* Rounded callout badge drawn directly on a chart. */
+/* Flat rectangular callout with a left accent stripe, drawn on a chart.
+ * Deliberately square-edged so no chart annotation can be mistaken for a
+ * button: every rounded, raised surface on this page is clickable. */
 function drawBadge(ctx, x, y, text, bg, fg, align) {
   ctx.font = 'bold 13px sans-serif';
-  var padX = 9, padY = 6;
+  var padX = 9, padY = 6, stripe = 3.5;
   var tw = ctx.measureText(text).width;
-  var bw = tw + padX * 2, bh = 13 + padY * 2;
+  var bw = tw + padX * 2 + stripe, bh = 13 + padY * 2;
   var bx = align === 'right' ? x - bw : x;
-  var r = 6;
-
-  ctx.beginPath();
-  ctx.moveTo(bx + r, y);
-  ctx.lineTo(bx + bw - r, y);
-  ctx.quadraticCurveTo(bx + bw, y, bx + bw, y + r);
-  ctx.lineTo(bx + bw, y + bh - r);
-  ctx.quadraticCurveTo(bx + bw, y + bh, bx + bw - r, y + bh);
-  ctx.lineTo(bx + r, y + bh);
-  ctx.quadraticCurveTo(bx, y + bh, bx, y + bh - r);
-  ctx.lineTo(bx, y + r);
-  ctx.quadraticCurveTo(bx, y, bx + r, y);
-  ctx.closePath();
 
   ctx.fillStyle = bg;
-  ctx.fill();
+  ctx.fillRect(bx, y, bw, bh);
   ctx.fillStyle = fg;
+  ctx.fillRect(bx, y, stripe, bh);
+
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, bx + padX, y + bh / 2 + 0.5);
+  ctx.fillText(text, bx + stripe + padX, y + bh / 2 + 0.5);
   ctx.textBaseline = 'alphabetic';
   return bh;
 }
@@ -1910,10 +2060,23 @@ function updateEquation() {
   el('m-ratio').innerHTML = fmtRatio(ratio);
 }
 
+/* Light up whichever preset matches the current species and pKa, so the
+ * radio cue on each preset button reflects the real state. */
+function syncPresets() {
+  var btns = el('preset-row').querySelectorAll('.preset-btn');
+  for (var i = 0; i < btns.length; i++) {
+    var key = btns[i].dataset.key, match = null;
+    for (var j = 0; j < PRESETS.length; j++) if (PRESETS[j].key === key) match = PRESETS[j];
+    var on = !!match && match.type === S.type && Math.abs(match.pka - S.pka) < 0.05;
+    btns[i].classList.toggle('active', on);
+  }
+}
+
 function refresh() {
   updateEquation();
   drawCurve();
   updateGi();
+  syncPresets();
 }
 
 /* ------------------------------------------------------------------ *
@@ -1927,7 +2090,7 @@ function refresh() {
     b.type = 'button';
     b.className = 'preset-btn';
     b.dataset.key = pre.key;
-    b.innerHTML = pre.name + ' <span style="color:#64748b;font-weight:600">p<i>K</i><sub>a</sub> ' + pre.pka.toFixed(1) + '</span>';
+    b.innerHTML = pre.name + ' <span class="btn-sub">p<i>K</i><sub>a</sub> ' + pre.pka.toFixed(1) + '</span>';
     b.addEventListener('click', function () {
       S.type = pre.type;
       S.pka = pre.pka;
