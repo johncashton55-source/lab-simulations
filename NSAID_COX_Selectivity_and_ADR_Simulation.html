@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSAID COX Selectivity and Adverse Effects</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #475569;
+    --border: #e2e8f0;
+    --accent: #c2410c;
+    --accent-dark: #9a3412;
+    --secondary: #0369a1;
+    --danger: #b91c1c;
+    --good: #15803d;
+    --warn: #b45309;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                 Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+    font-size: 16px;
+  }
+
+  .top-nav {
+    background: #0f172a;
+    padding: 0.75rem 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .return-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(255, 255, 255, 0.12);
+    color: #f8fafc;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.45rem 0.9rem;
+    border-radius: 6px;
+    transition: background 0.2s ease;
+  }
+  .return-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+  header.page-head {
+    background: linear-gradient(135deg, #0f172a 0%, var(--accent-dark) 100%);
+    color: #f8fafc;
+    text-align: center;
+    padding: 2.6rem 1.5rem 2.2rem;
+  }
+  header.page-head h1 {
+    margin: 0 0 0.5rem;
+    font-size: 2.3rem;
+    line-height: 1.2;
+  }
+  header.page-head p {
+    margin: 0 auto;
+    max-width: 60ch;
+    color: #cbd5e1;
+    font-size: 1.02rem;
+  }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    padding: 1.75rem;
+    margin-bottom: 1.75rem;
+  }
+
+  /* ---- Static labels: plain text, never button-like ---- */
+  .step-tag {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    padding: 0;
+    margin-bottom: 0.3rem;
+  }
+  .card h2 { margin: 0 0 1.1rem; font-size: 1.5rem; }
+  .card h3 { margin: 1.6rem 0 0.6rem; font-size: 1.1rem; }
+
+  .guide {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.5rem;
+  }
+  .guide-row { display: flex; gap: 1rem; align-items: baseline; margin-bottom: 0.45rem; }
+  .guide-row:last-child { margin-bottom: 0; }
+  .guide-tag {
+    flex: none;
+    width: 8.5rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    background: none;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+  }
+  .guide-row:nth-child(2) .guide-tag { color: var(--secondary); }
+  .guide-row:nth-child(3) .guide-tag { color: #0f766e; }
+  .guide-row p { margin: 0; font-size: 0.97rem; }
+
+  .field-label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin: 1.1rem 0 0.5rem;
+  }
+
+  /* ---- Controls: one tactile language, unmistakably clickable ---- */
+  /* Stacked, not wrapped: buttons of differing width wrapped into a ragged
+     two-column block in the 340px control column. */
+  .preset-row { display: flex; flex-direction: column; gap: 0.45rem; align-items: stretch; }
+  .preset-row .drug-btn { justify-content: flex-start; }
+  .drug-btn, .mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid #94a3b8;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1e293b;
+    padding: 0.55rem 0.95rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease,
+                transform 0.08s ease, box-shadow 0.15s ease;
+  }
+  .drug-btn::before, .mode-btn::before {
+    content: "";
+    flex: none;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 2px solid #94a3b8;
+    background: #ffffff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .drug-btn:hover, .mode-btn:hover {
+    background: #fff7ed;
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.16);
+  }
+  .drug-btn:hover::before, .mode-btn:hover::before { border-color: var(--accent); }
+  .drug-btn:active, .mode-btn:active { transform: translateY(1px); }
+  .drug-btn.active, .mode-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(194, 65, 12, 0.45);
+  }
+  .drug-btn.active::before, .mode-btn.active::before {
+    border-color: #ffffff;
+    background: #ffffff;
+    box-shadow: inset 0 0 0 2.5px var(--accent);
+  }
+  .drug-btn.active:hover, .mode-btn.active:hover {
+    background: var(--accent-dark); border-color: var(--accent-dark);
+  }
+  .btn-sub { color: #64748b; font-weight: 600; font-size: 0.85rem; }
+  .drug-btn.active .btn-sub { color: rgba(255, 255, 255, 0.88); }
+
+  .big-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    font-size: 1.02rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid #94a3b8;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1e293b;
+    padding: 0.9rem 1.1rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    transition: background 0.15s ease, border-color 0.15s ease,
+                transform 0.08s ease, box-shadow 0.15s ease;
+  }
+  .big-toggle::before {
+    content: "";
+    flex: none;
+    width: 18px; height: 18px;
+    border-radius: 5px;
+    border: 2px solid #94a3b8;
+    background: #ffffff;
+  }
+  .big-toggle:hover {
+    background: #fef2f2; border-color: var(--danger);
+    transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.16);
+  }
+  .big-toggle:active { transform: translateY(1px); }
+  .big-toggle.on {
+    background: var(--danger); border-color: var(--danger); color: #ffffff;
+    box-shadow: 0 2px 6px rgba(185, 28, 28, 0.45);
+  }
+  .big-toggle.on::before {
+    background: #ffffff; border-color: #ffffff;
+    box-shadow: inset 0 0 0 3px var(--danger);
+  }
+  .big-toggle .tog-sub { display: block; font-weight: 500; font-size: 0.86rem; color: #64748b; }
+  .big-toggle.on .tog-sub { color: rgba(255, 255, 255, 0.9); }
+
+  input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .slider-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 0.95rem; font-weight: 600;
+  }
+  .slider-val { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; }
+  .scale-ends {
+    display: flex; justify-content: space-between;
+    font-size: 0.78rem; color: var(--text-muted); margin-top: -0.2rem;
+  }
+
+  .layout { display: grid; grid-template-columns: 340px 1fr; gap: 1.75rem; align-items: start; }
+
+  .equation-box {
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 0.9rem 1.1rem;
+    font-size: 0.95rem;
+    margin: 1rem 0;
+  }
+
+  /* ---- Readouts: flat, square, never button-like ---- */
+  .enzyme-block { margin-bottom: 1.1rem; }
+  .enzyme-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-weight: 700; font-size: 0.98rem; margin-bottom: 0.3rem;
+  }
+  .enzyme-pct { font-variant-numeric: tabular-nums; }
+  .bar-track { height: 20px; background: #e2e8f0; border-radius: 0; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0; transition: width 0.25s ease, background 0.25s ease; }
+  .enzyme-sub { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem; }
+
+  .outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(188px, 1fr)); gap: 1rem; }
+  .outcome {
+    background: #f1f5f9;
+    border: none;
+    border-top: 3px solid #cbd5e1;
+    border-radius: 0;
+    padding: 0.85rem 0.95rem;
+  }
+  .outcome-name {
+    font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.07em; color: var(--text-muted);
+  }
+  .outcome-val { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; }
+  .outcome-note { font-size: 0.85rem; color: var(--text-muted); }
+  .mini-track { height: 8px; background: #e2e8f0; margin: 0.4rem 0 0.35rem; }
+  .mini-fill { height: 100%; width: 0; transition: width 0.25s ease, background 0.25s ease; }
+
+  .status-line {
+    border-left: 5px solid currentColor;
+    border-radius: 0 4px 4px 0;
+    padding: 0.8rem 1rem;
+    margin: 1.2rem 0 0;
+    font-size: 0.97rem;
+  }
+  .status-line strong { display: block; }
+
+  canvas { width: 100%; display: block; }
+
+  .notes { margin-top: 1.5rem; }
+  .notes summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.95rem;
+    background: #ffffff;
+    border: 1.5px solid #94a3b8;
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    list-style: none;
+  }
+  .notes summary::-webkit-details-marker { display: none; }
+  .notes summary::after { content: " \25B8"; color: var(--accent); }
+  .notes[open] summary { border-color: var(--accent); background: #fff7ed; border-radius: 8px 8px 0 0; }
+  .notes[open] summary::after { content: " \25BE"; }
+  .notes summary:hover { background: #fff7ed; border-color: var(--accent); transform: translateY(-1px); }
+  .notes-body {
+    border: 1.5px solid var(--accent);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 1rem 1.15rem;
+    font-size: 0.93rem;
+    background: #fffbf7;
+  }
+  .notes-body p { margin: 0 0 0.7rem; }
+  .notes-body p:last-child { margin-bottom: 0; }
+
+  .question { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+  .question:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+  .q-text { font-weight: 600; margin-bottom: 0.7rem; }
+  .option {
+    display: block; width: 100%; text-align: left;
+    font: inherit; font-size: 0.95rem; cursor: pointer;
+    border: 1.5px solid #94a3b8; border-radius: 8px;
+    background: #ffffff; color: #1e293b;
+    padding: 0.6rem 0.9rem; margin-bottom: 0.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+  }
+  .option:hover { background: #fff7ed; border-color: var(--accent); transform: translateY(-1px); }
+  .option:active { transform: translateY(1px); }
+  .option.correct { background: #dcfce7; border-color: var(--good); color: #14532d; }
+  .option.wrong { background: #fee2e2; border-color: var(--danger); color: #7f1d1d; }
+  .explain {
+    display: none; font-size: 0.92rem; background: #f1f5f9;
+    border-left: 4px solid var(--secondary); padding: 0.7rem 0.9rem; margin-top: 0.3rem;
+  }
+  .explain.show { display: block; }
+
+  footer.sim-footer {
+    text-align: center; padding: 1.75rem 1.5rem;
+    font-size: 0.8rem; color: #64748b;
+    border-top: 1px solid var(--border); background: #f1f5f9;
+  }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    header.page-head h1 { font-size: 1.75rem; }
+    .guide-row { flex-direction: column; gap: 0.1rem; }
+    .guide-tag { width: auto; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="index.html" class="return-btn">&larr; Return to Lab Simulations Menu</a>
+</nav>
+
+<header class="page-head">
+  <h1>NSAID COX Selectivity and Adverse Effects</h1>
+  <p>One slider moves a drug along the COX-1 / COX-2 spectrum. Watch analgesia,
+     gastric erosion, platelet function, renal blood flow and cardiovascular risk
+     move together, because they all come from the same enzymes.</p>
+</header>
+
+<main>
+
+<!-- ================= SECTION 1 ================= -->
+<section class="card">
+  <span class="step-tag">01 &middot; The selectivity spectrum</span>
+  <h2>Where does your drug sit on the COX-1 / COX-2 spectrum?</h2>
+
+  <div class="guide">
+    <div class="guide-row"><span class="guide-tag">1. Do this</span>
+      <p>Click <strong>Aspirin (low dose)</strong>, then <strong>Celecoxib</strong>, then drag the selectivity slider across the whole range.</p></div>
+    <div class="guide-row"><span class="guide-tag">2. Watch this</span>
+      <p>The two enzyme bars move in opposite directions, and the five outcome panels below follow them.</p></div>
+    <div class="guide-row"><span class="guide-tag">3. Takeaway</span>
+      <p>There is no "clean" NSAID. Moving away from COX-1 buys the stomach and costs the cardiovascular system.</p></div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <span class="field-label">Teaching presets</span>
+      <div class="preset-row" id="drug-row"></div>
+
+      <span class="field-label">COX-2 selectivity</span>
+      <div class="slider-head">
+        <span>log<sub>10</sub>(IC<sub>50</sub> COX-1 / COX-2)</span>
+        <span class="slider-val" id="val-sel">0.00</span>
+      </div>
+      <input type="range" id="slider-sel" min="-2" max="2" step="0.05" value="-0.4">
+      <div class="scale-ends"><span>COX-1 selective</span><span>COX-2 selective</span></div>
+
+      <span class="field-label">Dose / plasma exposure</span>
+      <div class="slider-head">
+        <span>multiples of COX-2 IC<sub>50</sub></span>
+        <span class="slider-val" id="val-dose">3.0&times;</span>
+      </div>
+      <input type="range" id="slider-dose" min="0.1" max="30" step="0.1" value="3">
+      <div class="scale-ends"><span>sub-therapeutic</span><span>high dose</span></div>
+
+      <div class="equation-box">
+        Inhibition of each isoform follows simple occupancy:<br>
+        <strong>I = E / (E + K)</strong>, with K<sub>COX-2</sub> = 1 and
+        K<sub>COX-1</sub> = 10<sup>selectivity</sup>.
+      </div>
+    </div>
+
+    <div>
+      <div class="enzyme-block">
+        <div class="enzyme-head"><span>COX-1 inhibition</span><span class="enzyme-pct" id="pct-cox1">&mdash;</span></div>
+        <div class="bar-track"><div class="bar-fill" id="bar-cox1" style="background:#0369a1"></div></div>
+        <p class="enzyme-sub">Constitutive &mdash; gastric mucosal PGE<sub>2</sub> and PGI<sub>2</sub>,
+           platelet TXA<sub>2</sub>, renal perfusion prostaglandins.</p>
+      </div>
+
+      <div class="enzyme-block">
+        <div class="enzyme-head"><span>COX-2 inhibition</span><span class="enzyme-pct" id="pct-cox2">&mdash;</span></div>
+        <div class="bar-track"><div class="bar-fill" id="bar-cox2" style="background:#c2410c"></div></div>
+        <p class="enzyme-sub">Inducible at sites of inflammation, but also
+           <em>constitutive</em> in endothelium (PGI<sub>2</sub>), kidney (macula densa)
+           and brain.</p>
+      </div>
+
+      <canvas id="cascade" height="258" aria-label="Arachidonic acid cascade"></canvas>
+    </div>
+  </div>
+
+  <div class="status-line" id="drug-status"></div>
+
+  <details class="notes">
+    <summary>Clinical &amp; mechanistic notes</summary>
+    <div class="notes-body">
+      <p><strong>Selectivity is a spectrum, not two boxes.</strong> Ranking NSAIDs by
+        whole-blood IC<sub>50</sub> ratio puts ketorolac and aspirin at the COX-1 end,
+        ibuprofen and naproxen near the middle, and diclofenac much closer to celecoxib
+        than most people expect. Diclofenac is a COX-2 preferential drug sold as an
+        ordinary NSAID, which is why its cardiovascular signal resembles that of a coxib.</p>
+      <p><strong>Aspirin is different in kind, not just degree.</strong> It acetylates a
+        serine in the COX active site (Ser<sup>529</sup> in COX-1, Ser<sup>516</sup> in
+        COX-2), so inhibition is irreversible. Platelets have no nucleus and cannot make
+        new enzyme, so a single low dose suppresses platelet TXA<sub>2</sub> for the
+        platelet's whole lifespan. Every other NSAID here is reversible and competitive.</p>
+      <p><strong>COX-2 is not purely inducible.</strong> The old teaching line
+        "COX-1 housekeeping, COX-2 inflammatory" fails in three places that matter
+        clinically: vascular endothelium makes PGI<sub>2</sub> largely through COX-2,
+        the renal macula densa expresses COX-2 constitutively, and COX-2 is constitutive
+        in parts of the CNS.</p>
+      <p><strong>This is a teaching model.</strong> The occupancy curves are illustrative.
+        Real selectivity ratios depend on the assay (whole blood vs recombinant enzyme),
+        and real risk depends on dose, duration, age and comorbidity.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ================= SECTION 2 ================= -->
+<section class="card">
+  <span class="step-tag">02 &middot; Five consequences, one mechanism</span>
+  <h2>What the patient actually experiences</h2>
+
+  <div class="guide">
+    <div class="guide-row"><span class="guide-tag">1. Do this</span>
+      <p>With <strong>Celecoxib</strong> selected, compare the Gastric erosion panel with the Cardiovascular panel. Then switch to <strong>Aspirin (low dose)</strong>.</p></div>
+    <div class="guide-row"><span class="guide-tag">2. Watch this</span>
+      <p>They move in opposite directions. Gastric risk tracks COX-1; cardiovascular risk tracks COX-2 inhibition that is <em>not</em> matched by COX-1 inhibition.</p></div>
+    <div class="guide-row"><span class="guide-tag">3. Takeaway</span>
+      <p>The GI/CV trade-off is not a coincidence or a manufacturing flaw. It falls directly out of where PGI<sub>2</sub> and TXA<sub>2</sub> are made.</p></div>
+  </div>
+
+  <div class="outcomes" id="outcome-grid">
+    <div class="outcome" id="out-analgesia">
+      <div class="outcome-name">Analgesia / anti-inflammatory</div>
+      <div class="outcome-val" id="v-analgesia">&mdash;</div>
+      <div class="mini-track"><div class="mini-fill" id="f-analgesia"></div></div>
+      <div class="outcome-note" id="n-analgesia"></div>
+    </div>
+    <div class="outcome" id="out-gastric">
+      <div class="outcome-name">Gastric mucosal erosion risk</div>
+      <div class="outcome-val" id="v-gastric">&mdash;</div>
+      <div class="mini-track"><div class="mini-fill" id="f-gastric"></div></div>
+      <div class="outcome-note" id="n-gastric"></div>
+    </div>
+    <div class="outcome" id="out-platelet">
+      <div class="outcome-name">Platelet TXA<sub>2</sub> suppression</div>
+      <div class="outcome-val" id="v-platelet">&mdash;</div>
+      <div class="mini-track"><div class="mini-fill" id="f-platelet"></div></div>
+      <div class="outcome-note" id="n-platelet"></div>
+    </div>
+    <div class="outcome" id="out-renal">
+      <div class="outcome-name">Renal afferent blood flow</div>
+      <div class="outcome-val" id="v-renal">&mdash;</div>
+      <div class="mini-track"><div class="mini-fill" id="f-renal"></div></div>
+      <div class="outcome-note" id="n-renal"></div>
+    </div>
+    <div class="outcome" id="out-cv">
+      <div class="outcome-name">CV thrombotic risk</div>
+      <div class="outcome-val" id="v-cv">&mdash;</div>
+      <div class="mini-track"><div class="mini-fill" id="f-cv"></div></div>
+      <div class="outcome-note" id="n-cv"></div>
+    </div>
+  </div>
+
+  <h3>The prostacyclin / thromboxane balance</h3>
+  <canvas id="balance" height="260" aria-label="PGI2 versus TXA2 balance"></canvas>
+
+  <details class="notes">
+    <summary>Clinical &amp; mechanistic notes</summary>
+    <div class="notes-body">
+      <p><strong>Why selectivity raises cardiovascular risk.</strong> Endothelium makes
+        PGI<sub>2</sub>, which inhibits platelet aggregation and dilates vessels, largely
+        through COX-2. Platelets make TXA<sub>2</sub>, which does the opposite, entirely
+        through COX-1. A COX-2 selective drug removes the brake and leaves the accelerator,
+        shifting the balance toward thrombosis. This model therefore scales cardiovascular
+        risk with COX-2 inhibition multiplied by the fraction of TXA<sub>2</sub> left intact.</p>
+      <p><strong>Why the antiplatelet effect is a threshold, not a gradient.</strong>
+        Platelet aggregation is not meaningfully impaired until TXA<sub>2</sub> synthesis
+        falls by roughly 95%. The panel marks that threshold. It is why 75&nbsp;mg of aspirin
+        works as an antiplatelet drug while a reversible NSAID at an analgesic dose does not.</p>
+      <p><strong>The ibuprofen interaction.</strong> Ibuprofen occupies the COX-1 channel
+        and can block aspirin's access to the serine it needs to acetylate. Given shortly
+        before aspirin, it can therefore blunt the cardioprotective effect. This model does
+        not simulate that competition, but it is the clinical reason for separating the doses.</p>
+      <p><strong>Gastric damage is both topical and systemic.</strong> Suppressing mucosal
+        PGE<sub>2</sub> and PGI<sub>2</sub> reduces mucus, bicarbonate and mucosal blood flow.
+        That systemic mechanism is why enteric coating and suppositories reduce but do not
+        abolish ulcer risk &mdash; a point worth making whenever a patient asks for the
+        coated tablets.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ================= SECTION 3 ================= -->
+<section class="card">
+  <span class="step-tag">03 &middot; The triple whammy</span>
+  <h2>Why one NSAID can tip a stable patient into acute kidney injury</h2>
+
+  <div class="guide">
+    <div class="guide-row"><span class="guide-tag">1. Do this</span>
+      <p>Set a high dose, then switch on each of the three drugs below in turn.</p></div>
+    <div class="guide-row"><span class="guide-tag">2. Watch this</span>
+      <p>Each one alone is tolerable. The glomerular filtration gauge collapses only when all three are on together.</p></div>
+    <div class="guide-row"><span class="guide-tag">3. Takeaway</span>
+      <p>The NSAID removes afferent dilation, the ACE inhibitor removes efferent constriction, and the diuretic removes the volume that was holding the pressure up.</p></div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <button class="big-toggle" id="tog-nsaid" type="button">
+        <span>NSAID<span class="tog-sub">Blocks afferent arteriolar PGE<sub>2</sub> / PGI<sub>2</sub></span></span>
+      </button>
+      <div style="height:0.6rem"></div>
+      <button class="big-toggle" id="tog-acei" type="button">
+        <span>ACE inhibitor or ARB<span class="tog-sub">Blocks angiotensin II efferent constriction</span></span>
+      </button>
+      <div style="height:0.6rem"></div>
+      <button class="big-toggle" id="tog-diuretic" type="button">
+        <span>Diuretic<span class="tog-sub">Volume depletion raises RAAS and PG dependence</span></span>
+      </button>
+
+      <div class="status-line" id="renal-status"></div>
+    </div>
+
+    <div>
+      <canvas id="nephron" height="252" aria-label="Glomerulus with afferent and efferent arterioles"></canvas>
+      <div class="outcomes" style="margin-top:1rem">
+        <div class="outcome">
+          <div class="outcome-name">Afferent flow</div>
+          <div class="outcome-val" id="v-aff">100%</div>
+        </div>
+        <div class="outcome">
+          <div class="outcome-name">Glomerular filtration</div>
+          <div class="outcome-val" id="v-gfr">100%</div>
+        </div>
+        <div class="outcome">
+          <div class="outcome-name">Drugs on board</div>
+          <div class="outcome-val" id="v-hits">0 of 3</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <details class="notes">
+    <summary>Clinical &amp; mechanistic notes</summary>
+    <div class="notes-body">
+      <p><strong>Why prostaglandins matter only sometimes.</strong> In a well-perfused
+        kidney, renal blood flow is barely prostaglandin-dependent, which is why most
+        healthy people take NSAIDs without harm. When renal perfusion falls &mdash; volume
+        depletion, heart failure, cirrhosis, sepsis, old age &mdash; angiotensin II and
+        noradrenaline rise, and locally produced PGE<sub>2</sub> and PGI<sub>2</sub> become
+        the main force holding the afferent arteriole open. Removing them then matters
+        enormously.</p>
+      <p><strong>Both isoforms contribute.</strong> COX-1 and constitutive COX-2 in the
+        macula densa both supply these prostaglandins, so coxibs are <em>not</em> renally
+        safer than non-selective NSAIDs. This model therefore drives renal risk from both
+        isoforms, unlike gastric risk, which it drives from COX-1 alone.</p>
+      <p><strong>Dental relevance.</strong> A short ibuprofen course after an extraction is
+        appropriate for most patients, but a routine medication history matters: an older
+        patient on an ACE inhibitor and a thiazide is one NSAID away from the third hit.
+        Dehydration after surgery supplies the volume depletion on its own.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ================= SECTION 4 ================= -->
+<section class="card">
+  <span class="step-tag">04 &middot; Paracetamol</span>
+  <h2>Why paracetamol sits outside this entire model</h2>
+  <p>Paracetamol is a weak, reducing-cosubstrate-dependent COX inhibitor. Its action is
+     blocked by the high peroxide tone found in inflamed tissue and in activated platelets,
+     so it inhibits COX poorly exactly where NSAIDs work. It is therefore analgesic and
+     antipyretic through central mechanisms, with almost no anti-inflammatory,
+     antiplatelet or gastric effect &mdash; which is why selecting it above flattens four
+     of the five outcome panels.</p>
+
+  <h3>The toxic path: NAPQI</h3>
+  <canvas id="napqi" height="250" aria-label="Paracetamol metabolism and NAPQI"></canvas>
+
+  <details class="notes">
+    <summary>Clinical &amp; mechanistic notes</summary>
+    <div class="notes-body">
+      <p><strong>Normal dose.</strong> Roughly 90% of a therapeutic dose is conjugated to
+        glucuronide and sulfate and excreted. Only a small fraction goes through CYP2E1
+        (and CYP1A2/3A4) to <em>N</em>-acetyl-<em>p</em>-benzoquinone imine (NAPQI), which
+        glutathione immediately detoxifies.</p>
+      <p><strong>Overdose.</strong> Conjugation saturates, more flows through CYP2E1, and
+        hepatic glutathione is consumed. Once glutathione falls below roughly 30% of normal,
+        NAPQI binds covalently to hepatocyte proteins and causes centrilobular necrosis.
+        The damage is delayed: the patient can look well for 24 hours.</p>
+      <p><strong>Rescue.</strong> <em>N</em>-acetylcysteine replenishes glutathione (and
+        supplies cysteine for its synthesis). It is most effective given early, which is why
+        treatment is started on a timed plasma concentration nomogram rather than waiting for
+        signs of liver injury.</p>
+      <p><strong>Who is at higher risk.</strong> Chronic alcohol use induces CYP2E1 and
+        depletes glutathione; malnutrition and fasting deplete it further. Young children are
+        relatively protected because CYP2E1 activity is lower and sulfation capacity is
+        proportionally higher.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ================= SECTION 5 ================= -->
+<section class="card">
+  <span class="step-tag">05 &middot; Concept check</span>
+  <h2>Check your reasoning</h2>
+  <div id="quiz"></div>
+  <p style="margin-top:1rem;font-size:0.9rem;color:var(--text-muted)" id="quiz-score">0 of 4 answered</p>
+</section>
+
+</main>
+
+<footer class="sim-footer">
+  This is for informational purposes only. For medical advice or diagnosis, consult a
+  professional. AI responses may include mistakes.
+</footer>
+
+<script>
+'use strict';
+
+function el(id) { return document.getElementById(id); }
+
+function fitCanvas(canvas) {
+  var dpr = window.devicePixelRatio || 1;
+  var w = canvas.clientWidth || canvas.parentNode.clientWidth;
+  var h = parseInt(canvas.getAttribute('height'), 10);
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  canvas.style.height = h + 'px';
+  var ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx: ctx, w: w, h: h };
+}
+
+/* Flat rectangular callout with a left stripe. Deliberately square-edged so no
+ * chart annotation can be mistaken for a button: on this page every rounded,
+ * raised surface is clickable. */
+function drawCallout(ctx, x, y, text, bg, fg) {
+  ctx.font = 'bold 12px sans-serif';
+  var padX = 8, padY = 5, stripe = 3;
+  var tw = ctx.measureText(text).width;
+  var bw = tw + padX * 2 + stripe, bh = 12 + padY * 2;
+  ctx.fillStyle = bg; ctx.fillRect(x, y, bw, bh);
+  ctx.fillStyle = fg; ctx.fillRect(x, y, stripe, bh);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + stripe + padX, y + bh / 2 + 0.5);
+  ctx.textBaseline = 'alphabetic';
+  return bw;
+}
+
+/* ---------------- Drug presets ----------------
+ * sel = log10(IC50 COX-1 / IC50 COX-2) from whole-blood assays, rounded to the
+ * nearest value that preserves the teaching rank order. dose = multiples of the
+ * COX-2 IC50 reached at a usual clinical dose. */
+var DRUGS = [
+  { key:'aspirin-low',  name:'Aspirin',     sub:'low dose 75 mg',  sel:-1.30, dose:0.6,  irreversible:true },
+  { key:'aspirin-high', name:'Aspirin',     sub:'analgesic dose',  sel:-1.30, dose:12.0, irreversible:true },
+  { key:'ibuprofen',    name:'Ibuprofen',   sub:'',                sel:-0.40, dose:2.0 },
+  { key:'naproxen',     name:'Naproxen',    sub:'',                sel:-0.20, dose:5.0 },
+  { key:'diclofenac',   name:'Diclofenac',  sub:'',                sel:0.80,  dose:6.0 },
+  { key:'celecoxib',    name:'Celecoxib',   sub:'',                sel:1.10,  dose:4.0 },
+  { key:'rofecoxib',    name:'Rofecoxib',   sub:'withdrawn 2004',  sel:1.60,  dose:5.0 },
+  { key:'paracetamol',  name:'Paracetamol', sub:'central',         sel:0.00,  dose:1.2, central:true }
+];
+
+var S = { sel: -0.40, dose: 3.0, drug: 'ibuprofen', central: false, irreversible: false };
+
+function currentDrug() {
+  for (var i = 0; i < DRUGS.length; i++) if (DRUGS[i].key === S.drug) return DRUGS[i];
+  return null;
+}
+
+/* ---------------- Core model ---------------- */
+function model() {
+  var E = S.dose;
+  var k1 = Math.pow(10, S.sel);      /* COX-1 K relative to COX-2 K = 1 */
+  var i1 = E / (E + k1);
+  var i2 = E / (E + 1);
+
+  if (S.central) {
+    /* Peroxide tone in inflamed tissue and platelets blocks paracetamol's
+     * reducing-cosubstrate mechanism, so peripheral inhibition stays minimal
+     * however high the plasma level goes. */
+    i1 = i1 * 0.08;
+    i2 = i2 * 0.10;
+  }
+
+  /* Platelets are anucleate: irreversible acetylation accumulates over the
+   * dosing interval, so functional TXA2 suppression far exceeds the
+   * instantaneous occupancy that a reversible drug of the same potency gives. */
+  var txa2 = S.irreversible ? 1 - Math.pow(1 - i1, 3.2) : i1;
+
+  var analgesia = S.central
+      ? 0.55 * (E / (E + 1))               /* central COX and descending modulation */
+      : 0.88 * i2 + 0.12 * i1;
+
+  var gastric = S.irreversible
+      ? Math.min(1, i1 * 1.25)             /* plus direct topical acid trapping */
+      : i1;
+
+  /* Both isoforms supply the prostaglandins that hold the afferent arteriole
+   * open, so coxibs are not renally sparing. */
+  var renalPg = 0.5 * i1 + 0.5 * i2;
+
+  /* Thrombotic risk comes from losing endothelial PGI2 (COX-2) while platelet
+   * TXA2 (COX-1) survives. Suppressing TXA2 as well removes the risk. */
+  var cv = i2 * (1 - txa2);
+
+  return { i1:i1, i2:i2, txa2:txa2, analgesia:analgesia,
+           gastric:gastric, renalPg:renalPg, cv:cv };
+}
+
+/* ---------------- Rendering ---------------- */
+function pct(x) { return (x * 100).toFixed(1) + '%'; }
+
+function riskWord(x) {
+  if (x < 0.15) return ['Minimal', '#15803d'];
+  if (x < 0.40) return ['Low', '#65a30d'];
+  if (x < 0.65) return ['Moderate', '#b45309'];
+  if (x < 0.85) return ['High', '#c2410c'];
+  return ['Very high', '#b91c1c'];
+}
+
+function setOutcome(id, value, label, colour, note) {
+  el('v-' + id).textContent = label;
+  el('v-' + id).style.color = colour;
+  el('f-' + id).style.width = Math.max(0, Math.min(100, value * 100)) + '%';
+  el('f-' + id).style.background = colour;
+  el('n-' + id).textContent = note;
+  el('out-' + id).style.borderTopColor = colour;
+}
+
+function updateOutcomes(m) {
+  var a = riskWord(m.analgesia);
+  setOutcome('analgesia', m.analgesia, pct(m.analgesia),
+    m.analgesia > 0.5 ? '#15803d' : '#b45309',
+    S.central ? 'Central action; no anti-inflammatory effect.'
+              : 'Driven by COX-2 at the inflamed site.');
+
+  var g = riskWord(m.gastric);
+  setOutcome('gastric', m.gastric, g[0], g[1],
+    'COX-1 inhibition in mucosa: ' + pct(m.gastric) + '.');
+
+  var plateletNote, plateletColour;
+  if (m.txa2 >= 0.95) { plateletNote = 'Above the ~95% threshold: aggregation impaired.'; plateletColour = '#b91c1c'; }
+  else if (m.txa2 >= 0.6) { plateletNote = 'Below the ~95% threshold: little clinical effect.'; plateletColour = '#b45309'; }
+  else { plateletNote = 'Platelet function essentially intact.'; plateletColour = '#15803d'; }
+  setOutcome('platelet', m.txa2, pct(m.txa2), plateletColour, plateletNote);
+
+  /* In a well-perfused kidney renal blood flow is only weakly prostaglandin-
+   * dependent, so losing those prostaglandins costs little. Section 3 models
+   * the hypoperfused kidney, where the same loss is decisive. */
+  var flow = 1 - 0.12 * m.renalPg;
+  setOutcome('renal', m.renalPg, Math.round(flow * 100) + '%',
+    flow > 0.93 ? '#15803d' : (flow > 0.89 ? '#b45309' : '#b91c1c'),
+    'Healthy kidney tolerates this. See section 3.');
+
+  var c = riskWord(m.cv);
+  setOutcome('cv', m.cv, c[0], c[1],
+    'PGI\u2082 lost while TXA\u2082 survives.');
+}
+
+function updateStatus(m) {
+  var d = currentDrug();
+  var box = el('drug-status');
+  var txt, bg, fg;
+
+  if (S.central) {
+    txt = '<strong>Paracetamol: outside the NSAID risk profile.</strong> Peripheral COX ' +
+          'inhibition is minimal, so there is no meaningful anti-inflammatory, antiplatelet ' +
+          'or gastric effect. The risk that matters is hepatic, not prostaglandin-mediated.';
+    bg = '#eff6ff'; fg = '#1d4ed8';
+  } else if (S.sel < -0.8) {
+    txt = '<strong>COX-1 selective.</strong> Strong platelet and gastric effects. ' +
+          'Cardiovascular risk is low or protective because TXA\u2082 is suppressed ' +
+          'along with PGI\u2082.';
+    bg = '#eff6ff'; fg = '#0369a1';
+  } else if (S.sel > 0.7) {
+    txt = '<strong>COX-2 selective.</strong> The stomach is relatively spared, but ' +
+          'endothelial PGI\u2082 is lost while platelet TXA\u2082 is untouched. ' +
+          'This is the imbalance that withdrew rofecoxib.';
+    bg = '#fef2f2'; fg = '#b91c1c';
+  } else {
+    txt = '<strong>Balanced inhibitor.</strong> Both isoforms are inhibited to a similar ' +
+          'degree, so gastric and cardiovascular risk are both present and both moderate.';
+    bg = '#fff7ed'; fg = '#c2410c';
+  }
+
+  if (d && d.irreversible) {
+    txt += ' <em>Aspirin acetylates the enzyme irreversibly, so platelet effects outlast the drug.</em>';
+  }
+
+  box.innerHTML = txt;
+  box.style.background = bg;
+  box.style.color = fg;
+}
+
+function drawCascade(m) {
+  var c = fitCanvas(el('cascade'));
+  var ctx = c.ctx, w = c.w, h = c.h;
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('Membrane phospholipids', w / 2, 16);
+  ctx.font = '11px sans-serif';
+  ctx.fillStyle = '#475569';
+  ctx.fillText('phospholipase A\u2082', w / 2 + 70, 34);
+
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(w / 2, 22); ctx.lineTo(w / 2, 42); ctx.stroke();
+
+  ctx.fillStyle = '#1e293b'; ctx.font = 'bold 14px sans-serif';
+  ctx.fillText('Arachidonic acid', w / 2, 58);
+
+  var lx = w * 0.27, rx = w * 0.73;
+  ctx.beginPath(); ctx.moveTo(w / 2, 64); ctx.lineTo(lx, 84);
+  ctx.moveTo(w / 2, 64); ctx.lineTo(rx, 84); ctx.stroke();
+
+  function enzyme(x, label, inhib, colour) {
+    var boxW = 120, boxH = 34, y = 88;
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(x - boxW / 2, y, boxW, boxH);
+    ctx.fillStyle = colour;
+    ctx.fillRect(x - boxW / 2, y, boxW * inhib, boxH);
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+    ctx.strokeRect(x - boxW / 2, y, boxW, boxH);
+    ctx.fillStyle = inhib > 0.55 ? '#ffffff' : '#1e293b';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(label, x, y + 16);
+    ctx.font = '11px sans-serif';
+    ctx.fillText(Math.round(inhib * 100) + '% inhibited', x, y + 29);
+    return y + boxH;
+  }
+
+  var by = enzyme(lx, 'COX-1', m.i1, '#0369a1');
+  enzyme(rx, 'COX-2', m.i2, '#c2410c');
+
+  /* downstream products, dimmed in proportion to inhibition */
+  function product(x, y, title, sub, remaining) {
+    var alpha = 0.38 + 0.62 * remaining;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText(title, x, y);
+    ctx.fillStyle = '#475569';
+    ctx.font = '10.5px sans-serif';
+    ctx.fillText(sub, x, y + 14);
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.beginPath();
+  ctx.moveTo(lx, by); ctx.lineTo(lx, by + 18);
+  ctx.moveTo(rx, by); ctx.lineTo(rx, by + 18);
+  ctx.stroke();
+
+  product(lx, by + 36, 'TXA\u2082  (platelet)', 'aggregation, vasoconstriction', 1 - m.txa2);
+  product(lx, by + 76, 'PGE\u2082 / PGI\u2082  (gastric)', 'mucus, bicarbonate, blood flow', 1 - m.i1);
+  product(rx, by + 36, 'PGI\u2082  (endothelium)', 'anti-aggregatory, vasodilator', 1 - m.i2);
+  product(rx, by + 76, 'PGE\u2082  (inflamed tissue)', 'pain, swelling, fever', 1 - m.i2);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#64748b';
+  ctx.font = 'italic 10.5px sans-serif';
+  ctx.fillText('Faded text = mediator suppressed by the current drug', w / 2, h - 6);
+}
+
+function drawBalance(m) {
+  var c = fitCanvas(el('balance'));
+  var ctx = c.ctx, w = c.w, h = c.h;
+  var pad = 46, gw = w - pad * 2, gh = h - 80;
+  var gx = pad, gy = 30;
+
+  /* remaining mediator activity */
+  var pgi2 = 1 - m.i2;
+  var txa2 = 1 - m.txa2;
+
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (var i = 0; i <= 4; i++) {
+    var y = gy + gh * i / 4;
+    ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + gw, y); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText((100 - i * 25) + '%', gx - 8, y + 4);
+  }
+
+  var barW = Math.min(110, gw / 4);
+  var x1 = gx + gw * 0.28 - barW / 2;
+  var x2 = gx + gw * 0.68 - barW / 2;
+
+  function bar(x, frac, colour, label, sub) {
+    var bh = gh * frac;
+    ctx.fillStyle = colour;
+    ctx.fillRect(x, gy + gh - bh, barW, bh);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#1e293b'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(label, x + barW / 2, gy + gh + 20);
+    ctx.fillStyle = '#475569'; ctx.font = '11px sans-serif';
+    ctx.fillText(sub, x + barW / 2, gy + gh + 36);
+    ctx.fillStyle = '#1e293b'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText(Math.round(frac * 100) + '%', x + barW / 2, gy + gh - bh - 7);
+  }
+
+  bar(x1, pgi2, '#0ea5e9', 'PGI\u2082 remaining', 'endothelium, COX-2');
+  bar(x2, txa2, '#b91c1c', 'TXA\u2082 remaining', 'platelet, COX-1');
+
+  ctx.textAlign = 'left';
+  var verdict, vbg, vfg;
+  if (txa2 > pgi2 + 0.2) { verdict = 'Prothrombotic shift'; vbg = '#fee2e2'; vfg = '#b91c1c'; }
+  else if (pgi2 > txa2 + 0.2) { verdict = 'Antithrombotic shift'; vbg = '#dcfce7'; vfg = '#15803d'; }
+  else { verdict = 'Balance roughly preserved'; vbg = '#f1f5f9'; vfg = '#475569'; }
+  drawCallout(ctx, gx, 6, verdict, vbg, vfg);
+}
+
+/* ---------------- Triple whammy ---------------- */
+var TW = { nsaid: false, acei: false, diuretic: false };
+
+function renalModel() {
+  var m = model();
+  /* Volume depletion raises angiotensin II and sympathetic tone, which is what
+   * makes afferent tone prostaglandin-dependent in the first place. */
+  var stress = TW.diuretic ? 2.4 : 1.0;
+  var pgLoss = TW.nsaid ? m.renalPg : 0;
+
+  var afferent = 1 - 0.34 * pgLoss * stress;
+  afferent = Math.max(0.2, afferent);
+
+  /* Efferent constriction by angiotensin II normally defends filtration
+   * pressure when afferent flow falls. An ACE inhibitor removes that defence. */
+  var efferentDefence = TW.acei ? 0.0 : Math.min(0.18, 0.5 * (1 - afferent) * stress);
+  var volumeFactor = TW.diuretic ? 0.90 : 1.0;
+
+  var gfr = (afferent + efferentDefence) * volumeFactor;
+  if (TW.acei && TW.diuretic && TW.nsaid) gfr *= 0.72;  /* loss of all three defences compounds */
+  gfr = Math.max(0.1, Math.min(1, gfr));
+
+  var hits = (TW.nsaid ? 1 : 0) + (TW.acei ? 1 : 0) + (TW.diuretic ? 1 : 0);
+  return { afferent: afferent, gfr: gfr, hits: hits };
+}
+
+function drawNephron(r) {
+  var c = fitCanvas(el('nephron'));
+  var ctx = c.ctx, w = c.w, h = c.h;
+
+  var cx = w * 0.5, cy = h * 0.46, rad = Math.min(62, w * 0.12);
+
+  /* glomerular tuft */
+  var fill = r.gfr > 0.8 ? '#fecaca' : (r.gfr > 0.55 ? '#fca5a5' : '#cbd5e1');
+  ctx.fillStyle = fill;
+  ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.textAlign = 'center'; ctx.fillStyle = '#7f1d1d';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('Glomerulus', cx, cy - 2);
+  ctx.font = 'bold 15px sans-serif';
+  ctx.fillText(Math.round(r.gfr * 100) + '%', cx, cy + 17);
+
+  /* arterioles: width encodes calibre */
+  var affW = 6 + 16 * r.afferent;
+  var effW = TW.acei ? 6 : 13;
+
+  ctx.strokeStyle = '#dc2626'; ctx.lineCap = 'round';
+  ctx.lineWidth = affW;
+  ctx.beginPath(); ctx.moveTo(w * 0.08, cy); ctx.lineTo(cx - rad, cy); ctx.stroke();
+
+  ctx.lineWidth = effW;
+  ctx.beginPath(); ctx.moveTo(cx + rad, cy); ctx.lineTo(w * 0.92, cy); ctx.stroke();
+
+  ctx.textAlign = 'left'; ctx.fillStyle = '#1e293b'; ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('Afferent', w * 0.08, cy - 36);
+  ctx.font = '11px sans-serif'; ctx.fillStyle = '#475569';
+  ctx.fillText(Math.round(r.afferent * 100) + '% calibre', w * 0.08, cy - 21);
+
+  ctx.textAlign = 'right'; ctx.fillStyle = '#1e293b'; ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('Efferent', w * 0.92, cy - 36);
+  ctx.font = '11px sans-serif'; ctx.fillStyle = '#475569';
+  ctx.fillText(TW.acei ? 'dilated by ACEi' : 'constricted by Ang II', w * 0.92, cy - 21);
+
+  /* active drug callouts, stacked so they cannot collide */
+  var ty = 8;
+  ctx.textAlign = 'left';
+  if (TW.nsaid)    { drawCallout(ctx, 8, ty, 'NSAID: afferent PG lost', '#ffedd5', '#c2410c'); ty += 26; }
+  if (TW.acei)     { drawCallout(ctx, 8, ty, 'ACEi: efferent defence lost', '#ffedd5', '#c2410c'); ty += 26; }
+  if (TW.diuretic) { drawCallout(ctx, 8, ty, 'Diuretic: volume depleted', '#ffedd5', '#c2410c'); }
+
+  if (r.hits === 3) {
+    ctx.textAlign = 'center';
+    drawCallout(ctx, cx - 70, h - 26, 'TRIPLE WHAMMY', '#fee2e2', '#b91c1c');
+  }
+}
+
+function updateRenal() {
+  var r = renalModel();
+  el('v-aff').textContent = Math.round(r.afferent * 100) + '%';
+  el('v-gfr').textContent = Math.round(r.gfr * 100) + '%';
+  el('v-hits').textContent = r.hits + ' of 3';
+  el('v-gfr').style.color = r.gfr > 0.8 ? '#15803d' : (r.gfr > 0.55 ? '#b45309' : '#b91c1c');
+
+  var box = el('renal-status');
+  var txt, bg, fg;
+  if (r.hits === 0) {
+    txt = '<strong>No insult.</strong> Filtration is normal. Switch the drugs on one at a time.';
+    bg = '#f1f5f9'; fg = '#475569';
+  } else if (r.hits === 1) {
+    txt = '<strong>One hit: usually tolerated.</strong> A healthy kidney has enough reserve ' +
+          'to absorb the loss of a single defence.';
+    bg = '#f0fdf4'; fg = '#15803d';
+  } else if (r.hits === 2) {
+    txt = '<strong>Two hits: reserve is now thin.</strong> Filtration is maintained, but ' +
+          'there is nothing left to compensate with.';
+    bg = '#fff7ed'; fg = '#b45309';
+  } else {
+    txt = '<strong>Triple whammy: acute kidney injury.</strong> Afferent dilation, efferent ' +
+          'constriction and circulating volume have all been removed. Filtration pressure ' +
+          'collapses. This combination is a recognised and preventable cause of hospital ' +
+          'admission.';
+    bg = '#fef2f2'; fg = '#b91c1c';
+  }
+  box.innerHTML = txt; box.style.background = bg; box.style.color = fg;
+
+  drawNephron(r);
+}
+
+function drawNapqi() {
+  var c = fitCanvas(el('napqi'));
+  var ctx = c.ctx, w = c.w, h = c.h;
+  ctx.textAlign = 'center';
+
+  ctx.fillStyle = '#1e293b'; ctx.font = 'bold 14px sans-serif';
+  ctx.fillText('Paracetamol', w / 2, 20);
+
+  /* Three conjugation branches, evenly spaced so the connector lines fan out
+     without crossing a neighbouring label. */
+  var y1 = 58;
+  var cols = [
+    { x: w * 0.17, t: 'Glucuronidation', s: '~60%',   col: '#15803d' },
+    { x: w * 0.50, t: 'Sulfation',       s: '~30%',   col: '#15803d' },
+    { x: w * 0.83, t: 'CYP2E1',          s: '~5-10%', col: '#b91c1c' }
+  ];
+
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+  for (var i = 0; i < cols.length; i++) {
+    ctx.beginPath(); ctx.moveTo(w / 2, 26); ctx.lineTo(cols[i].x, y1 - 14); ctx.stroke();
+    ctx.fillStyle = cols[i].col; ctx.font = 'bold 12.5px sans-serif';
+    ctx.fillText(cols[i].t, cols[i].x, y1);
+    ctx.fillStyle = '#475569'; ctx.font = '11px sans-serif';
+    ctx.fillText(cols[i].s, cols[i].x, y1 + 15);
+  }
+
+  ctx.fillStyle = '#64748b'; ctx.font = 'italic 11px sans-serif';
+  ctx.fillText('these two saturate in overdose', (cols[0].x + cols[1].x) / 2, y1 + 34);
+
+  /* CYP2E1 elbows back to the centre so NAPQI and its two fates sit on the
+     mid-line, instead of crowding the right-hand edge. */
+  var nx = w / 2, ny = y1 + 62;
+  ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cols[2].x, y1 + 22);
+  ctx.lineTo(cols[2].x, ny - 22);
+  ctx.lineTo(nx, ny - 22);
+  ctx.lineTo(nx, ny - 12);
+  ctx.stroke();
+
+  ctx.fillStyle = '#b91c1c'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('NAPQI', nx, ny + 2);
+  ctx.fillStyle = '#475569'; ctx.font = '11px sans-serif';
+  ctx.fillText('reactive electrophile', nx, ny + 17);
+
+  /* two fates, symmetrical about the mid-line */
+  var fy = ny + 56;
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(nx, ny + 24); ctx.lineTo(w * 0.27, fy - 14);
+  ctx.moveTo(nx, ny + 24); ctx.lineTo(w * 0.73, fy - 14);
+  ctx.stroke();
+
+  ctx.fillStyle = '#15803d'; ctx.font = 'bold 12.5px sans-serif';
+  ctx.fillText('+ glutathione', w * 0.27, fy);
+  ctx.fillStyle = '#475569'; ctx.font = '11px sans-serif';
+  ctx.fillText('conjugated, excreted', w * 0.27, fy + 15);
+
+  ctx.fillStyle = '#b91c1c'; ctx.font = 'bold 12.5px sans-serif';
+  ctx.fillText('glutathione depleted', w * 0.73, fy);
+  ctx.fillStyle = '#475569'; ctx.font = '11px sans-serif';
+  ctx.fillText('covalent binding, necrosis', w * 0.73, fy + 15);
+
+  ctx.textAlign = 'left';
+  drawCallout(ctx, 8, h - 30,
+    'N-acetylcysteine replenishes glutathione \u2014 give early', '#dcfce7', '#15803d');
+}
+
+/* ---------------- Quiz ---------------- */
+var QUIZ = [
+  { q: 'A patient on ramipril and bendroflumethiazide is given high-dose ibuprofen after a dental extraction. Why is this combination dangerous?',
+    opts: ['Ibuprofen displaces ramipril from plasma protein binding',
+           'All three defences of glomerular filtration pressure are removed at once',
+           'Ibuprofen inhibits the renal excretion of the thiazide',
+           'The combination causes a hypertensive crisis'],
+    a: 1,
+    why: 'The NSAID removes prostaglandin-mediated afferent dilation, the ACE inhibitor removes angiotensin II efferent constriction, and the diuretic removes the circulating volume. Each is survivable alone; together filtration pressure has nothing left holding it up.' },
+
+  { q: 'Why does a COX-2 selective drug increase cardiovascular thrombotic risk?',
+    opts: ['It directly activates platelets',
+           'It raises blood pressure through sodium retention alone',
+           'It removes endothelial PGI\u2082 while leaving platelet TXA\u2082 intact',
+           'It inhibits COX-1 in the liver'],
+    a: 2,
+    why: 'Endothelial prostacyclin is made largely by COX-2 and restrains platelet aggregation. Platelet thromboxane is made entirely by COX-1. Selectively removing the restraint without touching the stimulus shifts the balance toward thrombosis.' },
+
+  { q: 'Why does 75 mg of aspirin daily suppress platelet function when an equivalent exposure to a reversible NSAID does not?',
+    opts: ['Aspirin is far more potent at COX-1',
+           'Aspirin acetylates COX-1 irreversibly and platelets cannot synthesise new enzyme',
+           'Aspirin concentrates in platelets',
+           'Aspirin also inhibits ADP receptors'],
+    a: 1,
+    why: 'Platelets are anucleate. Irreversible acetylation accumulates across the platelet lifespan, so even a small daily dose drives thromboxane suppression past the ~95% threshold needed to impair aggregation. A reversible inhibitor washes out between doses.' },
+
+  { q: 'A student says coxibs are safer for the kidney because renal prostaglandins come from COX-1. What is wrong?',
+    opts: ['Nothing, this is correct',
+           'Renal prostaglandins come only from COX-2',
+           'COX-2 is constitutively expressed in the macula densa, so coxibs are not renally sparing',
+           'Coxibs are not absorbed by the kidney'],
+    a: 2,
+    why: 'The "COX-1 constitutive, COX-2 inducible" rule breaks down in the kidney. COX-2 is constitutively expressed in the macula densa and contributes to the prostaglandins that maintain renal perfusion, so selective agents carry a comparable renal risk.' }
+];
+
+var answered = 0;
+
+function buildQuiz() {
+  var host = el('quiz');
+  for (var i = 0; i < QUIZ.length; i++) {
+    (function (idx) {
+      var item = QUIZ[idx];
+      var wrap = document.createElement('div');
+      wrap.className = 'question';
+
+      var qt = document.createElement('p');
+      qt.className = 'q-text';
+      qt.textContent = (idx + 1) + '. ' + item.q;
+      wrap.appendChild(qt);
+
+      var exp = document.createElement('div');
+      exp.className = 'explain';
+      exp.textContent = item.why;
+
+      for (var j = 0; j < item.opts.length; j++) {
+        (function (oi) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'option';
+          b.textContent = item.opts[oi];
+          b.onclick = function () {
+            if (wrap.dataset.done) return;
+            wrap.dataset.done = '1';
+            answered++;
+            var all = wrap.querySelectorAll('.option');
+            for (var k = 0; k < all.length; k++) {
+              all[k].disabled = true;
+              if (k === item.a) all[k].classList.add('correct');
+            }
+            if (oi !== item.a) b.classList.add('wrong');
+            exp.classList.add('show');
+            el('quiz-score').textContent = answered + ' of ' + QUIZ.length + ' answered';
+          };
+          wrap.appendChild(b);
+        })(j);
+      }
+      wrap.appendChild(exp);
+      host.appendChild(wrap);
+    })(i);
+  }
+}
+
+/* ---------------- Wiring ---------------- */
+function buildDrugButtons() {
+  var row = el('drug-row');
+  for (var i = 0; i < DRUGS.length; i++) {
+    (function (d) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'drug-btn';
+      b.dataset.key = d.key;
+      b.innerHTML = d.name + (d.sub ? ' <span class="btn-sub">' + d.sub + '</span>' : '');
+      b.onclick = function () {
+        S.drug = d.key; S.sel = d.sel; S.dose = d.dose;
+        S.central = !!d.central; S.irreversible = !!d.irreversible;
+        el('slider-sel').value = d.sel;
+        el('slider-dose').value = d.dose;
+        refresh();
+      };
+      row.appendChild(b);
+    })(DRUGS[i]);
+  }
+}
+
+function syncDrugButtons() {
+  var btns = el('drug-row').querySelectorAll('.drug-btn');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle('active', btns[i].dataset.key === S.drug);
+  }
+}
+
+function refresh() {
+  el('val-sel').textContent = (S.sel >= 0 ? '+' : '') + S.sel.toFixed(2);
+  el('val-dose').textContent = S.dose.toFixed(1) + '\u00d7';
+
+  var m = model();
+  el('pct-cox1').textContent = pct(m.i1);
+  el('pct-cox2').textContent = pct(m.i2);
+  el('bar-cox1').style.width = (m.i1 * 100) + '%';
+  el('bar-cox2').style.width = (m.i2 * 100) + '%';
+
+  updateOutcomes(m);
+  updateStatus(m);
+  drawCascade(m);
+  drawBalance(m);
+  syncDrugButtons();
+  updateRenal();
+}
+
+el('slider-sel').addEventListener('input', function () {
+  S.sel = parseFloat(this.value);
+  S.drug = ''; S.central = false; S.irreversible = false;
+  refresh();
+});
+el('slider-dose').addEventListener('input', function () {
+  S.dose = parseFloat(this.value);
+  S.drug = '';
+  refresh();
+});
+
+function wireToggle(id, key) {
+  el(id).addEventListener('click', function () {
+    TW[key] = !TW[key];
+    this.classList.toggle('on', TW[key]);
+    updateRenal();
+  });
+}
+wireToggle('tog-nsaid', 'nsaid');
+wireToggle('tog-acei', 'acei');
+wireToggle('tog-diuretic', 'diuretic');
+
+window.addEventListener('resize', function () {
+  var m = model();
+  drawCascade(m); drawBalance(m); drawNephron(renalModel()); drawNapqi();
+});
+
+buildDrugButtons();
+buildQuiz();
+
+/* Start on a real preset rather than setting S.drug by hand, so the lit button
+   and the slider positions cannot disagree at load. */
+function selectDrug(key) {
+  var btns = el('drug-row').querySelectorAll('.drug-btn');
+  for (var i = 0; i < btns.length; i++) {
+    if (btns[i].dataset.key === key) { btns[i].click(); return; }
+  }
+}
+selectDrug('ibuprofen');
+drawNapqi();
+</script>
+</body>
+</html>
