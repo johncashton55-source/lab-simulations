@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multimodal Analgesia, Bliss Additivity and Therapeutic Window Thresholds</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #475569;
+    --border: #e2e8f0;
+    --accent: #4338ca;
+    --accent-dark: #3730a3;
+    --secondary: #0369a1;
+    --danger: #b91c1c;
+    --good: #15803d;
+    --warn: #b45309;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                 Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+    font-size: 16px;
+  }
+
+  .top-nav {
+    background: #0f172a;
+    padding: 0.75rem 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .return-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(255, 255, 255, 0.12);
+    color: #f8fafc;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.45rem 0.9rem;
+    border-radius: 6px;
+    transition: background 0.2s ease;
+  }
+  .return-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+  header.page-head {
+    background: linear-gradient(135deg, #0f172a 0%, var(--accent-dark) 100%);
+    color: #f8fafc;
+    text-align: center;
+    padding: 2.6rem 1.5rem 2.2rem;
+  }
+  header.page-head h1 {
+    margin: 0 0 0.5rem;
+    font-size: 2.3rem;
+    line-height: 1.2;
+  }
+  header.page-head p {
+    margin: 0 auto;
+    max-width: 62ch;
+    color: #cbd5e1;
+    font-size: 1.02rem;
+  }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    padding: 1.75rem;
+    margin-bottom: 1.75rem;
+  }
+
+  /* ---- Static labels: plain text, never button-like ---- */
+  .step-tag {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    padding: 0;
+    margin-bottom: 0.3rem;
+  }
+  .card h2 { margin: 0 0 1.1rem; font-size: 1.5rem; }
+  .card h3 { margin: 1.6rem 0 0.6rem; font-size: 1.1rem; }
+
+  .guide {
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.5rem;
+  }
+  .guide-row { display: flex; gap: 1rem; align-items: baseline; margin-bottom: 0.45rem; }
+  .guide-row:last-child { margin-bottom: 0; }
+  .guide-tag {
+    flex: none;
+    width: 8.5rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    background: none;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+  }
+  .guide-row:nth-child(2) .guide-tag { color: var(--secondary); }
+  .guide-row:nth-child(3) .guide-tag { color: #0f766e; }
+  .guide-row p { margin: 0; font-size: 0.97rem; }
+
+  .field-label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin: 1.1rem 0 0.5rem;
+  }
+  .field-label:first-child { margin-top: 0; }
+
+  /* ---- Controls: one tactile language, unmistakably clickable ---- */
+  .preset-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .drug-col { display: flex; flex-direction: column; gap: 0.45rem; align-items: stretch; }
+  .drug-col .drug-btn { justify-content: flex-start; }
+
+  .drug-btn, .mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid #94a3b8;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1e293b;
+    padding: 0.55rem 0.95rem;
+    text-align: left;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease,
+                transform 0.08s ease, box-shadow 0.15s ease;
+  }
+  .drug-btn::before, .mode-btn::before {
+    content: "";
+    flex: none;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 2px solid #94a3b8;
+    background: #ffffff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .drug-btn::before { border-radius: 4px; }
+  .drug-btn:hover, .mode-btn:hover {
+    background: #eef2ff;
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.16);
+  }
+  .drug-btn:hover::before, .mode-btn:hover::before { border-color: var(--accent); }
+  .drug-btn:active, .mode-btn:active { transform: translateY(1px); }
+  .drug-btn.active, .mode-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(67, 56, 202, 0.45);
+  }
+  .drug-btn.active::before, .mode-btn.active::before {
+    border-color: #ffffff;
+    background: #ffffff;
+    box-shadow: inset 0 0 0 2.5px var(--accent);
+  }
+  .drug-btn.active:hover, .mode-btn.active:hover {
+    background: var(--accent-dark); border-color: var(--accent-dark);
+  }
+  .btn-sub { color: #64748b; font-weight: 600; font-size: 0.85rem; }
+  .drug-btn.active .btn-sub, .mode-btn.active .btn-sub { color: rgba(255, 255, 255, 0.88); }
+
+  .drug-btn.opioid:hover { background: #fff7ed; border-color: var(--warn); }
+  .drug-btn.opioid:hover::before { border-color: var(--warn); }
+  .drug-btn.opioid.active {
+    background: var(--warn); border-color: var(--warn);
+    box-shadow: 0 2px 6px rgba(180, 83, 9, 0.45);
+  }
+  .drug-btn.opioid.active::before { box-shadow: inset 0 0 0 2.5px var(--warn); }
+  .drug-btn.opioid.active:hover { background: #92400e; border-color: #92400e; }
+
+  .scenario-row { display: flex; flex-direction: column; gap: 0.5rem; }
+  .scen-btn {
+    display: block; width: 100%; text-align: left;
+    font: inherit; font-size: 0.93rem; font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid #94a3b8; border-radius: 10px;
+    background: #ffffff; color: #1e293b;
+    padding: 0.7rem 1rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    transition: background 0.15s ease, border-color 0.15s ease,
+                transform 0.08s ease, box-shadow 0.15s ease;
+  }
+  .scen-btn .scen-sub { display: block; font-weight: 500; font-size: 0.85rem; color: #64748b; }
+  .scen-btn:hover {
+    background: #eef2ff; border-color: var(--accent);
+    transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.16);
+  }
+  .scen-btn:active { transform: translateY(1px); }
+  .scen-btn.hazard:hover { background: #fef2f2; border-color: var(--danger); }
+  .scen-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .scen-btn.active .scen-sub { color: rgba(255, 255, 255, 0.88); }
+  .scen-btn.hazard.active { background: var(--danger); border-color: var(--danger); }
+
+  .clear-btn {
+    font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    border: 1.5px solid #94a3b8; border-radius: 8px;
+    background: #ffffff; color: #1e293b;
+    padding: 0.5rem 0.9rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+  }
+  .clear-btn:hover { background: #f1f5f9; border-color: var(--accent); transform: translateY(-1px); }
+  .clear-btn:active { transform: translateY(1px); }
+
+  .drug-btn:focus-visible, .mode-btn:focus-visible, .scen-btn:focus-visible,
+  .clear-btn:focus-visible, .option:focus-visible, input[type=range]:focus-visible {
+    outline: 3px solid #818cf8;
+    outline-offset: 2px;
+  }
+
+  input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .slider-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 0.95rem; font-weight: 600;
+  }
+  .slider-val { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; }
+  .scale-ends {
+    display: flex; justify-content: space-between;
+    font-size: 0.78rem; color: var(--text-muted); margin-top: -0.2rem;
+  }
+
+  .layout { display: grid; grid-template-columns: 360px 1fr; gap: 1.75rem; align-items: start; }
+  .vis-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem; align-items: start; }
+
+  .equation-box {
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 0.9rem 1.1rem;
+    font-size: 0.95rem;
+    margin: 1rem 0;
+  }
+  .equation-box .eq-line { display: block; margin-top: 0.4rem; font-variant-numeric: tabular-nums; }
+  .eq-good { color: var(--good); font-weight: 700; }
+  .eq-bad { color: var(--danger); font-weight: 700; }
+
+  /* ---- Readouts: flat, square, never button-like ---- */
+  .outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+  .outcome {
+    background: #f1f5f9;
+    border: none;
+    border-top: 3px solid #cbd5e1;
+    border-radius: 0;
+    padding: 0.85rem 0.95rem;
+  }
+  .outcome-name {
+    font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.07em; color: var(--text-muted);
+  }
+  .outcome-val { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; }
+  .outcome-note { font-size: 0.85rem; color: var(--text-muted); }
+
+  .panel-title {
+    font-size: 0.82rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.5rem;
+  }
+
+  canvas { width: 100%; display: block; }
+
+  /* ---- Threshold meters ---- */
+  .meter-block { margin-bottom: 1.6rem; }
+  .meter-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-weight: 700; font-size: 0.98rem; margin-bottom: 0.1rem;
+  }
+  .meter-units { font-variant-numeric: tabular-nums; }
+  .meter-sub { font-size: 0.85rem; color: var(--text-muted); margin: 0 0 0.4rem; }
+  .meter-track {
+    position: relative;
+    height: 30px;
+    background: #e2e8f0;
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%; width: 0;
+    background: var(--good);
+    transition: width 0.25s ease, background 0.25s ease;
+  }
+  .meter-line {
+    position: absolute; top: 0; bottom: 0;
+    width: 3px; background: var(--danger);
+  }
+  .meter-line::after {
+    content: "100% DANGER THRESHOLD";
+    position: absolute; left: 6px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.66rem; font-weight: 700; letter-spacing: 0.05em;
+    color: var(--danger); white-space: nowrap;
+  }
+  .meter-scale {
+    display: flex; justify-content: space-between;
+    font-size: 0.76rem; color: var(--text-muted); margin-top: 0.15rem;
+  }
+  .meter-contrib { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.3rem; }
+
+  .status-line {
+    border-left: 5px solid currentColor;
+    border-radius: 0 4px 4px 0;
+    padding: 0.8rem 1rem;
+    margin: 1.2rem 0 0;
+    font-size: 0.97rem;
+  }
+  .status-line strong { display: block; }
+  .status-safe { color: var(--good); background: #f0fdf4; }
+  .status-warn { color: var(--warn); background: #fffbeb; }
+  .status-bad  { color: var(--danger); background: #fef2f2; }
+
+  .notes { margin-top: 1.5rem; }
+  .notes summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.95rem;
+    background: #ffffff;
+    border: 1.5px solid #94a3b8;
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    list-style: none;
+  }
+  .notes summary::-webkit-details-marker { display: none; }
+  .notes summary::after { content: " \25B8"; color: var(--accent); }
+  .notes[open] summary { border-color: var(--accent); background: #eef2ff; border-radius: 8px 8px 0 0; }
+  .notes[open] summary::after { content: " \25BE"; }
+  .notes summary:hover { background: #eef2ff; border-color: var(--accent); transform: translateY(-1px); }
+  .notes-body {
+    border: 1.5px solid var(--accent);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 1rem 1.15rem;
+    font-size: 0.93rem;
+    background: #fbfbff;
+  }
+  .notes-body p { margin: 0 0 0.7rem; }
+  .notes-body p:last-child { margin-bottom: 0; }
+
+  .question { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+  .question:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+  .q-text { font-weight: 600; margin-bottom: 0.7rem; }
+  .option {
+    display: block; width: 100%; text-align: left;
+    font: inherit; font-size: 0.95rem; cursor: pointer;
+    border: 1.5px solid #94a3b8; border-radius: 8px;
+    background: #ffffff; color: #1e293b;
+    padding: 0.6rem 0.9rem; margin-bottom: 0.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+  }
+  .option:hover { background: #eef2ff; border-color: var(--accent); transform: translateY(-1px); }
+  .option:active { transform: translateY(1px); }
+  .option.correct { background: #dcfce7; border-color: var(--good); color: #14532d; }
+  .option.wrong { background: #fee2e2; border-color: var(--danger); color: #7f1d1d; }
+  .explain {
+    display: none; font-size: 0.92rem; background: #f1f5f9;
+    border-left: 4px solid var(--secondary); padding: 0.7rem 0.9rem; margin-top: 0.3rem;
+  }
+  .explain.show { display: block; }
+
+  footer.sim-footer {
+    text-align: center; padding: 1.75rem 1.5rem;
+    font-size: 0.8rem; color: #64748b;
+    border-top: 1px solid var(--border); background: #f1f5f9;
+  }
+
+  @media (max-width: 900px) {
+    .layout, .vis-split { grid-template-columns: 1fr; }
+    header.page-head h1 { font-size: 1.75rem; }
+    .guide-row { flex-direction: column; gap: 0.1rem; }
+    .guide-tag { width: auto; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="index.html" class="return-btn">&larr; Return to Lab Simulations Menu</a>
+</nav>
+
+<header class="page-head">
+  <h1>Multimodal Analgesia, Bliss Additivity and Therapeutic Window Thresholds</h1>
+  <p>Analgesics acting on independent pathways multiply their fractional effects,
+     but their toxicities simply add up. This model shows why combining
+     <em>different</em> mechanisms buys relief, and why combining the
+     <em>same</em> mechanism only buys harm.</p>
+</header>
+
+<main>
+
+<!-- ================= SECTION 1 ================= -->
+<section class="card">
+  <span class="step-tag">01 &middot; Baseline pain and the analgesic stacker</span>
+  <h2>Set the starting pain, then build a combination</h2>
+
+  <div class="guide">
+    <div class="guide-row"><span class="guide-tag">1. Do this</span>
+      <p>Choose <strong>Moderate (6/10)</strong>, then switch on <strong>Paracetamol</strong> and <strong>Ibuprofen</strong> one at a time.</p></div>
+    <div class="guide-row"><span class="guide-tag">2. Watch this</span>
+      <p>Each agent removes a fraction of the pain that is <em>still left</em>, so the second drug always removes fewer NRS points than the first.</p></div>
+    <div class="guide-row"><span class="guide-tag">3. Takeaway</span>
+      <p>Fractional effects multiply, they do not add. Two 50% drugs give 75% relief, never 100%.</p></div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <span class="field-label">Baseline pain presets</span>
+      <div class="preset-row" id="preset-row"></div>
+
+      <span class="field-label">Baseline pain (numerical rating scale)</span>
+      <div class="slider-head">
+        <span>NRS score</span>
+        <span class="slider-val" id="val-base">6.0 / 10</span>
+      </div>
+      <input type="range" id="slider-base" min="1" max="10" step="0.5" value="6"
+             aria-label="Baseline pain on the 1 to 10 numerical rating scale">
+      <div class="scale-ends"><span>1 = minimal</span><span>10 = worst imaginable</span></div>
+
+      <span class="field-label">Non-opioid analgesics</span>
+      <div class="drug-col" id="drug-col-nonop"></div>
+
+      <span class="field-label">Opioid analgesics</span>
+      <div class="drug-col" id="drug-col-op"></div>
+
+      <div style="margin-top:1.1rem">
+        <button class="clear-btn" type="button" id="clear-btn">Clear all agents</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="outcomes">
+        <div class="outcome">
+          <span class="outcome-name">Baseline pain</span>
+          <div class="outcome-val" id="out-base">6.0</div>
+          <div class="outcome-note">NRS / 10</div>
+        </div>
+        <div class="outcome">
+          <span class="outcome-name">Total relief</span>
+          <div class="outcome-val" id="out-eff">0%</div>
+          <div class="outcome-note">Bliss combined</div>
+        </div>
+        <div class="outcome">
+          <span class="outcome-name">Residual pain</span>
+          <div class="outcome-val" id="out-resid">6.0</div>
+          <div class="outcome-note" id="out-resid-note">above target</div>
+        </div>
+        <div class="outcome">
+          <span class="outcome-name">Agents on</span>
+          <div class="outcome-val" id="out-count">0</div>
+          <div class="outcome-note" id="out-count-note">none selected</div>
+        </div>
+      </div>
+
+      <div class="equation-box" aria-live="polite">
+        E<sub>total</sub> = 1 &minus; &Pi;(1 &minus; E<sub>i</sub>)
+        <span class="eq-line" id="eq-bliss">Switch on an agent to begin.</span>
+        <span class="eq-line" id="eq-naive"></span>
+        <span class="eq-line" id="eq-cox"></span>
+      </div>
+
+      <span class="field-label">One-click clinical scenarios</span>
+      <div class="scenario-row" id="scenario-row"></div>
+    </div>
+  </div>
+
+  <details class="notes">
+    <summary>Where these numbers come from</summary>
+    <div class="notes-body">
+      <p>The fractional reductions are rounded medians from acute pain studies, used
+         here purely as theoretical model parameters so the arithmetic stays clean.
+         Real responses vary widely between people and between pain states.</p>
+      <p><strong>Bliss independence</strong> assumes the agents act on genuinely
+         independent pathways. That is a fair approximation for a central-acting
+         antipyretic analgesic combined with a peripheral COX inhibitor combined
+         with a spinal and supraspinal opioid receptor agonist. It is clearly
+         <em>wrong</em> for two drugs that hit the same enzyme, which is why this
+         model applies a COX saturation rule instead.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ================= SECTION 2 ================= -->
+<section class="card">
+  <span class="step-tag">02 &middot; Synchronised visualisation</span>
+  <h2>Pain staircase against the dual therapeutic window meters</h2>
+
+  <div class="guide">
+    <div class="guide-row"><span class="guide-tag">1. Do this</span>
+      <p>Run the <strong>Safe multimodal</strong> scenario, then the <strong>Duplicate NSAID</strong> one, and compare the two panels side by side.</p></div>
+    <div class="guide-row"><span class="guide-tag">2. Watch this</span>
+      <p>The staircase barely moves for the duplicate NSAID, but the COX toxicity meter sails past the red line. Relief multiplies; toxicity adds.</p></div>
+    <div class="guide-row"><span class="guide-tag">3. Takeaway</span>
+      <p>The therapeutic window is the whole point of multimodal analgesia: reach the comfort zone while both meters stay under 100%.</p></div>
+  </div>
+
+  <div class="vis-split">
+    <div>
+      <div class="panel-title">Pain reduction staircase (NRS 0&ndash;10)</div>
+      <canvas id="stair-canvas" height="340"
+              aria-label="Staircase chart stepping baseline pain down to residual pain, against a target comfort zone of 3 out of 10 or less"></canvas>
+    </div>
+
+    <div>
+      <div class="panel-title">Therapeutic window threshold meters</div>
+
+      <div class="meter-block">
+        <div class="meter-head">
+          <span>COX-1 / COX-2 toxicity</span>
+          <span class="meter-units" id="cox-units">0 units</span>
+        </div>
+        <p class="meter-sub">GI erosion, renal perfusion, platelet inhibition &mdash; additive across NSAIDs</p>
+        <div class="meter-track">
+          <div class="meter-fill" id="cox-fill"></div>
+          <div class="meter-line" id="cox-line"></div>
+        </div>
+        <div class="meter-scale"><span>0</span><span>150 units</span></div>
+        <div class="meter-contrib" id="cox-contrib">No NSAID selected.</div>
+      </div>
+
+      <div class="meter-block">
+        <div class="meter-head">
+          <span>Opioid CNS / respiratory depression</span>
+          <span class="meter-units" id="op-units">0 units</span>
+        </div>
+        <p class="meter-sub">Sedation and reduced ventilatory drive &mdash; additive across opioids</p>
+        <div class="meter-track">
+          <div class="meter-fill" id="op-fill"></div>
+          <div class="meter-line" id="op-line"></div>
+        </div>
+        <div class="meter-scale"><span>0</span><span>150 units</span></div>
+        <div class="meter-contrib" id="op-contrib">No opioid selected.</div>
+      </div>
+
+      <div class="status-line status-safe" id="status" role="status">
+        <strong>No agents selected</strong>
+        Switch on an analgesic to see where this combination sits in the therapeutic window.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SECTION 3 ================= -->
+<section class="card">
+  <span class="step-tag">03 &middot; Concept check</span>
+  <h2>Check your reasoning</h2>
+  <div id="quiz"></div>
+  <p style="margin-top:1rem;font-size:0.9rem;color:var(--text-muted)" id="quiz-score">0 of 3 answered</p>
+</section>
+
+</main>
+
+<footer class="sim-footer">
+  For teaching purposes only. This simulation uses theoretical pharmacological
+  parameters and is not clinical advice or a dosing guide.
+</footer>
+
+<script>
+'use strict';
+
+function el(id) { return document.getElementById(id); }
+
+/* =======================================================================
+   Model parameters (theoretical teaching values, not clinical doses)
+   ======================================================================= */
+var DANGER_UNITS = 100;   // red therapeutic-window threshold
+var METER_MAX = 150;      // full width of the meter track
+var COMFORT = 3;          // target comfort zone: pain <= 3/10
+
+var AGENTS = [
+  { id: 'para',  name: 'Paracetamol',  mech: 'Central pathway',                  e: 0.35, cls: 'other',  cox: 0,  op: 0 },
+  { id: 'ibu',   name: 'Ibuprofen',    mech: 'Non-selective COX inhibitor',      e: 0.50, cls: 'nsaid',  cox: 55, op: 0 },
+  { id: 'asp',   name: 'Aspirin',      mech: 'Irreversible COX-1 > COX-2',       e: 0.40, cls: 'nsaid',  cox: 70, op: 0 },
+  { id: 'dic',   name: 'Diclofenac',   mech: 'COX-2 preferential NSAID',         e: 0.55, cls: 'nsaid',  cox: 60, op: 0 },
+  { id: 'cod',   name: 'Codeine',      mech: 'Weak MOP agonist',                 e: 0.25, cls: 'opioid', cox: 0,  op: 25 },
+  { id: 'mor',   name: 'Morphine',     mech: 'Full MOP agonist',                 e: 0.70, cls: 'opioid', cox: 0,  op: 65 },
+  { id: 'fen',   name: 'Fentanyl',     mech: 'High-potency MOP agonist',         e: 0.85, cls: 'opioid', cox: 0,  op: 90 }
+];
+
+var PRESETS = [
+  { label: 'Mild',     value: 3 },
+  { label: 'Moderate', value: 6 },
+  { label: 'Severe',   value: 9 }
+];
+
+var SCENARIOS = [
+  { id: 'safe',  label: 'Safe multimodal',
+    sub: 'Paracetamol + Ibuprofen', base: 6, on: ['para', 'ibu'], hazard: false },
+  { id: 'acute', label: 'Severe acute pain',
+    sub: 'Paracetamol + Ibuprofen + Morphine', base: 9, on: ['para', 'ibu', 'mor'], hazard: false },
+  { id: 'dupe',  label: 'Dangerous duplicate NSAID',
+    sub: 'Ibuprofen + Diclofenac', base: 6, on: ['ibu', 'dic'], hazard: true },
+  { id: 'stack', label: 'Opioid stacking hazard',
+    sub: 'Morphine + Fentanyl', base: 9, on: ['mor', 'fen'], hazard: true }
+];
+
+/* State */
+var state = {
+  base: 6,
+  on: {},
+  scenario: null
+};
+AGENTS.forEach(function (a) { state.on[a.id] = false; });
+
+/* =======================================================================
+   Core model
+   ======================================================================= */
+function agentById(id) {
+  for (var i = 0; i < AGENTS.length; i++) if (AGENTS[i].id === id) return AGENTS[i];
+  return null;
+}
+
+/* Effective fractional effects.
+
+   Bliss independence multiplies the fractions that remain:
+       E_total = 1 - PI (1 - E_i)
+
+   COX saturation: the NSAIDs in this model all act on the same enzyme pair,
+   so they are NOT independent. Once one NSAID has saturated COX, a second one
+   adds almost no analgesia. The first NSAID in the list keeps its full effect
+   and every further NSAID is reduced to a token residual. */
+var COX_RESIDUAL = 0.02;
+
+function computeEffects() {
+  var active = AGENTS.filter(function (a) { return state.on[a.id]; });
+  var nsaids = active.filter(function (a) { return a.cls === 'nsaid'; });
+
+  var leadId = nsaids.length ? nsaids[0].id : null;
+
+  return active.map(function (a) {
+    var saturated = (a.cls === 'nsaid' && a.id !== leadId);
+    return {
+      agent: a,
+      eff: saturated ? COX_RESIDUAL : a.e,
+      saturated: saturated
+    };
+  });
+}
+
+function computeModel() {
+  var eff = computeEffects();
+
+  var remainingFrac = 1;
+  var naiveSum = 0;
+  var levels = [state.base];
+  var steps = [];
+
+  eff.forEach(function (x) {
+    var before = state.base * remainingFrac;
+    remainingFrac *= (1 - x.eff);
+    var after = state.base * remainingFrac;
+    naiveSum += x.agent.e;
+    levels.push(after);
+    steps.push({
+      agent: x.agent,
+      eff: x.eff,
+      saturated: x.saturated,
+      before: before,
+      after: after,
+      drop: before - after
+    });
+  });
+
+  var coxUnits = 0, opUnits = 0;
+  eff.forEach(function (x) { coxUnits += x.agent.cox; opUnits += x.agent.op; });
+
+  var nsaidCount = eff.filter(function (x) { return x.agent.cls === 'nsaid'; }).length;
+  var opioidCount = eff.filter(function (x) { return x.agent.cls === 'opioid'; }).length;
+
+  return {
+    eff: eff,
+    steps: steps,
+    levels: levels,
+    eTotal: 1 - remainingFrac,
+    naiveSum: naiveSum,
+    residual: state.base * remainingFrac,
+    coxUnits: coxUnits,
+    opUnits: opUnits,
+    nsaidCount: nsaidCount,
+    opioidCount: opioidCount,
+    anySaturated: eff.some(function (x) { return x.saturated; })
+  };
+}
+
+/* =======================================================================
+   Build the controls
+   ======================================================================= */
+function buildPresets() {
+  var host = el('preset-row');
+  PRESETS.forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mode-btn';
+    b.dataset.base = String(p.value);
+    b.innerHTML = p.label + ' <span class="btn-sub">' + p.value + '/10</span>';
+    b.onclick = function () {
+      state.base = p.value;
+      el('slider-base').value = String(p.value);
+      state.scenario = null;
+      render();
+    };
+    host.appendChild(b);
+  });
+}
+
+function buildDrugButtons() {
+  AGENTS.forEach(function (a) {
+    var host = el(a.cls === 'opioid' ? 'drug-col-op' : 'drug-col-nonop');
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'drug-btn' + (a.cls === 'opioid' ? ' opioid' : '');
+    b.id = 'btn-' + a.id;
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<span>' + a.name +
+      ' <span class="btn-sub">' + Math.round(a.e * 100) + '% &middot; ' + a.mech + '</span></span>';
+    b.onclick = function () {
+      state.on[a.id] = !state.on[a.id];
+      state.scenario = null;
+      render();
+    };
+    host.appendChild(b);
+  });
+}
+
+function buildScenarios() {
+  var host = el('scenario-row');
+  SCENARIOS.forEach(function (s) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'scen-btn' + (s.hazard ? ' hazard' : '');
+    b.id = 'scen-' + s.id;
+    b.innerHTML = s.label + '<span class="scen-sub">' + s.sub + '</span>';
+    b.onclick = function () {
+      state.base = s.base;
+      el('slider-base').value = String(s.base);
+      AGENTS.forEach(function (a) { state.on[a.id] = s.on.indexOf(a.id) >= 0; });
+      state.scenario = s.id;
+      render();
+    };
+    host.appendChild(b);
+  });
+}
+
+/* =======================================================================
+   Canvas: pain staircase
+   ======================================================================= */
+function fitCanvas(c) {
+  var rect = c.getBoundingClientRect();
+  var dpr = window.devicePixelRatio || 1;
+  var w = Math.max(rect.width, 240);
+  var h = c.height ? parseInt(c.getAttribute('height'), 10) : 340;
+  c.width = Math.round(w * dpr);
+  c.height = Math.round(h * dpr);
+  c.style.height = h + 'px';
+  var ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx: ctx, w: w, h: h };
+}
+
+function drawStaircase(m) {
+  var fc = fitCanvas(el('stair-canvas'));
+  var ctx = fc.ctx, w = fc.w, h = fc.h;
+
+  var gx = 42, gy = 20;
+  var gw = w - gx - 16;
+  var gh = h - gy - 54;
+
+  /* The y-axis is locked to 0-10 NRS: bar heights stay proportional to pain. */
+  var yMax = 10;
+  function Y(v) { return gy + gh - (Math.max(0, Math.min(yMax, v)) / yMax) * gh; }
+
+  /* Target comfort zone band */
+  ctx.fillStyle = '#dcfce7';
+  ctx.fillRect(gx, Y(COMFORT), gw, Y(0) - Y(COMFORT));
+  ctx.strokeStyle = '#15803d';
+  ctx.setLineDash([4, 3]);
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(gx, Y(COMFORT)); ctx.lineTo(gx + gw, Y(COMFORT)); ctx.stroke();
+  ctx.setLineDash([]);
+
+  /* Gridlines and y labels */
+  ctx.font = '10.5px sans-serif';
+  for (var v = 0; v <= yMax; v += 2) {
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(gx, Y(v)); ctx.lineTo(gx + gw, Y(v)); ctx.stroke();
+    ctx.fillStyle = '#64748b';
+    ctx.textAlign = 'right';
+    ctx.fillText(String(v), gx - 6, Y(v) + 3.5);
+  }
+  ctx.save();
+  ctx.translate(12, gy + gh / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Pain (NRS)', 0, 0);
+  ctx.restore();
+
+  /* Bars: baseline, then one per active agent */
+  var n = m.levels.length;
+  var slotW = gw / n;
+  var barW = Math.min(slotW * 0.6, 54);
+  function cx(i) { return gx + slotW * (i + 0.5); }
+
+  var labels = [];
+
+  for (var i = 0; i < n; i++) {
+    var level = m.levels[i];
+    var x0 = cx(i) - barW / 2;
+    var step = i > 0 ? m.steps[i - 1] : null;
+
+    var inZone = level <= COMFORT + 1e-9;
+    var col = i === 0 ? '#94a3b8' : (inZone ? '#15803d' : '#4338ca');
+    if (step && step.saturated) col = '#cbd5e1';
+
+    /* Removed portion, shown as a hollow block above the remaining bar */
+    if (step) {
+      ctx.fillStyle = '#eef2ff';
+      ctx.fillRect(x0, Y(step.before), barW, Y(level) - Y(step.before));
+      ctx.strokeStyle = '#a5b4fc';
+      ctx.setLineDash([3, 2]);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x0, Y(step.before), barW, Y(level) - Y(step.before));
+      ctx.setLineDash([]);
+    }
+
+    ctx.fillStyle = col;
+    ctx.fillRect(x0, Y(level), barW, Y(0) - Y(level));
+
+    /* Remaining pain label: inside a tall bar, above a short one */
+    var barH = Y(0) - Y(level);
+    var inside = barH >= 24;
+    labels.push({
+      text: level.toFixed(1),
+      x: cx(i),
+      y: inside ? Y(level) + 17 : Y(level) - 6,
+      col: inside ? '#ffffff' : '#1e293b',
+      halo: !inside,
+      bold: true
+    });
+
+    /* Step drop label */
+    if (step) {
+      var dropTxt = step.saturated ? '\u2212' + step.drop.toFixed(1) + ' (COX saturated)'
+                                   : '\u2212' + step.drop.toFixed(1);
+      var dy = inside ? Y(step.before) - 6 : Math.min(Y(step.before) - 6, Y(level) - 20);
+      labels.push({
+        text: dropTxt,
+        x: cx(i),
+        y: dy,
+        col: step.saturated ? '#b45309' : '#4338ca',
+        halo: true,
+        bold: true,
+        small: step.saturated
+      });
+    }
+
+    /* x labels */
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 9.5px sans-serif';
+    ctx.textAlign = 'center';
+    var name = i === 0 ? 'Baseline' : step.agent.name;
+    ctx.fillText(name.length > 12 ? name.slice(0, 11) + '\u2026' : name, cx(i), gy + gh + 16);
+    if (step) {
+      ctx.font = '9px sans-serif';
+      ctx.fillStyle = '#64748b';
+      ctx.fillText(Math.round(step.eff * 100) + '%', cx(i), gy + gh + 29);
+    }
+  }
+
+  /* Connecting decay line */
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (var j = 0; j < n; j++) {
+    var px = cx(j), py = Y(m.levels[j]);
+    if (j) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+  }
+  ctx.stroke();
+  for (var k = 0; k < n; k++) {
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(cx(k), Y(m.levels[k]), 3, 0, Math.PI * 2); ctx.fill();
+  }
+
+  /* Comfort zone key, placed top-right where the staircase never reaches:
+     bars only ever descend from the baseline, so this corner stays clear. */
+  ctx.font = 'bold 10px sans-serif';
+  ctx.lineJoin = 'round';
+  var zoneTxt = 'Target comfort zone (pain \u2264 ' + COMFORT + '/10)';
+  var zoneX = gx + gw - 4;
+  var zoneY = gy + 9;
+  ctx.textAlign = 'right';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 3.5;
+  ctx.strokeText(zoneTxt, zoneX, zoneY);
+  ctx.fillStyle = '#15803d';
+  ctx.fillText(zoneTxt, zoneX, zoneY);
+  var swatchR = zoneX - ctx.measureText(zoneTxt).width - 6;
+  ctx.strokeStyle = '#15803d';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.moveTo(swatchR - 18, zoneY - 3.5);
+  ctx.lineTo(swatchR, zoneY - 3.5);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  /* Labels last, so the line never hides them */
+  ctx.textAlign = 'center';
+  ctx.lineJoin = 'round';
+  labels.forEach(function (l) {
+    ctx.font = (l.bold ? 'bold ' : '') + (l.small ? '8.5px' : '10.5px') + ' sans-serif';
+    if (l.halo) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.strokeText(l.text, l.x, l.y);
+    }
+    ctx.fillStyle = l.col;
+    ctx.fillText(l.text, l.x, l.y);
+  });
+}
+
+/* =======================================================================
+   Meters
+   ======================================================================= */
+function paintMeter(units, fillId, unitsId, lineId) {
+  var pct = Math.min(100, (units / METER_MAX) * 100);
+  var fill = el(fillId);
+  fill.style.width = pct + '%';
+  fill.style.background = units >= DANGER_UNITS ? '#b91c1c'
+                        : units >= DANGER_UNITS * 0.7 ? '#b45309'
+                        : '#15803d';
+  el(unitsId).textContent = Math.round(units) + ' units'
+    + (units >= DANGER_UNITS ? ' \u2014 OVER THRESHOLD' : '');
+  el(unitsId).style.color = units >= DANGER_UNITS ? '#b91c1c' : '#1e293b';
+  el(lineId).style.left = ((DANGER_UNITS / METER_MAX) * 100) + '%';
+}
+
+function contribText(m, cls) {
+  var parts = m.eff.filter(function (x) { return x.agent.cls === cls; })
+    .map(function (x) { return x.agent.name + ' ' + (cls === 'nsaid' ? x.agent.cox : x.agent.op); });
+  if (!parts.length) return cls === 'nsaid' ? 'No NSAID selected.' : 'No opioid selected.';
+  var total = parts.length > 1 ? ' = ' + (cls === 'nsaid' ? m.coxUnits : m.opUnits) : '';
+  return parts.join(' + ') + total + ' units';
+}
+
+/* =======================================================================
+   Status message
+   ======================================================================= */
+function setStatus(m) {
+  var box = el('status');
+  var cls = 'status-safe', title, body;
+
+  var coxOver = m.coxUnits >= DANGER_UNITS;
+  var opOver = m.opUnits >= DANGER_UNITS;
+  var nOn = m.eff.length;
+  var inZone = m.residual <= COMFORT + 1e-9;
+
+  if (nOn === 0) {
+    title = 'No agents selected';
+    body = 'Switch on an analgesic to see where this combination sits in the therapeutic window.';
+  } else if (coxOver && opOver) {
+    cls = 'status-bad';
+    title = 'Both thresholds crossed';
+    body = 'COX toxicity is at ' + m.coxUnits + ' units and opioid CNS depression at ' +
+           m.opUnits + ' units. This combination is outside the therapeutic window on both axes.';
+  } else if (coxOver) {
+    cls = 'status-bad';
+    title = 'COX toxicity threshold crossed \u2014 GI, renal and bleeding alert';
+    body = 'Cumulative COX load is ' + m.coxUnits + ' units. ' +
+           (m.nsaidCount > 1
+             ? 'Two NSAIDs are inhibiting the same enzyme pair: the toxicity adds while the analgesia does not.'
+             : 'A single high COX load already sits on the threshold.');
+  } else if (opOver) {
+    cls = 'status-bad';
+    title = 'Respiratory depression threshold crossed';
+    body = 'Cumulative opioid load is ' + m.opUnits + ' units across ' + m.opioidCount +
+           ' opioid' + (m.opioidCount === 1 ? '' : 's') +
+           '. Stacking MOP agonists adds sedation and loss of ventilatory drive without a matching gain in relief.';
+  } else if (inZone) {
+    cls = 'status-safe';
+    title = 'In the comfort zone, inside the therapeutic window';
+    body = 'Residual pain ' + m.residual.toFixed(1) + '/10 with COX at ' + m.coxUnits +
+           ' and opioid at ' + m.opUnits + ' units. This is what multimodal analgesia is for.';
+  } else {
+    cls = 'status-warn';
+    title = 'Safe so far, but still above the comfort zone';
+    body = 'Residual pain is ' + m.residual.toFixed(1) + '/10. Adding an agent with a ' +
+           'different mechanism will multiply relief; adding a duplicate mechanism will only add toxicity.';
+  }
+
+  box.className = 'status-line ' + cls;
+  box.innerHTML = '<strong>' + title + '</strong>' + body;
+}
+
+/* =======================================================================
+   Render
+   ======================================================================= */
+function render() {
+  var m = computeModel();
+
+  /* Controls */
+  el('val-base').textContent = state.base.toFixed(1) + ' / 10';
+  var presetBtns = el('preset-row').children;
+  for (var i = 0; i < presetBtns.length; i++) {
+    var isOn = Math.abs(parseFloat(presetBtns[i].dataset.base) - state.base) < 0.01;
+    presetBtns[i].classList.toggle('active', isOn);
+    presetBtns[i].setAttribute('aria-pressed', String(isOn));
+  }
+  AGENTS.forEach(function (a) {
+    var b = el('btn-' + a.id);
+    b.classList.toggle('active', state.on[a.id]);
+    b.setAttribute('aria-pressed', String(state.on[a.id]));
+  });
+  SCENARIOS.forEach(function (s) {
+    el('scen-' + s.id).classList.toggle('active', state.scenario === s.id);
+  });
+
+  /* Readouts */
+  el('out-base').textContent = state.base.toFixed(1);
+  el('out-eff').textContent = Math.round(m.eTotal * 100) + '%';
+  el('out-resid').textContent = m.residual.toFixed(1);
+  el('out-resid-note').textContent = m.residual <= COMFORT ? 'in comfort zone' : 'above target';
+  el('out-resid-note').style.color = m.residual <= COMFORT ? 'var(--good)' : 'var(--text-muted)';
+  el('out-count').textContent = String(m.eff.length);
+  el('out-count-note').textContent = m.eff.length === 0 ? 'none selected'
+    : m.nsaidCount + ' NSAID, ' + m.opioidCount + ' opioid';
+
+  /* Equation box */
+  if (!m.eff.length) {
+    el('eq-bliss').textContent = 'Switch on an agent to begin.';
+    el('eq-naive').textContent = '';
+    el('eq-cox').textContent = '';
+  } else {
+    var prod = m.eff.map(function (x) { return '(1 \u2212 ' + x.eff.toFixed(2) + ')'; }).join('');
+    el('eq-bliss').innerHTML = 'Bliss: 1 \u2212 ' + prod + ' = <span class="eq-good">' +
+      (m.eTotal * 100).toFixed(1) + '%</span> relief \u2192 residual pain ' +
+      m.residual.toFixed(1) + '/10';
+    var naiveBad = m.naiveSum > 1;
+    el('eq-naive').innerHTML = 'Naive additive: ' +
+      m.eff.map(function (x) { return Math.round(x.agent.e * 100) + '%'; }).join(' + ') +
+      ' = <span class="' + (naiveBad ? 'eq-bad' : '') + '">' + Math.round(m.naiveSum * 100) + '%</span>' +
+      (naiveBad ? ' <span class="eq-bad">\u2717 impossible (&gt; 100%)</span>' : '');
+    el('eq-cox').innerHTML = m.anySaturated
+      ? '<span class="eq-bad">COX saturation applied:</span> the second NSAID is capped at ' +
+        Math.round(COX_RESIDUAL * 100) + '% because the enzyme is already inhibited.'
+      : '';
+  }
+
+  /* Meters */
+  paintMeter(m.coxUnits, 'cox-fill', 'cox-units', 'cox-line');
+  paintMeter(m.opUnits, 'op-fill', 'op-units', 'op-line');
+  el('cox-contrib').textContent = contribText(m, 'nsaid');
+  el('op-contrib').textContent = contribText(m, 'opioid');
+
+  setStatus(m);
+  drawStaircase(m);
+}
+
+/* =======================================================================
+   Quiz
+   ======================================================================= */
+var QUIZ = [
+  {
+    q: 'Why is Paracetamol + Ibuprofen a rational multimodal combination?',
+    opts: [
+      'They act on independent pathways, so their fractional effects multiply while neither adds to the other\u2019s toxicity meter.',
+      'Paracetamol doubles the plasma concentration of ibuprofen, so the pair is twice as strong.',
+      'Their analgesic percentages add directly, giving 35% + 50% = 85% relief.',
+      'Paracetamol blocks COX-1 so ibuprofen is free to block only COX-2.'
+    ],
+    a: 0,
+    why: 'Paracetamol acts centrally and contributes 0 units to the COX meter; ibuprofen is the peripheral COX inhibitor. Because the pathways are independent, Bliss applies: 1 \u2212 (0.65 \u00d7 0.50) = 67.5% relief, with the COX meter at only 55 units. Strong relief, well inside the window.'
+  },
+  {
+    q: 'Ibuprofen + Diclofenac crosses the COX toxicity threshold but barely improves analgesia. Why?',
+    opts: [
+      'Both inhibit the same enzyme pair, so analgesia saturates, but GI, renal and bleeding risk is additive.',
+      'Diclofenac antagonises ibuprofen at the receptor, cancelling out its analgesic effect.',
+      'The combination is metabolised too quickly for either drug to work.',
+      'Bliss independence predicts that any two drugs together always give less relief than either alone.'
+    ],
+    a: 0,
+    why: 'Bliss independence needs independent targets. Two NSAIDs share COX-1 and COX-2, so once the first has inhibited the enzyme the second has almost nothing left to inhibit: relief moves from 50% to about 51%. Toxicity has no such ceiling, so 55 + 60 = 115 units sails past the 100-unit threshold.'
+  },
+  {
+    q: 'How does Bliss additivity explain opioid-sparing analgesia?',
+    opts: [
+      'Non-opioids remove a fraction of the pain first, so a smaller opioid contribution reaches the same residual pain at a much lower CNS depression load.',
+      'Non-opioids chemically neutralise opioid molecules, reducing their side effects.',
+      'Opioids only work once a COX inhibitor has been given.',
+      'Adding more drugs always lowers every toxicity meter, because the dose of each is shared out.'
+    ],
+    a: 0,
+    why: 'From 9/10, Paracetamol + Ibuprofen already brings pain to about 2.9/10 at 55 COX units and 0 opioid units. Reaching a similar point with an opioid alone would need a far higher MOP agonist load. The multiplication happens in the analgesia; the addition happens in the toxicity, so spreading effect across mechanisms is what keeps both meters low.'
+  }
+];
+
+var answered = 0;
+
+function buildQuiz() {
+  var host = el('quiz');
+  QUIZ.forEach(function (item, idx) {
+    var wrap = document.createElement('div');
+    wrap.className = 'question';
+
+    var q = document.createElement('p');
+    q.className = 'q-text';
+    q.textContent = (idx + 1) + '. ' + item.q;
+    wrap.appendChild(q);
+
+    var exp = document.createElement('div');
+    exp.className = 'explain';
+    exp.textContent = item.why;
+
+    var done = false;
+    var btns = [];
+
+    item.opts.forEach(function (text, oi) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'option';
+      b.textContent = text;
+      b.onclick = function () {
+        if (done) return;
+        done = true;
+        answered++;
+        btns.forEach(function (other, k) {
+          if (k === item.a) other.classList.add('correct');
+        });
+        if (oi !== item.a) b.classList.add('wrong');
+        exp.classList.add('show');
+        el('quiz-score').textContent = answered + ' of ' + QUIZ.length + ' answered';
+      };
+      btns.push(b);
+      wrap.appendChild(b);
+    });
+
+    wrap.appendChild(exp);
+    host.appendChild(wrap);
+  });
+}
+
+/* =======================================================================
+   Wiring
+   ======================================================================= */
+buildPresets();
+buildDrugButtons();
+buildScenarios();
+buildQuiz();
+
+el('slider-base').addEventListener('input', function (e) {
+  state.base = parseFloat(e.target.value);
+  state.scenario = null;
+  render();
+});
+
+el('clear-btn').addEventListener('click', function () {
+  AGENTS.forEach(function (a) { state.on[a.id] = false; });
+  state.scenario = null;
+  render();
+});
+
+var resizeTimer = null;
+window.addEventListener('resize', function () {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(render, 120);
+});
+
+render();
+</script>
+
+</body>
+</html>

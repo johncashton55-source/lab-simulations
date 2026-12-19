@@ -68,6 +68,7 @@ const groups=[
  ['Pharmacodynamics / Autonomic Pharmacology', /adrenoceptor subtypes|adrenoceptor.*tissue distribution/i],
  ['Organ bath and autonomic pharmacology', /organ bath|tissue bath|serial dilution|adrenoceptor|adrenergic|adrenaline|noradrenaline|anaphylaxis|autonomic|sympathetic|parasympathetic|cholinergic/i],
  ['Cardiovascular pharmacology', /heart|arrhythmia|cardiac|cardiovascular|ecg|atrial fibrillation|antiplatelet|low dose aspirin|nitroglycerin|(?:^|\W)gtn(?:\W|$)|(?:^|\W)ldl|lipid|lipoprotein|cholesterol|statin|atheroscler|pcsk9/i],
+ ['Analgesia & Pain Pharmacology', /combination analgesia|multimodal analges|bliss and toxicity/i],
  ['Analgesics and inflammation', /cox|nsaid|opioid|codeine|heroin|analges|pain|corticosteroid|inflamm|aspirin|cannabinoid/i],
  ['Cell viability and cancer pharmacology', /cancer|anticancer|oncolog|srb|cell viability|cell growth|growth rate|gr metric|two cell lines|immunotherapy|alectinib|taxane|platinum|checkpoint|h3122|h2228|(?:^|\W)alk(?:\W|$)|egfr/i],
  ['Evidence-based medicine', /evidence|appraisal|systematic review|meta analysis|trial appraisal|(?:^|\W)ebm(?:\W|$)|prisma|critical review|answer booklet|marking rubric/i],
@@ -91,7 +92,8 @@ const aliases={
  'srb cancer pharmacology immunotherapy lab':'Cancer Pharmacology: SRB Laboratory with Immunotherapy',
  'srb and gr two cell lines':'SRB and GR Across Two Cell Lines',
  'organ bath simulation':'Virtual Organ Bath: Mystery Pharmacology Assay',
- 'nsaid cox selectivity and adr simulation':'NSAID COX Selectivity & Adverse Effects'
+ 'nsaid cox selectivity and adr simulation':'NSAID COX Selectivity & Adverse Effects',
+ 'combination analgesia bliss and toxicity':'Multimodal Analgesia, Bliss Additivity & Therapeutic Window Thresholds'
 };
 function basename(path){return path.split('/').filter(Boolean).pop()||''}
 function cleanName(path){return basename(path).replace(/\.html?$/i,'').replace(/(?:\s*\(\d+\))+\s*$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim()}
