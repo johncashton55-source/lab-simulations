@@ -294,6 +294,14 @@
       transition: all 0.2s ease;
     }
 
+    .preset-row {
+      margin-top: 0.6rem;
+    }
+
+    .preset-row .pill-btn {
+      font-size: 0.76rem;
+    }
+
     .pill-btn:hover {
       background: #f1f5f9;
     }
@@ -1243,8 +1251,13 @@
   <div class="two-col">
     <div class="card">
       <div class="control-group">
-        <label for="baseSlider"><span>Baseline LDL-C</span><span class="val" id="baseVal">4.0 mmol/L (155 mg/dL)</span></label>
-        <input type="range" id="baseSlider" min="1.5" max="6.5" step="0.1" value="4.0">
+        <label for="baseSlider"><span>Baseline LDL-C</span><span class="val" id="baseVal">6.0 mmol/L (232 mg/dL)</span></label>
+        <input type="range" id="baseSlider" min="1.5" max="11.0" step="0.1" value="6.0">
+        <div class="btn-row preset-row" role="group" aria-label="Baseline LDL-C presets">
+          <button class="pill-btn" type="button" data-base="4.0" aria-pressed="false">Moderate Baseline: 4.0 mmol/L</button>
+          <button class="pill-btn" type="button" data-base="6.0" aria-pressed="true">High Baseline: 6.0 mmol/L</button>
+          <button class="pill-btn" type="button" data-base="10.0" aria-pressed="false">Severe / FH Baseline: 10.0 mmol/L</button>
+        </div>
       </div>
 
       <div class="control-group">
@@ -1282,8 +1295,8 @@
       <div class="metrics-bar">
         <div class="metric-card">
           <div class="metric-label">Final LDL-C</div>
-          <div class="metric-val" id="mFinal">4.00</div>
-          <div class="metric-sub" id="mFinalMg">155 mg/dL</div>
+          <div class="metric-val" id="mFinal">6.00</div>
+          <div class="metric-sub" id="mFinalMg">232 mg/dL</div>
         </div>
         <div class="metric-card">
           <div class="metric-label">&Delta;LDL-C</div>
@@ -1660,7 +1673,7 @@ const AGENTS = [
 ];
 
 const sim = {
-  base: 4.0,
+  base: 6.0,
   risk: 0.15,
   on: [false, false, false, false],
   pinned: null
@@ -1671,6 +1684,7 @@ const els = {
   baseVal: document.getElementById('baseVal'),
   riskVal: document.getElementById('riskVal'),
   riskBtns: document.querySelectorAll('[data-risk]'),
+  presetBtns: document.querySelectorAll('[data-base]'),
   list: document.getElementById('stackList'),
   count: document.getElementById('stackCount'),
   addNext: document.getElementById('addNextBtn'),
@@ -1739,6 +1753,7 @@ function updateSim() {
 
   // Controls readouts
   els.baseVal.textContent = `${sim.base.toFixed(1)} mmol/L (${Math.round(sim.base * MGDL_PER_MMOL)} mg/dL)`;
+  els.presetBtns.forEach(b => b.setAttribute('aria-pressed', String(Math.abs(parseFloat(b.dataset.base) - sim.base) < 0.05)));
   els.riskVal.textContent = `${Math.round(sim.risk * 100)}%`;
   els.count.textContent = `${nOn} of 4`;
   els.list.querySelectorAll('.stack-item').forEach((li, i) => {
@@ -1830,9 +1845,14 @@ function drawYAxis(ctx, gx, gy, gw, gh, min, max, step, fmt, label) {
 function drawWaterfall(r) {
   const { ctx, w, h } = fitCanvas(els.wCanvas);
   const gx = 44, gy = 34, gw = w - gx - 30, gh = h - gy - 50;
-  const yMax = 7;
+  // y-axis always starts at 0 mmol/L (never truncated) so bar heights are
+  // proportional to remaining LDL-C; the top scales to the highest baseline shown.
+  const topBase = Math.max(r.levels[0], sim.pinned ? sim.pinned.base : 0);
+  const yStep = topBase > 7.5 ? 2 : 1;
+  const yMax = Math.max(7, yStep * Math.ceil((topBase + 0.6) / yStep));
   const Y = v => gy + gh - (Math.max(0, Math.min(yMax, v)) / yMax) * gh;
-  drawYAxis(ctx, gx, gy, gw, gh, 0, yMax, 1, v => v.toFixed(0), 'LDL-C (mmol/L)');
+  drawYAxis(ctx, gx, gy, gw, gh, 0, yMax, yStep, v => v.toFixed(0), 'LDL-C (mmol/L)');
+  const labels = []; // drawn last, on top of the curves
 
   const n = 5;
   const slotW = gw / n;
@@ -1876,15 +1896,17 @@ function drawWaterfall(r) {
         ctx.setLineDash([3, 2]);
         ctx.strokeRect(x0, Y(prev), barW, Y(level) - Y(prev));
         ctx.setLineDash([]);
-        ctx.fillStyle = ACCENT;
-        ctx.font = 'bold 10px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`−${(prev - level).toFixed(2)}`, cx(i), Y(prev) - 5);
-      } else {
-        ctx.fillStyle = '#1e293b';
-        ctx.font = 'bold 10px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(level.toFixed(2), cx(i), Y(level) - 5);
+      }
+      // Remaining LDL-C: inside the bar if it is tall enough, otherwise just above it
+      const barH = Y(0) - Y(level);
+      const inside = barH >= 22;
+      const remY = inside ? Y(level) + 17 : Y(level) - 6;
+      labels.push({ text: level.toFixed(2), x: cx(i), y: remY, col: inside ? '#ffffff' : '#1e293b', halo: !inside });
+      if (i > 0) {
+        // Absolute step drop, kept clear of the remaining-value label
+        const prev = r.levels[i - 1];
+        const dY = inside ? Y(prev) - 5 : Math.min(Y(prev) - 5, remY - 12);
+        labels.push({ text: `−${(prev - level).toFixed(2)}`, x: cx(i), y: dY, col: ACCENT, halo: true });
       }
     }
     // x labels
@@ -1937,7 +1959,7 @@ function drawWaterfall(r) {
       ctx.font = 'bold 9.5px sans-serif';
       const mw = ctx.measureText(msg).width + 10;
       const bx = Math.min(Math.max(px - mw / 2, gx + 2), gx + gw - mw);
-      const by = Y(5.2);
+      const by = Y(yMax * 0.74);
       ctx.fillStyle = '#ffffff';
       ctx.strokeStyle = DANGER;
       ctx.lineWidth = 1;
@@ -1963,6 +1985,20 @@ function drawWaterfall(r) {
     ctx.beginPath(); ctx.arc(cx(i), Y(v), 3, 0, Math.PI * 2); ctx.fill();
   });
 
+  // Step labels: remaining LDL-C and absolute drop (−Δ mmol/L)
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.lineJoin = 'round';
+  labels.forEach(l => {
+    if (l.halo) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.strokeText(l.text, l.x, l.y);
+    }
+    ctx.fillStyle = l.col;
+    ctx.fillText(l.text, l.x, l.y);
+  });
+
   // Legend
   ctx.font = '10px sans-serif';
   ctx.textAlign = 'left';
@@ -1986,7 +2022,11 @@ function drawWaterfall(r) {
 function drawProjection(r) {
   const { ctx, w, h } = fitCanvas(els.pCanvas);
   const gx = 44, gy = 34, gw = w - gx - 10, gh = h - gy - 50;
-  const xMax = 6, yMin = 0.2, yMax = 1.1;
+  // Widen the axes for very high baselines (e.g. FH) so large ΔLDL-C values are not clipped
+  const maxDelta = Math.max(r.delta, sim.pinned ? compute(sim.pinned.base, sim.pinned.on).delta : 0);
+  const xMax = Math.max(6, 2 * Math.ceil(maxDelta / 2));
+  const xStep = xMax > 6 ? 2 : 1;
+  const yMin = predictRR(xMax) < 0.2 ? 0 : 0.2, yMax = 1.1;
   const X = v => gx + (Math.max(0, Math.min(xMax, v)) / xMax) * gw;
   const Y = v => gy + gh - ((Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * gh;
 
@@ -2004,7 +2044,7 @@ function drawProjection(r) {
   ctx.font = '10.5px sans-serif';
   ctx.fillStyle = GREY;
   ctx.textAlign = 'center';
-  for (let v = 0; v <= xMax; v++) {
+  for (let v = 0; v <= xMax; v += xStep) {
     ctx.strokeStyle = '#e2e8f0';
     ctx.beginPath(); ctx.moveTo(X(v), gy); ctx.lineTo(X(v), gy + gh); ctx.stroke();
     ctx.fillText(String(v), X(v), gy + gh + 15);
@@ -2029,7 +2069,7 @@ function drawProjection(r) {
   ctx.stroke();
   ctx.setLineDash([5, 4]);
   ctx.beginPath();
-  for (let i = 0; i <= 60; i++) { const d = 3 + 3 * i / 60; const px = X(d), py = Y(predictRR(d)); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+  for (let i = 0; i <= 60; i++) { const d = 3 + (xMax - 3) * i / 60; const px = X(d), py = Y(predictRR(d)); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
   ctx.stroke();
   ctx.setLineDash([]);
 
@@ -2093,6 +2133,12 @@ els.slider.addEventListener('input', () => {
   sim.base = parseFloat(els.slider.value);
   updateSim();
 });
+
+els.presetBtns.forEach(b => b.addEventListener('click', () => {
+  sim.base = parseFloat(b.dataset.base);
+  els.slider.value = sim.base.toFixed(1);
+  updateSim();
+}));
 
 els.riskBtns.forEach(b => b.addEventListener('click', () => {
   sim.risk = parseFloat(b.dataset.risk);
