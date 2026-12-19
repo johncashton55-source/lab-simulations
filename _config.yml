@@ -1,0 +1,18 @@
+# The site is a plain collection of static HTML simulations at the repository
+# root; index.html enumerates them through site.static_files.
+#
+# shiny-srb-analyser/ is an R application, not a page. It cannot run on GitHub
+# Pages and must not be copied into the built site. Jekyll's `exclude` replaces
+# the default list rather than adding to it, so the defaults are repeated here.
+exclude:
+  - shiny-srb-analyser/
+  - .sass-cache/
+  - .jekyll-cache/
+  - gemfiles/
+  - Gemfile
+  - Gemfile.lock
+  - node_modules/
+  - vendor/bundle/
+  - vendor/cache/
+  - vendor/gems/
+  - vendor/ruby/
