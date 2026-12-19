@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRB Assay Analyser and Bliss Combination Tool</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card-bg: #ffffff; --text-main: #1e293b; --text-muted: #475569;
+    --border: #e2e8f0; --accent: #7c3aed; --accent-dark: #5b21b6;
+    --secondary: #0369a1; --danger: #b91c1c; --good: #15803d; --warn: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.65; font-size: 16px;
+  }
+  .top-nav { background: #0f172a; padding: 0.4rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .return-btn {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: rgba(255,255,255,0.12); color: #f8fafc; text-decoration: none;
+    font-size: 0.88rem; font-weight: 600; padding: 0.45rem 0.9rem; border-radius: 6px;
+    transition: background 0.2s ease;
+  }
+  .return-btn:hover { background: rgba(255,255,255,0.22); }
+
+  header.page-head {
+    background: linear-gradient(135deg, #0f172a 0%, var(--accent-dark) 100%);
+    color: #f8fafc; text-align: center; padding: 0.4rem 1.5rem 0.36rem;
+  }
+  header.page-head h1 { margin: 0; font-size: 1.14rem; line-height: 1.25; }
+  header.page-head p { margin: 0 auto; max-width: 110ch; color: #cbd5e1; font-size: 0.78rem; line-height: 1.35; }
+
+  main { max-width: 1420px; margin: 0 auto; padding: 0.4rem 1rem 1.2rem; }
+
+  .card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.06); padding: 0.6rem 0.85rem; margin-bottom: 0.6rem;
+  }
+  .step-tag {
+    display: block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.11em; color: var(--text-muted); margin-bottom: 0.1rem;
+  }
+  .card h2 { margin: 0 0 0.3rem; font-size: 1rem; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+  .guide {
+    background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px;
+    padding: 0.26rem 0.6rem; margin-bottom: 0.4rem;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.1rem 1rem;
+  }
+  .guide-row { display: block; }
+  .guide-tag {
+    display: inline; margin-right: 0.35rem; font-size: 0.68rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+  }
+  .guide-row:nth-child(2) .guide-tag { color: var(--secondary); }
+  .guide-row:nth-child(3) .guide-tag { color: #0f766e; }
+  .guide-row p { margin: 0; display: inline; font-size: 0.75rem; line-height: 1.3; }
+
+  .field-label {
+    display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--text-muted); margin: 0.3rem 0 0.16rem;
+  }
+  .field-label:first-child { margin-top: 0; }
+
+  /* ---- Controls ---- */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+
+  .mode-btn {
+    display: inline-flex; align-items: center; gap: 0.4rem; font: inherit;
+    font-size: 0.86rem; font-weight: 700; cursor: pointer;
+    border: 1.5px solid #94a3b8; border-radius: 8px; background: #fff; color: #1e293b;
+    padding: 0.42rem 0.8rem; box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+    transition: background .15s ease, color .15s ease, border-color .15s ease, transform .08s ease, box-shadow .15s ease;
+  }
+  .mode-btn::before {
+    content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%;
+    border: 2px solid #94a3b8; background: #fff;
+  }
+  .mode-btn:hover { background: #f5f3ff; border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0,0,0,0.16); }
+  .mode-btn:active { transform: translateY(1px); }
+  .mode-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(124,58,237,0.45); }
+  .mode-btn.active::before { border-color: #fff; background: #fff; box-shadow: inset 0 0 0 2.5px var(--accent); }
+
+  .pick-btn {
+    display: inline-flex; align-items: center; gap: 0.35rem; font: inherit;
+    font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    border: 1.5px solid #94a3b8; border-radius: 7px; background: #fff; color: #1e293b;
+    padding: 0.26rem 0.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+    transition: background .15s ease, color .15s ease, border-color .15s ease, transform .08s ease;
+  }
+  .pick-btn::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; border: 2px solid #94a3b8; background: #fff; }
+  .pick-btn:hover { background: #f5f3ff; border-color: var(--accent); transform: translateY(-1px); }
+  .pick-btn:active { transform: translateY(1px); }
+  .pick-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pick-btn.active::before { border-color: #fff; background: #fff; box-shadow: inset 0 0 0 2.5px var(--accent); }
+
+  /* Action buttons do something: no selection dot */
+  .act-btn {
+    font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    border: 1.5px solid #94a3b8; border-radius: 7px; background: #fff; color: #1e293b;
+    padding: 0.28rem 0.6rem; box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+    transition: background .15s ease, border-color .15s ease, transform .08s ease;
+  }
+  .act-btn:hover { background: #f1f5f9; border-color: var(--accent); transform: translateY(-1px); }
+  .act-btn:active { transform: translateY(1px); }
+  .act-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .act-btn.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  .act-btn.warn { border-color: #fca5a5; color: #7f1d1d; }
+  .act-btn.warn:hover { background: #fef2f2; border-color: var(--danger); }
+
+  .mode-btn:focus-visible, .pick-btn:focus-visible, .act-btn:focus-visible,
+  input:focus-visible, select:focus-visible { outline: 3px solid #a78bfa; outline-offset: 2px; }
+
+  select, input[type=number], input[type=text] {
+    font: inherit; font-size: 0.78rem; padding: 0.16rem 0.3rem;
+    border: 1px solid #cbd5e1; border-radius: 5px; background: #fff; color: #1e293b;
+  }
+
+  /* ---- Data grid ---- */
+  .grid-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table.grid { border-collapse: collapse; font-size: 0.78rem; width: 100%; }
+  table.grid th, table.grid td { border: 1px solid #e2e8f0; padding: 0; text-align: center; }
+  table.grid th.grp {
+    background: #ede9fe; font-weight: 700; font-size: 0.74rem; padding: 0.15rem 0.3rem;
+    border-bottom: 2px solid var(--accent); position: relative; white-space: nowrap;
+  }
+  table.grid th.grp.role-ctrl { background: #e2e8f0; border-bottom-color: #64748b; }
+  table.grid th.grp.role-b { background: #fce7f3; border-bottom-color: #be185d; }
+  table.grid th.grp.role-ab { background: #dcfce7; border-bottom-color: var(--good); }
+  table.grid th.rep { background: #f8fafc; font-weight: 600; font-size: 0.7rem; padding: 0.1rem 0.2rem; }
+  table.grid th.corner { background: #f1f5f9; font-weight: 700; font-size: 0.72rem; padding: 0.15rem 0.4rem; white-space: nowrap; }
+  table.grid tr.t0row td, table.grid tr.t0row th { background: #fffbeb; }
+  table.grid tr.t0row th.corner { background: #fef3c7; color: #92400e; }
+  table.grid td.na { background: #f1f5f9; }
+  table.grid input.cell {
+    width: 100%; min-width: 62px; border: none; background: transparent;
+    text-align: center; font-variant-numeric: tabular-nums; font-size: 0.78rem;
+    padding: 0.16rem 0.1rem; border-radius: 0;
+  }
+  table.grid input.cell:focus { outline: 2px solid var(--accent); outline-offset: -2px; background: #faf5ff; }
+  table.grid input.hdr {
+    width: 100%; min-width: 70px; border: none; background: transparent; text-align: center;
+    font: inherit; font-size: inherit; font-weight: inherit; color: inherit; padding: 0.05rem;
+  }
+  table.grid input.hdr:focus { outline: 2px solid var(--accent); outline-offset: -2px; background: #fff; }
+  table.grid select.role { font-size: 0.64rem; padding: 0 0.1rem; border-radius: 4px; max-width: 128px; }
+  .grp-tools { display: inline-flex; gap: 0.12rem; margin-left: 0.2rem; }
+  .mini {
+    font: inherit; font-size: 0.66rem; font-weight: 700; line-height: 1;
+    cursor: pointer; border: 1px solid #94a3b8; border-radius: 4px;
+    background: #fff; color: #334155; padding: 0.08rem 0.26rem;
+  }
+  .mini:hover { background: #ede9fe; border-color: var(--accent); }
+
+  /* ---- Results ---- */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; align-items: start; }
+  .split3 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 0.7rem; align-items: start; }
+  .panel-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.18rem; }
+  canvas { width: 100%; display: block; background: #fff; }
+
+  table.res { border-collapse: collapse; width: 100%; font-size: 0.76rem; }
+  table.res th, table.res td { border: 1px solid #e2e8f0; padding: 0.18rem 0.4rem; text-align: right; font-variant-numeric: tabular-nums; }
+  table.res th { background: #f1f5f9; font-weight: 700; text-align: center; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  /* CSS uppercase turns the micro sign into a Greek capital Mu, so "µM"
+     renders as "MM". Units opt out of the transform. */
+  table.res th .u { text-transform: none; }
+  table.res td.lab { text-align: left; font-weight: 600; }
+  table.res tr.total td { background: #faf5ff; font-weight: 700; }
+
+  .status-line { border-left: 5px solid currentColor; border-radius: 0 4px 4px 0; padding: 0.3rem 0.65rem; font-size: 0.78rem; line-height: 1.4; margin: 0.3rem 0 0; }
+  .status-line strong { display: block; }
+  .status-safe { color: var(--good); background: #f0fdf4; }
+  .status-warn { color: var(--warn); background: #fffbeb; }
+  .status-bad { color: var(--danger); background: #fef2f2; }
+  .status-info { color: var(--secondary); background: #f0f9ff; }
+
+  .note-box { background: #f1f5f9; border-radius: 7px; padding: 0.24rem 0.55rem; font-size: 0.72rem; line-height: 1.35; margin-top: 0.26rem; }
+  .note-box b { color: var(--accent); }
+  .eq { font-size: 0.74rem; background: #f8fafc; border-left: 3px solid var(--accent); padding: 0.16rem 0.5rem; margin: 0.2rem 0; font-variant-numeric: tabular-nums; }
+
+  .hidden { display: none !important; }
+
+  .notes { margin-top: 0.6rem; }
+  .notes summary {
+    cursor: pointer; font-weight: 700; font-size: 0.86rem; background: #fff;
+    border: 1.5px solid #94a3b8; border-radius: 8px; padding: 0.45rem 0.8rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.12); list-style: none;
+  }
+  .notes summary::-webkit-details-marker { display: none; }
+  .notes summary::after { content: " \25B8"; color: var(--accent); }
+  .notes[open] summary { border-color: var(--accent); background: #f5f3ff; border-radius: 8px 8px 0 0; }
+  .notes[open] summary::after { content: " \25BE"; }
+  .notes-body { border: 1.5px solid var(--accent); border-top: none; border-radius: 0 0 8px 8px; padding: 0.6rem 1rem; font-size: 0.84rem; background: #fdfcff; }
+  .notes-body p { margin: 0 0 0.5rem; }
+  .notes-body p:last-child { margin-bottom: 0; }
+  .notes-body code { background: #f1f5f9; padding: 0 0.2rem; border-radius: 3px; font-size: 0.82em; }
+
+  footer.sim-footer { text-align: center; padding: 1rem 1.5rem; font-size: 0.8rem; color: #64748b; border-top: 1px solid var(--border); background: #f1f5f9; }
+
+  @media (max-width: 1000px) {
+    .split, .split3, .guide { grid-template-columns: 1fr; }
+    header.page-head h1 { font-size: 1.02rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="index.html" class="return-btn">&larr; Return to Lab Simulations Menu</a>
+</nav>
+
+<header class="page-head">
+  <h1>SRB Assay Analyser and Bliss Combination Tool</h1>
+  <p>Enter plate readings, fit four-parameter curves, and test an observed combination against Bliss independence.</p>
+</header>
+
+<main>
+
+<!-- ================= CONTROL BAR ================= -->
+<section class="card">
+  <div class="btn-row" style="justify-content:space-between">
+    <div class="btn-row">
+      <button class="mode-btn active" type="button" id="mode-single" aria-pressed="true">Single drug dose-response</button>
+      <button class="mode-btn" type="button" id="mode-combo" aria-pressed="false">Two-drug combination &amp; Bliss analysis</button>
+    </div>
+    <div class="btn-row">
+      <button class="act-btn primary" type="button" id="btn-example">Load example dataset</button>
+      <button class="act-btn" type="button" id="btn-import">Import CSV&hellip;</button>
+      <button class="act-btn" type="button" id="btn-export-raw">Export raw CSV</button>
+      <button class="act-btn" type="button" id="btn-export-metrics">Export metrics CSV</button>
+      <button class="act-btn warn" type="button" id="btn-clear">Clear grid</button>
+      <input type="file" id="file-input" accept=".csv,.tsv,.txt" class="hidden">
+    </div>
+  </div>
+
+  <div class="guide" style="margin-top:0.4rem">
+    <div class="guide-row"><span class="guide-tag">1. Do this</span>
+      <p>Press <strong>Load example dataset</strong>, then switch to combination mode.</p></div>
+    <div class="guide-row"><span class="guide-tag">2. Watch this</span>
+      <p>The observed combination curve sits left of the Bliss prediction, and the t-test quantifies it.</p></div>
+    <div class="guide-row"><span class="guide-tag">3. Takeaway</span>
+      <p>Synergy means beating Bliss, not merely beating the single drug.</p></div>
+  </div>
+
+  <div class="btn-row">
+    <span class="field-label" style="margin:0 0.2rem 0 0">Metric</span>
+    <button class="pick-btn active" type="button" id="met-via" aria-pressed="true">% Viability <span style="opacity:.7">x / x<sub>ctrl</sub></span></button>
+    <button class="pick-btn" type="button" id="met-gr" aria-pressed="false">GR (Hafner)</button>
+    <span style="width:0.6rem"></span>
+    <span class="field-label" style="margin:0 0.2rem 0 0">Endpoint label</span>
+    <input type="text" id="endpoint-label" value="Day 3 (T72)" style="width:9rem">
+    <span style="width:0.6rem"></span>
+    <button class="act-btn" type="button" id="btn-add-conc">+ Concentration row</button>
+    <button class="act-btn" type="button" id="btn-del-conc">&minus; Last row</button>
+    <button class="act-btn" type="button" id="btn-add-grp">+ Treatment group</button>
+  </div>
+</section>
+
+<!-- ================= DATA GRID ================= -->
+<section class="card">
+  <span class="step-tag">01 &middot; Plate data entry</span>
+  <h2 class="sr-only">Hierarchical data entry grid</h2>
+  <div class="grid-wrap">
+    <table class="grid" id="grid"></table>
+  </div>
+  <div class="note-box">
+    <b>T&#8320;</b> row holds the baseline reading taken when the drug was added; the endpoint rows hold the
+    readings at the chosen time. Set each group's <b>role</b> from the dropdown in its header &mdash; the roles
+    tell the analysis which columns are the vehicle control, the Drug&nbsp;A series, the fixed-dose Drug&nbsp;B
+    wells and the combination series. Groups marked <b>fixed dose</b> use only the first endpoint row.
+  </div>
+  <div class="status-line status-info" id="grid-status" role="status"><strong>No data</strong>Load the example dataset or type readings into the grid.</div>
+</section>
+
+<!-- ================= SINGLE DRUG ================= -->
+<section class="card" id="panel-single">
+  <span class="step-tag">02 &middot; Single drug dose-response</span>
+  <h2 class="sr-only">Four-parameter fit for one drug</h2>
+  <div class="split3">
+    <div>
+      <div class="panel-title" id="single-plot-title">Dose-response &mdash; mean &plusmn; SEM with 4PL fit</div>
+      <canvas id="cv-single" height="330" aria-label="Dose response curve with four parameter logistic fit"></canvas>
+      <div class="btn-row" style="margin-top:0.3rem">
+        <button class="act-btn" type="button" id="png-single">Download plot PNG</button>
+      </div>
+    </div>
+    <div>
+      <div class="panel-title">Fitted parameters (pooled fit, 95% CI)</div>
+      <table class="res" id="tbl-single"></table>
+      <div class="panel-title" style="margin-top:0.4rem">Per-replicate fits</div>
+      <table class="res" id="tbl-single-reps"></table>
+      <div class="status-line status-info" id="single-status" role="status"><strong></strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMBINATION ================= -->
+<section class="card hidden" id="panel-combo">
+  <span class="step-tag">02 &middot; Two-drug combination and Bliss independence</span>
+  <h2 class="sr-only">Observed combination against the Bliss prediction</h2>
+
+  <div class="btn-row" style="margin-bottom:0.4rem">
+    <span class="field-label" style="margin:0 0.2rem 0 0">E<sub>B</sub> (fixed-dose Drug B effect)</span>
+    <button class="pick-btn active" type="button" id="eb-auto" aria-pressed="true">Auto from Drug B wells</button>
+    <button class="pick-btn" type="button" id="eb-manual" aria-pressed="false">Enter manually</button>
+    <input type="number" id="eb-value" step="0.01" min="0" max="0.99" value="0.30" style="width:5.5rem" disabled>
+    <span class="field-label" style="margin:0 0.2rem 0 0.6rem">t-test</span>
+    <button class="pick-btn active" type="button" id="tt-welch" aria-pressed="true">Welch (unpaired)</button>
+    <button class="pick-btn" type="button" id="tt-paired" aria-pressed="false">Paired by replicate</button>
+  </div>
+
+  <div class="split3">
+    <div>
+      <div class="panel-title">Overlay &mdash; Drug A alone, observed combination, Bliss prediction</div>
+      <canvas id="cv-overlay" height="330" aria-label="Three dose response curves with IC50 drop lines"></canvas>
+      <div class="btn-row" style="margin-top:0.3rem">
+        <button class="act-btn" type="button" id="png-overlay">Download plot PNG</button>
+      </div>
+    </div>
+    <div>
+      <div class="panel-title">Potency and combination index</div>
+      <table class="res" id="tbl-combo"></table>
+      <div class="eq" id="eq-bliss">E<sub>Bliss</sub> = E<sub>A</sub> + E<sub>B</sub> &minus; (E<sub>A</sub> &times; E<sub>B</sub>)</div>
+      <div class="note-box">Potency here is the <b>absolute</b> IC<sub>50</sub>: the concentration at which
+        the fitted curve crosses 50% of the untreated control. Bliss rescales the Drug&nbsp;A curve
+        vertically, which leaves the curve's own midpoint unmoved &mdash; so a combination index built on
+        the midpoint would compare the combination with Drug&nbsp;A alone rather than with Bliss. Both
+        values are tabulated; only the absolute one drives the CI and the t-test.</div>
+      <div class="status-line status-info" id="combo-status" role="status"><strong></strong></div>
+    </div>
+  </div>
+
+  <div class="split" style="margin-top:0.5rem">
+    <div>
+      <div class="panel-title">IC<sub>50</sub> by condition &mdash; mean &plusmn; SEM, replicates overlaid</div>
+      <canvas id="cv-bars" height="300" aria-label="Bar chart of IC50 by condition with significance bracket"></canvas>
+      <div class="btn-row" style="margin-top:0.3rem">
+        <button class="act-btn" type="button" id="png-bars">Download plot PNG</button>
+      </div>
+    </div>
+    <div>
+      <div class="panel-title">Bliss excess &Delta;E across Drug A concentrations</div>
+      <canvas id="cv-excess" height="300" aria-label="Bliss excess by concentration, zero line marked"></canvas>
+      <div class="btn-row" style="margin-top:0.3rem">
+        <button class="act-btn" type="button" id="png-excess">Download plot PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-title" style="margin-top:0.5rem">Per-concentration detail</div>
+  <table class="res" id="tbl-excess"></table>
+</section>
+
+<!-- ================= NOTES ================= -->
+<section class="card">
+  <details class="notes" style="margin-top:0">
+    <summary>Methods, assumptions and limitations &mdash; read before quoting any number</summary>
+    <div class="notes-body">
+      <p><strong>Curve model.</strong> A four-parameter log-logistic curve is fitted,
+         <code>y = c + (d &minus; c) / (1 + exp(b(log x &minus; log e)))</code>, the same parameterisation
+         as <code>drc::LL.4()</code>: <code>b</code> is the Hill slope, <code>c</code> the lower asymptote
+         (E<sub>max</sub>), <code>d</code> the upper asymptote and <code>e</code> the IC<sub>50</sub>.
+         Fitting is by Nelder&ndash;Mead on the residual sum of squares, restarted from several initial
+         guesses. Zero-concentration wells define the control and are excluded from the fit itself,
+         which is standard for a log-dose model.</p>
+      <p><strong>Two different IC<sub>50</sub> values, and why it matters.</strong> The parameter
+         <code>e</code> is the curve's own midpoint, halfway between its fitted asymptotes; that is what
+         <code>drc</code> reports for a single drug. The <em>absolute</em> IC<sub>50</sub> is the
+         concentration at which the curve crosses 50% of the untreated control &mdash; and for GR, GR = 0.5,
+         which is how Hafner et al. define GR<sub>50</sub>. The two coincide only when the curve runs from
+         100% down to 0%. The combination analysis must use the absolute value: Bliss predicts
+         <code>V_bliss(c) = V_A(c) &times; V_B</code>, a purely vertical rescaling of the Drug&nbsp;A curve,
+         so the Bliss curve's midpoint is <em>identical</em> to Drug&nbsp;A's however strong Drug&nbsp;B is.
+         A combination index built on the midpoint would reduce to
+         IC<sub>50,combo</sub> / IC<sub>50,A</sub> and quietly compare the combination with the single drug
+         instead of with Bliss &mdash; the very mistake this tool exists to prevent. Both values are shown
+         so the difference is visible, but only the absolute one drives the CI and the t-test.</p>
+      <p><strong>Confidence intervals.</strong> Asymptotic, from the finite-difference Jacobian:
+         <code>cov = s&sup2;(J&#7488;J)&#8315;&sup1;</code>, with a Student <em>t</em> multiplier on
+         <code>n &minus; 4</code> degrees of freedom. These are approximate and will be optimistic for
+         small or noisy designs; they are not profile-likelihood intervals.</p>
+      <p><strong>Metrics.</strong> % Viability is <code>x(c) / x_ctrl</code>. The GR metric is
+         <code>GR(c) = 2^(log2(x(c)/x&#8320;) / log2(x_ctrl/x&#8320;)) &minus; 1</code> after Hafner et al.
+         Bliss independence needs a fractional effect in [0, 1]: on the viability scale that is
+         <code>E = 1 &minus; x/x_ctrl</code>; on the GR scale this tool uses
+         <code>E = (1 &minus; GR)/2</code>, so GR = 1 maps to no effect, GR = 0 (cytostasis) to 0.5 and
+         GR = &minus;1 (cell loss) to 1. That mapping is a convention, not a standard &mdash; say which
+         scale you used when reporting.</p>
+      <p><strong>Statistics.</strong> The t-test compares log<sub>10</sub>(IC<sub>50</sub>) between the
+         observed combination and the Bliss prediction, because potency is log-normal. Welch's test does
+         not assume equal variances; the paired test matches replicate to replicate and needs equal n.
+         p-values come from the incomplete beta function, not a lookup table. With three replicates these
+         tests have very little power: a non-significant result here is weak evidence, not evidence of
+         additivity.</p>
+      <p><strong>Deliberate limitations.</strong> This file is offline and dependency-free, so it reads
+         <strong>CSV and TSV only</strong> &mdash; <code>.xlsx</code> is a zipped XML format that cannot be
+         parsed without a library. Plots export as <strong>PNG</strong>; there is no PDF writer. Bliss
+         independence assumes the two drugs act through independent mechanisms; if they share a target the
+         prediction is the wrong null model and a "synergy" result may be an artefact of that choice.</p>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer class="sim-footer">
+  For teaching purposes only. This tool uses theoretical pharmacological parameters and is not clinical
+  advice or a dosing guide. Check every fitted value against your own analysis before using it.
+</footer>
+
+<script>
+'use strict';
+function el(id) { return document.getElementById(id); }
+
+/* =====================================================================
+   1. STATISTICS
+   ===================================================================== */
+function mean(a) { return a.reduce(function (s, v) { return s + v; }, 0) / a.length; }
+function sd(a) {
+  if (a.length < 2) return NaN;
+  var m = mean(a);
+  return Math.sqrt(a.reduce(function (s, v) { return s + (v - m) * (v - m); }, 0) / (a.length - 1));
+}
+function sem(a) { return a.length < 2 ? NaN : sd(a) / Math.sqrt(a.length); }
+
+/* Lanczos log-gamma */
+function lgamma(x) {
+  var g = [76.18009172947146, -86.50532032941677, 24.01409824083091,
+           -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+  var xx = x, y = x, tmp = xx + 5.5;
+  tmp -= (xx + 0.5) * Math.log(tmp);
+  var ser = 1.000000000190015;
+  for (var j = 0; j < 6; j++) ser += g[j] / ++y;
+  return -tmp + Math.log(2.5066282746310005 * ser / xx);
+}
+
+/* Continued fraction for the incomplete beta function */
+function betacf(a, b, x) {
+  var MAXIT = 200, EPS = 3e-12, FPMIN = 1e-300;
+  var qab = a + b, qap = a + 1, qam = a - 1;
+  var c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < FPMIN) d = FPMIN;
+  d = 1 / d;
+  var h = d;
+  for (var m = 1; m <= MAXIT; m++) {
+    var m2 = 2 * m;
+    var aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d;
+    var del = d * c; h *= del;
+    if (Math.abs(del - 1) < EPS) break;
+  }
+  return h;
+}
+function ibeta(a, b, x) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  var bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a
+                                   : 1 - bt * betacf(b, a, 1 - x) / b;
+}
+/* Two-sided p-value for Student t */
+function tTwoSidedP(t, df) {
+  if (!isFinite(t) || !isFinite(df) || df <= 0) return NaN;
+  return ibeta(df / 2, 0.5, df / (df + t * t));
+}
+/* Inverse CDF for the 97.5th percentile, by bisection on the t CDF */
+function tQuantile975(df) {
+  if (!isFinite(df) || df <= 0) return NaN;
+  var lo = 0, hi = 200;
+  for (var i = 0; i < 200; i++) {
+    var mid = (lo + hi) / 2;
+    /* two-sided p at mid equals 0.05 at the 97.5th percentile */
+    if (tTwoSidedP(mid, df) > 0.05) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function welchT(x, y) {
+  var nx = x.length, ny = y.length;
+  if (nx < 2 || ny < 2) return null;
+  var mx = mean(x), my = mean(y);
+  var vx = sd(x) * sd(x), vy = sd(y) * sd(y);
+  var se2 = vx / nx + vy / ny;
+  if (se2 <= 0) return null;
+  var t = (mx - my) / Math.sqrt(se2);
+  var df = se2 * se2 / ((vx * vx) / (nx * nx * (nx - 1)) + (vy * vy) / (ny * ny * (ny - 1)));
+  return { t: t, df: df, p: tTwoSidedP(t, df), diff: mx - my, test: "Welch's two-sample" };
+}
+function pairedT(x, y) {
+  if (x.length !== y.length || x.length < 2) return null;
+  var d = x.map(function (v, i) { return v - y[i]; });
+  var md = mean(d), s = sd(d), n = d.length;
+  if (!(s > 0)) return null;
+  var t = md / (s / Math.sqrt(n));
+  return { t: t, df: n - 1, p: tTwoSidedP(t, n - 1), diff: md, test: 'Paired' };
+}
+
+/* =====================================================================
+   2. NELDER-MEAD AND THE 4PL FIT
+   ===================================================================== */
+function nelderMead(f, x0, opts) {
+  opts = opts || {};
+  var maxIter = opts.maxIter || 3000, tol = opts.tol || 1e-10;
+  var n = x0.length;
+  var simplex = [{ x: x0.slice(), fx: f(x0) }];
+  for (var i = 0; i < n; i++) {
+    var p = x0.slice();
+    p[i] = p[i] !== 0 ? p[i] * 1.05 + 0.00025 : 0.00025;
+    simplex.push({ x: p, fx: f(p) });
+  }
+  function centroid(ex) {
+    var c = new Array(n).fill(0);
+    for (var k = 0; k < simplex.length; k++) {
+      if (k === ex) continue;
+      for (var j = 0; j < n; j++) c[j] += simplex[k].x[j] / n;
+    }
+    return c;
+  }
+  for (var it = 0; it < maxIter; it++) {
+    simplex.sort(function (a, b) { return a.fx - b.fx; });
+    if (Math.abs(simplex[simplex.length - 1].fx - simplex[0].fx) < tol) break;
+    var worst = simplex.length - 1, c0 = centroid(worst);
+    var xr = c0.map(function (v, j) { return v + (v - simplex[worst].x[j]); });
+    var fr = f(xr);
+    if (fr < simplex[0].fx) {
+      var xe = c0.map(function (v, j) { return v + 2 * (v - simplex[worst].x[j]); });
+      var fe = f(xe);
+      simplex[worst] = fe < fr ? { x: xe, fx: fe } : { x: xr, fx: fr };
+    } else if (fr < simplex[worst - 1].fx) {
+      simplex[worst] = { x: xr, fx: fr };
+    } else {
+      var xc = c0.map(function (v, j) { return v + 0.5 * (simplex[worst].x[j] - v); });
+      var fc = f(xc);
+      if (fc < simplex[worst].fx) {
+        simplex[worst] = { x: xc, fx: fc };
+      } else {
+        for (var m = 1; m < simplex.length; m++) {
+          var xs = simplex[m].x.map(function (v, j) { return simplex[0].x[j] + 0.5 * (v - simplex[0].x[j]); });
+          simplex[m] = { x: xs, fx: f(xs) };
+        }
+      }
+    }
+  }
+  simplex.sort(function (a, b) { return a.fx - b.fx; });
+  return { x: simplex[0].x, fx: simplex[0].fx };
+}
+
+/* LL.4: y = c + (d - c) / (1 + exp(b*(log(x) - log(e)))) */
+function ll4(x, p) {
+  var b = p[0], c = p[1], d = p[2], loge = p[3];
+  return c + (d - c) / (1 + Math.exp(b * (Math.log(x) - loge)));
+}
+
+/* points: [{x: conc>0, y: response}]  */
+function fit4PL(points) {
+  var pts = points.filter(function (q) { return q.x > 0 && isFinite(q.y); });
+  if (pts.length < 4) return null;
+
+  var ys = pts.map(function (q) { return q.y; });
+  var xs = pts.map(function (q) { return Math.log(q.x); });
+  var yMax = Math.max.apply(null, ys), yMin = Math.min.apply(null, ys);
+
+  function sse(p) {
+    var s = 0;
+    for (var i = 0; i < pts.length; i++) {
+      var r = ll4(pts[i].x, p) - pts[i].y;
+      s += r * r;
+    }
+    if (!isFinite(s)) return 1e12;
+    /* keep the search in a physically sensible region */
+    if (p[0] <= 0.05 || p[0] > 25) s += 1e6;
+    if (p[3] < Math.min.apply(null, xs) - 4 || p[3] > Math.max.apply(null, xs) + 4) s += 1e6;
+    return s;
+  }
+
+  var best = null;
+  var startSlopes = [0.7, 1, 1.6, 2.6];
+  var startLogE = [
+    (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2,
+    Math.min.apply(null, xs) + 0.25 * (Math.max.apply(null, xs) - Math.min.apply(null, xs)),
+    Math.min.apply(null, xs) + 0.75 * (Math.max.apply(null, xs) - Math.min.apply(null, xs))
+  ];
+  startSlopes.forEach(function (b0) {
+    startLogE.forEach(function (e0) {
+      var r = nelderMead(sse, [b0, yMin, yMax, e0]);
+      if (!best || r.fx < best.fx) best = r;
+    });
+  });
+  if (!best) return null;
+
+  var p = best.x;
+  var n = pts.length, k = 4, df = n - k;
+  var s2 = df > 0 ? best.fx / df : NaN;
+
+  /* Asymptotic SEs from the finite-difference Jacobian */
+  var J = [];
+  for (var i = 0; i < n; i++) {
+    var row = [];
+    for (var j = 0; j < k; j++) {
+      var h = Math.max(1e-6, Math.abs(p[j]) * 1e-5);
+      var pp = p.slice(); pp[j] += h;
+      var pm = p.slice(); pm[j] -= h;
+      row.push((ll4(pts[i].x, pp) - ll4(pts[i].x, pm)) / (2 * h));
+    }
+    J.push(row);
+  }
+  var JtJ = [];
+  for (var a = 0; a < k; a++) {
+    JtJ.push([]);
+    for (var b2 = 0; b2 < k; b2++) {
+      var s = 0;
+      for (var r2 = 0; r2 < n; r2++) s += J[r2][a] * J[r2][b2];
+      JtJ[a].push(s);
+    }
+  }
+  var inv = invertMatrix(JtJ);
+  var se = inv ? [0, 1, 2, 3].map(function (q) {
+    var v = s2 * inv[q][q];
+    return v > 0 ? Math.sqrt(v) : NaN;
+  }) : [NaN, NaN, NaN, NaN];
+
+  var tq = df > 0 ? tQuantile975(df) : NaN;
+  var ic50 = Math.exp(p[3]);
+  /* delta method on e = exp(logE) */
+  var seIC = isFinite(se[3]) ? ic50 * se[3] : NaN;
+
+  return {
+    hill: p[0], emax: p[1], top: p[2], logE: p[3], ic50: ic50,
+    se: se, df: df, s2: s2, sse: best.fx, n: n, tq: tq,
+    ciIC: isFinite(seIC) && isFinite(tq)
+      ? [Math.exp(p[3] - tq * se[3]), Math.exp(p[3] + tq * se[3])] : [NaN, NaN],
+    ciHill: isFinite(se[0]) && isFinite(tq) ? [p[0] - tq * se[0], p[0] + tq * se[0]] : [NaN, NaN],
+    ciEmax: isFinite(se[1]) && isFinite(tq) ? [p[1] - tq * se[1], p[1] + tq * se[1]] : [NaN, NaN],
+    predict: function (x) { return ll4(x, p); }
+  };
+}
+
+function invertMatrix(M) {
+  var n = M.length;
+  var A = M.map(function (r, i) {
+    return r.concat(r.map(function (_, j) { return i === j ? 1 : 0; }));
+  });
+  for (var col = 0; col < n; col++) {
+    var piv = col;
+    for (var r = col + 1; r < n; r++) if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
+    if (Math.abs(A[piv][col]) < 1e-14) return null;
+    var tmp = A[col]; A[col] = A[piv]; A[piv] = tmp;
+    var pv = A[col][col];
+    for (var c = 0; c < 2 * n; c++) A[col][c] /= pv;
+    for (var r2 = 0; r2 < n; r2++) {
+      if (r2 === col) continue;
+      var f = A[r2][col];
+      if (f === 0) continue;
+      for (var c2 = 0; c2 < 2 * n; c2++) A[r2][c2] -= f * A[col][c2];
+    }
+  }
+  return A.map(function (row) { return row.slice(n); });
+}
+
+/* =====================================================================
+   3. STATE AND THE DATA GRID
+   ===================================================================== */
+var ROLES = [
+  ['none', 'not used'],
+  ['ctrl', 'Vehicle control'],
+  ['a', 'Drug A series'],
+  ['b', 'Drug B fixed dose'],
+  ['ab', 'Drug A + B series']
+];
+
+var state = {
+  mode: 'single',
+  metric: 'viability',
+  ebMode: 'auto',
+  ebManual: 0.30,
+  ttest: 'welch',
+  concs: [0, 0.01, 0.1, 1, 10, 100],
+  groups: []
+};
+
+function newGroup(name, role, nrep, type) {
+  return {
+    id: 'g' + Math.random().toString(36).slice(2, 8),
+    name: name, role: role, type: type || 'series',
+    reps: Array.from({ length: nrep }, function (_, i) { return 'Rep ' + (i + 1); }),
+    t0: new Array(nrep).fill(''),
+    vals: state.concs.map(function () { return new Array(nrep).fill(''); })
+  };
+}
+
+function blankState() {
+  state.groups = [
+    newGroup('Vehicle control', 'ctrl', 3, 'fixed'),
+    newGroup('Drug A alone', 'a', 3, 'series')
+  ];
+  syncRows();
+}
+function syncRows() {
+  state.groups.forEach(function (g) {
+    while (g.vals.length < state.concs.length) g.vals.push(new Array(g.reps.length).fill(''));
+    g.vals.length = state.concs.length;
+    g.vals.forEach(function (row) {
+      while (row.length < g.reps.length) row.push('');
+      row.length = g.reps.length;
+    });
+    while (g.t0.length < g.reps.length) g.t0.push('');
+    g.t0.length = g.reps.length;
+  });
+}
+
+function buildGrid() {
+  syncRows();
+  var t = el('grid');
+  t.innerHTML = '';
+
+  /* header level 1: treatment groups */
+  var h1 = document.createElement('tr');
+  var corner = document.createElement('th');
+  corner.className = 'corner'; corner.rowSpan = 2;
+  corner.textContent = 'Concentration (\u00B5M)';
+  h1.appendChild(corner);
+
+  state.groups.forEach(function (g, gi) {
+    var th = document.createElement('th');
+    th.className = 'grp role-' + g.role;
+    th.colSpan = g.reps.length;
+    var nameIn = document.createElement('input');
+    nameIn.className = 'hdr'; nameIn.value = g.name;
+    nameIn.setAttribute('aria-label', 'Treatment group name');
+    nameIn.oninput = function () { g.name = nameIn.value; recompute(); };
+    th.appendChild(nameIn);
+
+    var sel = document.createElement('select');
+    sel.className = 'role';
+    sel.setAttribute('aria-label', 'Role of ' + g.name);
+    ROLES.forEach(function (r) {
+      var o = document.createElement('option');
+      o.value = r[0]; o.textContent = r[1];
+      if (g.role === r[0]) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.onchange = function () {
+      g.role = sel.value;
+      g.type = (g.role === 'ctrl' || g.role === 'b') ? 'fixed' : 'series';
+      buildGrid(); recompute();
+    };
+    th.appendChild(sel);
+
+    var tools = document.createElement('span');
+    tools.className = 'grp-tools';
+    tools.appendChild(miniBtn('+rep', 'Add replicate to ' + g.name, function () {
+      g.reps.push('Rep ' + (g.reps.length + 1));
+      buildGrid(); recompute();
+    }));
+    tools.appendChild(miniBtn('\u2212rep', 'Remove last replicate of ' + g.name, function () {
+      if (g.reps.length > 1) { g.reps.pop(); buildGrid(); recompute(); }
+    }));
+    tools.appendChild(miniBtn('\u2715', 'Delete group ' + g.name, function () {
+      if (state.groups.length > 1) { state.groups.splice(gi, 1); buildGrid(); recompute(); }
+    }));
+    th.appendChild(tools);
+    h1.appendChild(th);
+  });
+  t.appendChild(h1);
+
+  /* header level 2: replicates */
+  var h2 = document.createElement('tr');
+  state.groups.forEach(function (g) {
+    g.reps.forEach(function (rp, ri) {
+      var th = document.createElement('th');
+      th.className = 'rep';
+      var inp = document.createElement('input');
+      inp.className = 'hdr'; inp.value = rp;
+      inp.setAttribute('aria-label', 'Replicate name');
+      inp.oninput = function () { g.reps[ri] = inp.value; };
+      th.appendChild(inp);
+      h2.appendChild(th);
+    });
+  });
+  t.appendChild(h2);
+
+  /* T0 row */
+  var tr0 = document.createElement('tr');
+  tr0.className = 't0row';
+  var th0 = document.createElement('th');
+  th0.className = 'corner';
+  th0.textContent = 'T\u2080 baseline';
+  tr0.appendChild(th0);
+  state.groups.forEach(function (g) {
+    g.reps.forEach(function (_, ri) {
+      tr0.appendChild(cellTd(g.t0, ri, g, 'T0'));
+    });
+  });
+  t.appendChild(tr0);
+
+  /* endpoint rows */
+  state.concs.forEach(function (cv, ci) {
+    var tr = document.createElement('tr');
+    var th = document.createElement('th');
+    th.className = 'corner';
+    var ci2 = document.createElement('input');
+    ci2.className = 'hdr'; ci2.value = String(cv);
+    ci2.style.minWidth = '80px';
+    ci2.setAttribute('aria-label', 'Concentration for row ' + (ci + 1));
+    ci2.oninput = function () {
+      var v = parseFloat(ci2.value);
+      state.concs[ci] = isFinite(v) ? v : 0;
+      recompute();
+    };
+    th.appendChild(ci2);
+    tr.appendChild(th);
+
+    state.groups.forEach(function (g) {
+      g.reps.forEach(function (_, ri) {
+        if (g.type === 'fixed' && ci > 0) {
+          var td = document.createElement('td');
+          td.className = 'na';
+          td.title = 'Fixed-dose group: only the first endpoint row is used';
+          tr.appendChild(td);
+        } else {
+          tr.appendChild(cellTd(g.vals[ci], ri, g, 'row' + ci));
+        }
+      });
+    });
+    t.appendChild(tr);
+  });
+}
+
+function miniBtn(label, aria, fn) {
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'mini'; b.textContent = label;
+  b.setAttribute('aria-label', aria);
+  b.onclick = fn;
+  return b;
+}
+function cellTd(arr, idx, g, tag) {
+  var td = document.createElement('td');
+  var inp = document.createElement('input');
+  inp.className = 'cell'; inp.type = 'text'; inp.inputMode = 'decimal';
+  inp.value = arr[idx] === '' ? '' : String(arr[idx]);
+  inp.setAttribute('aria-label', g.name + ' ' + tag);
+  inp.oninput = function () {
+    arr[idx] = inp.value.trim() === '' ? '' : parseFloat(inp.value);
+    recompute();
+  };
+  td.appendChild(inp);
+  return td;
+}
+
+/* =====================================================================
+   4. METRICS
+   ===================================================================== */
+function groupsByRole(role) { return state.groups.filter(function (g) { return g.role === role; }); }
+
+function num(v) { return (v === '' || v === null || !isFinite(v)) ? NaN : +v; }
+function cleanRow(row) { return row.map(num).filter(function (v) { return isFinite(v); }); }
+
+/* mean T0 across every group that has baseline readings */
+function meanT0() {
+  var all = [];
+  state.groups.forEach(function (g) { all = all.concat(cleanRow(g.t0)); });
+  return all.length ? mean(all) : NaN;
+}
+/* control endpoint: the vehicle group if present, else conc 0 of the Drug A series */
+function controlEndpoint() {
+  var ctrl = groupsByRole('ctrl');
+  if (ctrl.length) {
+    var vals = [];
+    ctrl.forEach(function (g) { vals = vals.concat(cleanRow(g.vals[0])); });
+    if (vals.length) return mean(vals);
+  }
+  var a = groupsByRole('a')[0];
+  if (a) {
+    var zi = state.concs.indexOf(0);
+    if (zi >= 0) {
+      var v2 = cleanRow(a.vals[zi]);
+      if (v2.length) return mean(v2);
+    }
+  }
+  return NaN;
+}
+
+/* Convert a raw reading to the selected metric's fractional EFFECT in [0,1] */
+function effectFrom(x, xctrl, x0) {
+  if (!isFinite(x) || !isFinite(xctrl) || xctrl <= 0) return NaN;
+  if (state.metric === 'viability') {
+    return clamp01(1 - x / xctrl);
+  }
+  if (!isFinite(x0) || x0 <= 0 || xctrl <= x0 || x <= 0) return NaN;
+  var gr = Math.pow(2, Math.log2(x / x0) / Math.log2(xctrl / x0)) - 1;
+  return clamp01((1 - gr) / 2);
+}
+function responseFrom(x, xctrl, x0) {
+  /* the plotted response: % viability, or GR on its own scale */
+  if (!isFinite(x) || !isFinite(xctrl) || xctrl <= 0) return NaN;
+  if (state.metric === 'viability') return (x / xctrl) * 100;
+  if (!isFinite(x0) || x0 <= 0 || xctrl <= x0 || x <= 0) return NaN;
+  return Math.pow(2, Math.log2(x / x0) / Math.log2(xctrl / x0)) - 1;
+}
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+/* series for a role: per replicate, per concentration */
+function seriesFor(role) {
+  var g = groupsByRole(role)[0];
+  if (!g) return null;
+  var xctrl = controlEndpoint(), x0 = meanT0();
+  var nrep = g.reps.length;
+  var out = { group: g, nrep: nrep, concs: state.concs.slice(), resp: [], eff: [] };
+  for (var r = 0; r < nrep; r++) {
+    var rr = [], ee = [];
+    for (var c = 0; c < state.concs.length; c++) {
+      var raw = num(g.vals[c][r]);
+      rr.push(responseFrom(raw, xctrl, x0));
+      ee.push(effectFrom(raw, xctrl, x0));
+    }
+    out.resp.push(rr); out.eff.push(ee);
+  }
+  return out;
+}
+
+function fitSeriesReplicates(concs, respByRep) {
+  return respByRep.map(function (rr) {
+    var pts = [];
+    for (var i = 0; i < concs.length; i++) {
+      if (concs[i] > 0 && isFinite(rr[i])) pts.push({ x: concs[i], y: rr[i] });
+    }
+    return fit4PL(pts);
+  });
+}
+function fitPooled(concs, respByRep) {
+  var pts = [];
+  respByRep.forEach(function (rr) {
+    for (var i = 0; i < concs.length; i++) {
+      if (concs[i] > 0 && isFinite(rr[i])) pts.push({ x: concs[i], y: rr[i] });
+    }
+  });
+  return fit4PL(pts);
+}
+function colStats(respByRep, ci) {
+  var v = respByRep.map(function (r) { return r[ci]; }).filter(isFinite);
+  return { n: v.length, mean: v.length ? mean(v) : NaN, sem: sem(v), vals: v };
+}
+
+/* =====================================================================
+   5. RECOMPUTE AND RENDER
+   ===================================================================== */
+var lastCombo = null;
+
+function recompute() {
+  var xctrl = controlEndpoint(), x0 = meanT0();
+  var gs = el('grid-status');
+  var msgs = [];
+  if (!isFinite(xctrl)) msgs.push('no vehicle control reading');
+  if (!isFinite(x0)) msgs.push('no T\u2080 reading');
+  if (state.metric === 'gr' && isFinite(x0) && isFinite(xctrl) && xctrl <= x0) {
+    msgs.push('control did not grow above T\u2080, so GR is undefined');
+  }
+  if (msgs.length) {
+    gs.className = 'status-line status-warn';
+    gs.innerHTML = '<strong>Incomplete data</strong>' + msgs.join('; ') + '.';
+  } else {
+    gs.className = 'status-line status-safe';
+    gs.innerHTML = '<strong>Data ready</strong>Control endpoint ' + xctrl.toFixed(3) +
+      ', mean T\u2080 ' + x0.toFixed(3) + ', ' + state.concs.length + ' concentration rows, ' +
+      state.groups.length + ' treatment groups.';
+  }
+
+  if (state.mode === 'single') renderSingle(); else renderCombo();
+}
+
+function fmt(v, d) {
+  if (!isFinite(v)) return '\u2013';
+  d = d === undefined ? 3 : d;
+  if (Math.abs(v) !== 0 && (Math.abs(v) < 0.001 || Math.abs(v) >= 1e5)) return v.toExponential(2);
+  return v.toFixed(d);
+}
+function fmtP(p) {
+  if (!isFinite(p)) return '\u2013';
+  if (p < 0.0001) return '< 0.0001';
+  return p.toFixed(4);
+}
+function metricLabel() { return state.metric === 'viability' ? '% viability' : 'GR'; }
+function potencyLabel() { return state.metric === 'viability' ? 'IC\u2085\u2080' : 'GR\u2085\u2080'; }
+
+/* ---------------------------------------------------------------------
+   Absolute versus relative potency.
+
+   The LL.4 parameter e is the curve's own midpoint, halfway between its
+   fitted asymptotes. That is what drc reports, and it is the right number
+   for a single drug.
+
+   It is the WRONG number for a Bliss comparison. Bliss predicts
+   V_bliss(c) = V_A(c) x V_B, which is a purely VERTICAL rescaling of the
+   Drug A curve, so it leaves e untouched: the Bliss curve's midpoint is
+   identical to Drug A's no matter how strong Drug B is. A combination
+   index built on e therefore silently reduces to IC50_combo / IC50_A and
+   compares the combination with the single drug, not with Bliss at all.
+
+   The absolute potency -- the concentration at which the fitted curve
+   crosses 50% of the untreated control (or GR = 0.5, which is how Hafner
+   et al. define GR50) -- does move when the curve is rescaled, so the
+   combination mode uses it throughout.
+   --------------------------------------------------------------------- */
+function absTarget() { return state.metric === 'viability' ? 50 : 0.5; }
+function absIC(fit) {
+  if (!fit) return NaN;
+  var y = absTarget(), c = fit.emax, d = fit.top;
+  var lo = Math.min(c, d), hi = Math.max(c, d);
+  if (!(y > lo && y < hi)) return NaN;      /* the curve never crosses the target */
+  var ratio = (d - y) / (y - c);
+  if (!(ratio > 0)) return NaN;
+  var v = Math.exp(fit.logE + Math.log(ratio) / fit.hill);
+  return isFinite(v) && v > 0 ? v : NaN;
+}
+function absLabel() {
+  return state.metric === 'viability' ? 'IC\u2085\u2080 abs.' : 'GR\u2085\u2080';
+}
+/* why an absolute potency is missing, in words the experimenter can act on */
+function absWhyMissing(fit) {
+  if (!fit) return 'no fit';
+  var y = absTarget();
+  if (Math.max(fit.emax, fit.top) < y) return 'curve never rises to the target';
+  if (Math.min(fit.emax, fit.top) > y) return 'curve never falls to the target';
+  return 'target outside the fitted asymptotes';
+}
+
+/* ---------- Single drug ---------- */
+function renderSingle() {
+  var s = seriesFor('a');
+  var tbl = el('tbl-single'), reps = el('tbl-single-reps'), st = el('single-status');
+  el('single-plot-title').textContent = 'Dose-response \u2014 mean \u00B1 SEM with 4PL fit (' + metricLabel() + ')';
+
+  if (!s) {
+    tbl.innerHTML = ''; reps.innerHTML = '';
+    st.className = 'status-line status-warn';
+    st.innerHTML = '<strong>No Drug A series</strong>Set one treatment group\u2019s role to \u201CDrug A series\u201D.';
+    drawSingle(null, null);
+    return;
+  }
+  var pooled = fitPooled(s.concs, s.resp);
+  var perRep = fitSeriesReplicates(s.concs, s.resp);
+  drawSingle(s, pooled);
+
+  if (!pooled) {
+    tbl.innerHTML = '';
+    st.className = 'status-line status-warn';
+    st.innerHTML = '<strong>Not enough points to fit</strong>A 4PL fit needs at least four non-zero concentrations with readings.';
+  } else {
+    var ab = absIC(pooled);
+    tbl.innerHTML =
+      '<tr><th>Parameter</th><th>Estimate</th><th>SE</th><th>95% CI</th></tr>' +
+      row2(potencyLabel() + ' (\u00B5M), curve midpoint', fmt(pooled.ic50, 4), fmt(pooled.ic50 * pooled.se[3], 4),
+           fmt(pooled.ciIC[0], 4) + ' \u2013 ' + fmt(pooled.ciIC[1], 4)) +
+      row2(absLabel() + ' (\u00B5M), ' + (state.metric === 'viability' ? '50% of control' : 'GR = 0.5'),
+           isFinite(ab) ? fmt(ab, 4) : 'n/a', '\u2013', '\u2013') +
+      row2('Hill slope', fmt(pooled.hill, 3), fmt(pooled.se[0], 3),
+           fmt(pooled.ciHill[0], 3) + ' \u2013 ' + fmt(pooled.ciHill[1], 3)) +
+      row2('E<sub>max</sub> (lower)', fmt(pooled.emax, 2), fmt(pooled.se[1], 2),
+           fmt(pooled.ciEmax[0], 2) + ' \u2013 ' + fmt(pooled.ciEmax[1], 2)) +
+      row2('Upper asymptote', fmt(pooled.top, 2), fmt(pooled.se[2], 2), '\u2013') +
+      row2('Residual df', String(pooled.df), '\u2013', '\u2013');
+
+    var ics = perRep.filter(Boolean).map(function (f) { return f.ic50; });
+    st.className = 'status-line status-info';
+    st.innerHTML = '<strong>' + potencyLabel() + ' = ' + fmt(pooled.ic50, 4) + ' \u00B5M</strong>' +
+      'Pooled 4PL across ' + s.nrep + ' replicates, ' + pooled.n + ' points. ' +
+      (ics.length > 1 ? 'Replicate ' + potencyLabel() + ' mean ' + fmt(mean(ics), 4) +
+        ' \u00B1 ' + fmt(sem(ics), 4) + ' SEM.' : '');
+  }
+
+  var h = '<tr><th>Replicate</th><th>' + absLabel() + '</th><th>Midpoint</th><th>Hill</th><th>E<sub>max</sub></th></tr>';
+  perRep.forEach(function (f, i) {
+    var ai = f ? absIC(f) : NaN;
+    h += '<tr><td class="lab">' + escapeHtml(s.group.reps[i]) + '</td>' +
+      '<td>' + (isFinite(ai) ? fmt(ai, 4) : '\u2013') + '</td>' +
+      '<td>' + (f ? fmt(f.ic50, 4) : '\u2013') + '</td>' +
+      '<td>' + (f ? fmt(f.hill, 2) : '\u2013') + '</td>' +
+      '<td>' + (f ? fmt(f.emax, 1) : '\u2013') + '</td></tr>';
+  });
+  reps.innerHTML = h;
+}
+function row2(a, b, c, d) {
+  return '<tr><td class="lab">' + a + '</td><td>' + b + '</td><td>' + c + '</td><td>' + d + '</td></tr>';
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+  });
+}
+
+/* ---------- Combination ---------- */
+function autoEB() {
+  var gb = groupsByRole('b')[0];
+  if (!gb) return NaN;
+  var xctrl = controlEndpoint(), x0 = meanT0();
+  var vals = cleanRow(gb.vals[0]);
+  if (!vals.length) return NaN;
+  var effs = vals.map(function (v) { return effectFrom(v, xctrl, x0); }).filter(isFinite);
+  return effs.length ? mean(effs) : NaN;
+}
+
+function renderCombo() {
+  var A = seriesFor('a'), AB = seriesFor('ab');
+  var st = el('combo-status');
+  var eb = state.ebMode === 'auto' ? autoEB() : state.ebManual;
+  el('eb-value').value = isFinite(eb) ? eb.toFixed(3) : '';
+
+  if (!A || !AB) {
+    el('tbl-combo').innerHTML = ''; el('tbl-excess').innerHTML = '';
+    st.className = 'status-line status-warn';
+    st.innerHTML = '<strong>Need both series</strong>Set one group to \u201CDrug A series\u201D and another to \u201CDrug A + B series\u201D.';
+    drawOverlay(null); drawBars(null); drawExcess(null);
+    lastCombo = null;
+    return;
+  }
+  if (!isFinite(eb)) {
+    st.className = 'status-line status-warn';
+    st.innerHTML = '<strong>E<sub>B</sub> unknown</strong>Add Drug B fixed-dose wells, or switch to manual entry.';
+  }
+
+  var xctrl = controlEndpoint(), x0 = meanT0();
+
+  /* Bliss predicted response, per replicate of Drug A */
+  var blissResp = A.resp.map(function (rr, ri) {
+    return rr.map(function (_, ci) {
+      var ea = A.eff[ri][ci];
+      if (!isFinite(ea) || !isFinite(eb)) return NaN;
+      var eBliss = ea + eb - ea * eb;
+      return effectToResponse(eBliss);
+    });
+  });
+
+  var fitA = fitPooled(A.concs, A.resp);
+  var fitAB = fitPooled(AB.concs, AB.resp);
+  var fitBl = fitPooled(A.concs, blissResp);
+
+  /* replicate-level ABSOLUTE potencies -- see the note on absIC above */
+  function repAbs(concs, resp) {
+    return fitSeriesReplicates(concs, resp).filter(Boolean).map(absIC).filter(isFinite);
+  }
+  var repA = repAbs(A.concs, A.resp);
+  var repAB = repAbs(AB.concs, AB.resp);
+  var repBl = repAbs(A.concs, blissResp);
+
+  /* t-test on log10 IC50 */
+  var lAB = repAB.map(function (v) { return Math.log10(v); });
+  var lBl = repBl.map(function (v) { return Math.log10(v); });
+  var tt = null;
+  if (lAB.length > 1 && lBl.length > 1) {
+    tt = state.ttest === 'paired' && lAB.length === lBl.length ? pairedT(lAB, lBl) : welchT(lAB, lBl);
+    if (!tt && state.ttest === 'paired') tt = welchT(lAB, lBl);
+  }
+
+  var absA = absIC(fitA), absAB = absIC(fitAB), absBl = absIC(fitBl);
+  var ciVal = (isFinite(absAB) && isFinite(absBl) && absBl > 0) ? absAB / absBl : NaN;
+
+  lastCombo = {
+    A: A, AB: AB, blissResp: blissResp, eb: eb,
+    fitA: fitA, fitAB: fitAB, fitBl: fitBl,
+    absA: absA, absAB: absAB, absBl: absBl,
+    repA: repA, repAB: repAB, repBl: repBl, tt: tt, ci: ciVal
+  };
+
+  drawOverlay(lastCombo); drawBars(lastCombo); drawExcess(lastCombo);
+
+  /* summary table */
+  var h = '<tr><th>Condition</th><th>' + absLabel() + ' <span class="u">(\u00B5M)</span></th><th>Midpoint ' +
+          potencyLabel() + '</th><th>Hill</th><th>Replicate mean \u00B1 SEM</th></tr>';
+  h += row4('Drug A alone', fitA, absA, repA);
+  h += row4('Bliss prediction', fitBl, absBl, repBl);
+  h += row4('Observed combination', fitAB, absAB, repAB);
+  h += '<tr class="total"><td class="lab">CI = ' + absLabel() + '<sub>combo</sub> / ' + absLabel() + '<sub>Bliss</sub></td>' +
+       '<td colspan="4">' + fmt(ciVal, 3) + ' &mdash; <strong>' + ciVerdict(ciVal) + '</strong></td></tr>';
+  el('tbl-combo').innerHTML = h;
+
+  /* per-concentration detail */
+  var rows = '<tr><th>[Drug A] <span class="u">\u00B5M</span></th><th>E<sub>A</sub></th><th>E<sub>Bliss</sub></th><th>E<sub>observed</sub></th>' +
+             '<th>&Delta;E (excess)</th><th>Verdict</th></tr>';
+  var exc = [];
+  for (var ci = 0; ci < A.concs.length; ci++) {
+    var eaV = colEffMean(A, ci);
+    var eoV = colEffMean(AB, ci);
+    var ebl = (isFinite(eaV) && isFinite(eb)) ? eaV + eb - eaV * eb : NaN;
+    var de = (isFinite(eoV) && isFinite(ebl)) ? eoV - ebl : NaN;
+    exc.push({ conc: A.concs[ci], ea: eaV, ebliss: ebl, eobs: eoV, de: de });
+    rows += '<tr><td class="lab">' + A.concs[ci] + '</td>' +
+      '<td>' + fmt(eaV, 3) + '</td><td>' + fmt(ebl, 3) + '</td><td>' + fmt(eoV, 3) + '</td>' +
+      '<td>' + fmt(de, 3) + '</td><td>' + deVerdict(de) + '</td></tr>';
+  }
+  el('tbl-excess').innerHTML = rows;
+  lastCombo.excess = exc;
+  drawExcess(lastCombo);
+
+  /* status */
+  if (tt) {
+    var syn = isFinite(ciVal) && ciVal < 1;
+    st.className = 'status-line ' + (tt.p < 0.05 ? (syn ? 'status-safe' : 'status-bad') : 'status-warn');
+    st.innerHTML = '<strong>' + tt.test + ' t-test on log\u2081\u2080(' + absLabel() + '): t = ' +
+      fmt(tt.t, 3) + ', df = ' + fmt(tt.df, 2) + ', p = ' + fmtP(tt.p) + '</strong>' +
+      'Observed combination vs Bliss prediction. CI = ' + fmt(ciVal, 3) + ' (' + ciVerdict(ciVal) + '). ' +
+      (repAB.length < 3 ? 'With fewer than three replicates this test is barely powered.' :
+        'n = ' + repAB.length + ' vs ' + repBl.length + ' replicate fits.');
+  } else if (isFinite(eb) && fitBl && !isFinite(absBl) &&
+             Math.max(fitBl.emax, fitBl.top) < absTarget()) {
+    /* Drug B alone already passes the target, so no absolute potency exists
+       for the prediction and no combination index can be formed. */
+    st.className = 'status-line status-warn';
+    st.innerHTML = '<strong>No combination index: E<sub>B</sub> = ' + fmt(eb, 2) +
+      ' already exceeds the 50% threshold</strong>' +
+      'The fixed dose of Drug B alone suppresses more than half of control growth, so the ' +
+      'Bliss-predicted curve never crosses ' + (state.metric === 'viability' ? '50% of control' : 'GR = 0.5') +
+      ' and has no absolute ' + potencyLabel() + ' to divide by. The Bliss excess \u0394E panel below is ' +
+      'unaffected \u2014 read the comparison there instead, or anchor Drug B at a lower dose.';
+  } else if (isFinite(eb)) {
+    st.className = 'status-line status-info';
+    st.innerHTML = '<strong>CI = ' + fmt(ciVal, 3) + ' (' + ciVerdict(ciVal) + ')</strong>' +
+      'At least two replicate fits per condition are needed for the t-test.';
+  }
+}
+function colEffMean(s, ci) {
+  var v = s.eff.map(function (r) { return r[ci]; }).filter(isFinite);
+  return v.length ? mean(v) : NaN;
+}
+function row4(label, fit, abs, reps) {
+  var absCell = isFinite(abs) ? '<strong>' + fmt(abs, 4) + '</strong>'
+    : '<span title="' + absWhyMissing(fit) + '">n/a</span>';
+  return '<tr><td class="lab">' + label + '</td>' +
+    '<td>' + absCell + '</td>' +
+    '<td>' + (fit ? fmt(fit.ic50, 4) : '\u2013') + '</td>' +
+    '<td>' + (fit ? fmt(fit.hill, 2) : '\u2013') + '</td>' +
+    '<td>' + (reps.length ? fmt(mean(reps), 4) + ' \u00B1 ' + fmt(sem(reps), 4) + ' (n=' + reps.length + ')' : '\u2013') + '</td></tr>';
+}
+function ciVerdict(ci) {
+  if (!isFinite(ci)) return 'not determined';
+  if (ci < 0.9) return 'synergy (CI < 1)';
+  if (ci > 1.1) return 'antagonism (CI > 1)';
+  return 'additivity (CI \u2248 1)';
+}
+function deVerdict(de) {
+  if (!isFinite(de)) return '\u2013';
+  if (de > 0.05) return 'synergy';
+  if (de < -0.05) return 'antagonism';
+  return 'additive';
+}
+function effectToResponse(e) {
+  /* inverse of effectFrom, on the plotted scale */
+  if (!isFinite(e)) return NaN;
+  if (state.metric === 'viability') return (1 - e) * 100;
+  return 1 - 2 * e;   /* GR scale */
+}
+
+/* =====================================================================
+   6. PLOTS
+   ===================================================================== */
+var PAL = { a: '#0369a1', ab: '#15803d', bl: '#b45309', grid: '#e2e8f0', axis: '#64748b', dark: '#0f172a' };
+
+function setupCanvas(c) {
+  var rect = c.getBoundingClientRect();
+  var dpr = window.devicePixelRatio || 1;
+  var w = Math.max(rect.width, 260), h = parseInt(c.getAttribute('height'), 10);
+  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  c.style.height = h + 'px';
+  var ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+  return { ctx: ctx, w: w, h: h };
+}
+function yRange() {
+  /* viability axis is locked to 0 so bar/curve heights stay proportional */
+  return state.metric === 'viability' ? { lo: 0, hi: 110, step: 20, lab: '% viability' }
+                                      : { lo: -1, hi: 1.2, step: 0.4, lab: 'GR' };
+}
+function niceLogTicks(concs) {
+  var pos = concs.filter(function (c) { return c > 0; });
+  if (!pos.length) return { lo: -2, hi: 2 };
+  var lo = Math.floor(Math.log10(Math.min.apply(null, pos)));
+  var hi = Math.ceil(Math.log10(Math.max.apply(null, pos)));
+  if (hi - lo < 1) hi = lo + 1;
+  return { lo: lo, hi: hi };
+}
+
+function drawAxes(ctx, gx, gy, gw, gh, tk, yr, xlab) {
+  ctx.font = '10px sans-serif';
+  for (var v = yr.lo; v <= yr.hi + 1e-9; v += yr.step) {
+    var py = gy + gh - ((v - yr.lo) / (yr.hi - yr.lo)) * gh;
+    ctx.strokeStyle = Math.abs(v) < 1e-9 ? '#94a3b8' : PAL.grid;
+    ctx.lineWidth = Math.abs(v) < 1e-9 ? 1.4 : 1;
+    ctx.beginPath(); ctx.moveTo(gx, py); ctx.lineTo(gx + gw, py); ctx.stroke();
+    ctx.fillStyle = PAL.axis; ctx.textAlign = 'right';
+    ctx.fillText(yr.step < 1 ? v.toFixed(1) : String(Math.round(v)), gx - 5, py + 3.2);
+  }
+  ctx.textAlign = 'center'; ctx.fillStyle = PAL.axis;
+  for (var d = tk.lo; d <= tk.hi; d++) {
+    var px = gx + ((d - tk.lo) / (tk.hi - tk.lo)) * gw;
+    ctx.strokeStyle = PAL.grid; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px, gy + gh); ctx.stroke();
+    ctx.fillText('1e' + d, px, gy + gh + 13);
+  }
+  ctx.fillStyle = PAL.dark; ctx.font = 'bold 10px sans-serif';
+  ctx.fillText(xlab, gx + gw / 2, gy + gh + 26);
+  ctx.save(); ctx.translate(11, gy + gh / 2); ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center'; ctx.fillText(yr.lab, 0, 0); ctx.restore();
+}
+
+function drawSeries(ctx, X, Y, concs, respByRep, fit, colour, label) {
+  /* error bars at each concentration */
+  ctx.strokeStyle = colour; ctx.fillStyle = colour; ctx.lineWidth = 1.4;
+  for (var ci = 0; ci < concs.length; ci++) {
+    if (!(concs[ci] > 0)) continue;
+    var s = colStats(respByRep, ci);
+    if (!isFinite(s.mean)) continue;
+    var px = X(concs[ci]), py = Y(s.mean);
+    if (isFinite(s.sem) && s.sem > 0) {
+      ctx.beginPath();
+      ctx.moveTo(px, Y(s.mean - s.sem)); ctx.lineTo(px, Y(s.mean + s.sem));
+      ctx.moveTo(px - 3.5, Y(s.mean - s.sem)); ctx.lineTo(px + 3.5, Y(s.mean - s.sem));
+      ctx.moveTo(px - 3.5, Y(s.mean + s.sem)); ctx.lineTo(px + 3.5, Y(s.mean + s.sem));
+      ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(px, py, 3.4, 0, Math.PI * 2); ctx.fill();
+  }
+  /* fitted curve */
+  if (fit) {
+    ctx.strokeStyle = colour; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    var started = false;
+    for (var i = 0; i <= 200; i++) {
+      var lg = Math.log10(Math.min.apply(null, concs.filter(function (c) { return c > 0; }))) - 0.6
+             + (i / 200) * (Math.log10(Math.max.apply(null, concs)) + 0.6
+             - (Math.log10(Math.min.apply(null, concs.filter(function (c) { return c > 0; }))) - 0.6));
+      var xv = Math.pow(10, lg), yv = fit.predict(xv);
+      var px2 = X(xv), py2 = Y(yv);
+      if (!started) { ctx.moveTo(px2, py2); started = true; } else ctx.lineTo(px2, py2);
+    }
+    ctx.stroke();
+  }
+  return label;
+}
+
+function drawLegend(ctx, gx, y, items) {
+  ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+  var lx = gx;
+  items.forEach(function (it) {
+    ctx.strokeStyle = it[0]; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(lx, y); ctx.lineTo(lx + 14, y); ctx.stroke();
+    ctx.fillStyle = '#334155'; ctx.fillText(it[1], lx + 18, y + 3.4);
+    lx += 24 + ctx.measureText(it[1]).width + 10;
+  });
+}
+
+function drawSingle(s, fit) {
+  var cv = setupCanvas(el('cv-single')), ctx = cv.ctx;
+  var gx = 42, gy = 26, gw = cv.w - gx - 14, gh = cv.h - gy - 34;
+  if (!s) {
+    ctx.fillStyle = PAL.axis; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('No Drug A series selected', cv.w / 2, cv.h / 2);
+    return;
+  }
+  var tk = niceLogTicks(s.concs), yr = yRange();
+  var X = function (c) { return gx + ((Math.log10(c) - tk.lo) / (tk.hi - tk.lo)) * gw; };
+  var Y = function (v) { return gy + gh - ((Math.max(yr.lo, Math.min(yr.hi, v)) - yr.lo) / (yr.hi - yr.lo)) * gh; };
+  drawAxes(ctx, gx, gy, gw, gh, tk, yr, 'log\u2081\u2080 [Drug A] \u00B5M');
+  drawSeries(ctx, X, Y, s.concs, s.resp, fit, PAL.a);
+  if (fit && fit.ic50 > 0) {
+    var px = X(fit.ic50);
+    if (px > gx && px < gx + gw) {
+      ctx.strokeStyle = PAL.a; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(px, gy + gh); ctx.lineTo(px, Y(fit.predict(fit.ic50))); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = PAL.a; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(potencyLabel() + ' ' + fmt(fit.ic50, 3), px, gy + gh - 4);
+    }
+  }
+  drawLegend(ctx, gx + 2, 13, [[PAL.a, 'Drug A (mean \u00B1 SEM, 4PL)']]);
+}
+
+function drawOverlay(d) {
+  var cv = setupCanvas(el('cv-overlay')), ctx = cv.ctx;
+  var gx = 42, gy = 26, gw = cv.w - gx - 14, gh = cv.h - gy - 34;
+  if (!d) {
+    ctx.fillStyle = PAL.axis; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Assign Drug A and Drug A + B series', cv.w / 2, cv.h / 2);
+    return;
+  }
+  var tk = niceLogTicks(d.A.concs), yr = yRange();
+  var X = function (c) { return gx + ((Math.log10(c) - tk.lo) / (tk.hi - tk.lo)) * gw; };
+  var Y = function (v) { return gy + gh - ((Math.max(yr.lo, Math.min(yr.hi, v)) - yr.lo) / (yr.hi - yr.lo)) * gh; };
+  drawAxes(ctx, gx, gy, gw, gh, tk, yr, 'log\u2081\u2080 [Drug A] \u00B5M');
+
+  drawSeries(ctx, X, Y, d.A.concs, d.A.resp, d.fitA, PAL.a);
+  drawSeries(ctx, X, Y, d.A.concs, d.blissResp, d.fitBl, PAL.bl);
+  drawSeries(ctx, X, Y, d.AB.concs, d.AB.resp, d.fitAB, PAL.ab);
+
+  /* horizontal line at the absolute target, then a drop-line where each curve crosses it */
+  var yt = Y(absTarget());
+  ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([2, 3]); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(gx, yt); ctx.lineTo(gx + gw, yt); ctx.stroke();
+  ctx.setLineDash([]);
+
+  [[d.absA, PAL.a], [d.absBl, PAL.bl], [d.absAB, PAL.ab]].forEach(function (pair) {
+    var v = pair[0];
+    if (!isFinite(v) || !(v > 0)) return;
+    var px = X(v);
+    if (px <= gx || px >= gx + gw) return;
+    ctx.strokeStyle = pair[1]; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(px, gy + gh); ctx.lineTo(px, yt); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = pair[1];
+    ctx.beginPath(); ctx.arc(px, yt, 3, 0, Math.PI * 2); ctx.fill();
+  });
+
+  drawLegend(ctx, gx + 2, 13, [
+    [PAL.a, 'Drug A alone'], [PAL.bl, 'Bliss predicted'], [PAL.ab, 'Observed combo']
+  ]);
+  ctx.fillStyle = PAL.axis; ctx.font = '9px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText('drop-lines: ' + absLabel(), gx + gw - 2, yt - 4);
+}
+
+function drawBars(d) {
+  var cv = setupCanvas(el('cv-bars')), ctx = cv.ctx;
+  var gx = 48, gy = 30, gw = cv.w - gx - 14, gh = cv.h - gy - 38;
+  if (!d) {
+    ctx.fillStyle = PAL.axis; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('No combination data', cv.w / 2, cv.h / 2);
+    return;
+  }
+  var groups = [
+    { lab: 'Drug A alone', vals: d.repA, col: PAL.a },
+    { lab: 'Bliss predicted', vals: d.repBl, col: PAL.bl },
+    { lab: 'Observed combo', vals: d.repAB, col: PAL.ab }
+  ];
+  var all = [].concat(d.repA, d.repBl, d.repAB).filter(isFinite);
+  if (!all.length) {
+    ctx.fillStyle = PAL.axis; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('No replicate fits available', cv.w / 2, cv.h / 2);
+    return;
+  }
+  /* bar chart: y axis starts at zero */
+  var yMax = Math.max.apply(null, all) * 1.45;
+  var Y = function (v) { return gy + gh - (Math.max(0, v) / yMax) * gh; };
+
+  ctx.font = '10px sans-serif';
+  for (var i = 0; i <= 4; i++) {
+    var v = yMax * i / 4, py = Y(v);
+    ctx.strokeStyle = i === 0 ? '#94a3b8' : PAL.grid; ctx.lineWidth = i === 0 ? 1.4 : 1;
+    ctx.beginPath(); ctx.moveTo(gx, py); ctx.lineTo(gx + gw, py); ctx.stroke();
+    ctx.fillStyle = PAL.axis; ctx.textAlign = 'right';
+    /* one decimal rule for the whole axis, so the ticks line up */
+    ctx.fillText(v.toFixed(yMax < 1 ? 3 : yMax < 10 ? 2 : 1), gx - 5, py + 3.2);
+  }
+  ctx.save(); ctx.translate(11, gy + gh / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = PAL.dark; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(absLabel() + ' (\u00B5M)', 0, 0); ctx.restore();
+
+  var slot = gw / groups.length, bw = Math.min(slot * 0.5, 72);
+  groups.forEach(function (g, gi) {
+    var cx = gx + slot * (gi + 0.5);
+    var m = g.vals.length ? mean(g.vals) : NaN;
+    if (isFinite(m)) {
+      ctx.fillStyle = g.col; ctx.globalAlpha = 0.82;
+      ctx.fillRect(cx - bw / 2, Y(m), bw, Y(0) - Y(m));
+      ctx.globalAlpha = 1;
+      var e = sem(g.vals);
+      if (isFinite(e) && e > 0) {
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(cx, Y(m - e)); ctx.lineTo(cx, Y(m + e));
+        ctx.moveTo(cx - 5, Y(m + e)); ctx.lineTo(cx + 5, Y(m + e));
+        ctx.moveTo(cx - 5, Y(m - e)); ctx.lineTo(cx + 5, Y(m - e));
+        ctx.stroke();
+      }
+      /* jittered replicate points */
+      g.vals.forEach(function (v, k) {
+        var jx = cx + ((k - (g.vals.length - 1) / 2) * 9);
+        ctx.fillStyle = '#0f172a'; ctx.globalAlpha = 0.75;
+        ctx.beginPath(); ctx.arc(jx, Y(v), 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+      /* sit the value above the upper error-bar cap, not on top of it */
+      var capTop = isFinite(e) && e > 0 ? Y(m + e) : Y(m);
+      ctx.fillStyle = PAL.dark; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(fmt(m, 3), cx, Math.max(capTop - 10, gy + 9));
+    }
+    ctx.fillStyle = '#334155'; ctx.font = '9.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(g.lab, cx, gy + gh + 14);
+    ctx.fillStyle = PAL.axis; ctx.font = '8.5px sans-serif';
+    ctx.fillText('n = ' + g.vals.length, cx, gy + gh + 25);
+  });
+
+  /* significance bracket between Bliss (index 1) and Observed (index 2) */
+  if (d.tt) {
+    var x1 = gx + slot * 1.5, x2 = gx + slot * 2.5;
+    var top = Math.min(
+      Y(mean(d.repBl) + (sem(d.repBl) || 0)),
+      Y(mean(d.repAB) + (sem(d.repAB) || 0))
+    ) - 18;
+    top = Math.max(top, gy + 12);
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(x1, top + 7); ctx.lineTo(x1, top); ctx.lineTo(x2, top); ctx.lineTo(x2, top + 7);
+    ctx.stroke();
+    var stars = d.tt.p < 0.001 ? '***' : d.tt.p < 0.01 ? '**' : d.tt.p < 0.05 ? '*' : 'ns';
+    ctx.fillStyle = d.tt.p < 0.05 ? '#b91c1c' : PAL.axis;
+    ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(stars + '  p = ' + fmtP(d.tt.p), (x1 + x2) / 2, top - 4);
+  }
+  ctx.fillStyle = PAL.axis; ctx.font = '9px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('bars: mean \u00B1 SEM of replicate 4PL fits; points: individual replicates', gx + 2, 14);
+}
+
+function drawExcess(d) {
+  var cv = setupCanvas(el('cv-excess')), ctx = cv.ctx;
+  var gx = 44, gy = 26, gw = cv.w - gx - 14, gh = cv.h - gy - 38;
+  if (!d || !d.excess) {
+    ctx.fillStyle = PAL.axis; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('No combination data', cv.w / 2, cv.h / 2);
+    return;
+  }
+  var pts = d.excess.filter(function (p) { return isFinite(p.de); });
+  if (!pts.length) {
+    ctx.fillStyle = PAL.axis; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('No \u0394E values', cv.w / 2, cv.h / 2);
+    return;
+  }
+  var maxAbs = Math.max(0.1, Math.max.apply(null, pts.map(function (p) { return Math.abs(p.de); })) * 1.3);
+  var Y = function (v) { return gy + gh / 2 - (v / maxAbs) * (gh / 2); };
+
+  ctx.font = '10px sans-serif';
+  for (var i = -2; i <= 2; i++) {
+    var v = maxAbs * i / 2, py = Y(v);
+    ctx.strokeStyle = i === 0 ? '#334155' : PAL.grid;
+    ctx.lineWidth = i === 0 ? 1.5 : 1;
+    ctx.beginPath(); ctx.moveTo(gx, py); ctx.lineTo(gx + gw, py); ctx.stroke();
+    ctx.fillStyle = PAL.axis; ctx.textAlign = 'right';
+    ctx.fillText(v.toFixed(2), gx - 5, py + 3.2);
+  }
+  ctx.save(); ctx.translate(11, gy + gh / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = PAL.dark; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('\u0394E = E_obs \u2212 E_Bliss', 0, 0); ctx.restore();
+
+  var slot = gw / pts.length, bw = Math.min(slot * 0.56, 44);
+  pts.forEach(function (p, i) {
+    var cx = gx + slot * (i + 0.5);
+    ctx.fillStyle = p.de > 0.05 ? '#15803d' : p.de < -0.05 ? '#b91c1c' : '#94a3b8';
+    var y0 = Y(0), y1 = Y(p.de);
+    ctx.fillRect(cx - bw / 2, Math.min(y0, y1), bw, Math.abs(y1 - y0));
+    ctx.fillStyle = PAL.dark; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(p.de.toFixed(2), cx, p.de >= 0 ? y1 - 4 : y1 + 10);
+    ctx.fillStyle = PAL.axis; ctx.font = '9px sans-serif';
+    ctx.fillText(String(p.conc), cx, gy + gh + 14);
+  });
+  ctx.fillStyle = PAL.dark; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('[Drug A] \u00B5M', gx + gw / 2, gy + gh + 27);
+  ctx.fillStyle = PAL.axis; ctx.font = '9px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('above zero = more effect than Bliss predicts (synergy)', gx + 2, 13);
+}
+
+/* =====================================================================
+   7. EXAMPLE DATA, IMPORT, EXPORT
+   ===================================================================== */
+/* ---------------------------------------------------------------------
+   The example readings are generated from an exact four-parameter curve,
+   not sketched by hand, so the fitted values are known in advance and the
+   tool can be checked against them:
+
+     Drug A alone : % viability = 8 + 92 / (1 + (c / 1.0)^1.5)
+     Drug B fixed : 30% suppression, so viability x 0.70  (E_B = 0.30)
+     Combination  : V_A(3c) x 0.70  -- a three-fold potency shift BEYOND
+                    what Bliss predicts, i.e. genuine synergy
+
+   Control endpoint 1.204, T0 0.250, with fixed +0%, +1.2%, -1.0% offsets
+   standing in for replicate scatter. Expected results: Drug A midpoint
+   IC50 = 1.00 uM, Hill = 1.50, Emax = 8%; and because Bliss only rescales
+   the curve vertically, the Bliss and Drug A midpoints coincide while
+   their ABSOLUTE IC50 values differ.
+   --------------------------------------------------------------------- */
+function loadExample() {
+  state.concs = [0, 0.01, 0.1, 1, 10, 100];
+
+  var ctrl = newGroup('Vehicle control', 'ctrl', 3, 'fixed');
+  ctrl.t0 = [0.250, 0.253, 0.248];
+  ctrl.vals[0] = [1.204, 1.218, 1.192];
+
+  var A = newGroup('Drug A alone', 'a', 3, 'series');
+  A.t0 = [0.250, 0.253, 0.248];
+  A.vals = [
+    [1.204, 1.218, 1.192],
+    [1.203, 1.217, 1.191],
+    [1.170, 1.184, 1.158],
+    [0.650, 0.658, 0.644],
+    [0.130, 0.132, 0.129],
+    [0.097, 0.099, 0.096]
+  ];
+
+  var B = newGroup('Drug B alone (fixed dose)', 'b', 3, 'fixed');
+  B.t0 = [0.250, 0.253, 0.248];
+  B.vals[0] = [0.843, 0.853, 0.834];
+
+  var AB = newGroup('Drug A + Drug B (fixed dose)', 'ab', 3, 'series');
+  AB.t0 = [0.250, 0.253, 0.248];
+  AB.vals = [
+    [0.843, 0.853, 0.834],
+    [0.839, 0.849, 0.830],
+    [0.733, 0.742, 0.726],
+    [0.193, 0.195, 0.191],
+    [0.072, 0.073, 0.071],
+    [0.068, 0.068, 0.067]
+  ];
+
+  state.groups = [ctrl, A, B, AB];
+  syncRows();
+  buildGrid();
+  recompute();
+}
+
+function toCSV() {
+  var lines = [];
+  lines.push(['# SRB Assay Analyser raw data'].join(''));
+  lines.push(['# endpoint', el('endpoint-label').value].join(','));
+  var hdr1 = ['group'], hdr2 = ['role'], hdr3 = ['concentration'];
+  state.groups.forEach(function (g) {
+    g.reps.forEach(function (r) { hdr1.push(csvq(g.name)); hdr2.push(g.role); hdr3.push(csvq(r)); });
+  });
+  lines.push(hdr1.join(',')); lines.push(hdr2.join(',')); lines.push(hdr3.join(','));
+  var t0 = ['T0'];
+  state.groups.forEach(function (g) { g.reps.forEach(function (_, ri) { t0.push(g.t0[ri]); }); });
+  lines.push(t0.join(','));
+  state.concs.forEach(function (c, ci) {
+    var row = [c];
+    state.groups.forEach(function (g) {
+      g.reps.forEach(function (_, ri) {
+        row.push(g.type === 'fixed' && ci > 0 ? '' : g.vals[ci][ri]);
+      });
+    });
+    lines.push(row.join(','));
+  });
+  return lines.join('\n');
+}
+function csvq(s) { return /[",\n]/.test(s) ? '"' + String(s).replace(/"/g, '""') + '"' : s; }
+
+function metricsCSV() {
+  var rows = [['metric', state.metric], [], ['condition', 'concentration', 'mean_response', 'sem', 'n']];
+  ['a', 'ab'].forEach(function (role) {
+    var s = seriesFor(role);
+    if (!s) return;
+    for (var ci = 0; ci < s.concs.length; ci++) {
+      var st = colStats(s.resp, ci);
+      rows.push([s.group.name, s.concs[ci], isFinite(st.mean) ? st.mean.toFixed(4) : '',
+                 isFinite(st.sem) ? st.sem.toFixed(4) : '', st.n]);
+    }
+  });
+  if (lastCombo) {
+    rows.push([]);
+    rows.push(['condition', 'absolute_ic50', 'midpoint_ic50', 'hill', 'replicate_absolute_ic50s']);
+    [['Drug A alone', lastCombo.fitA, lastCombo.absA, lastCombo.repA],
+     ['Bliss predicted', lastCombo.fitBl, lastCombo.absBl, lastCombo.repBl],
+     ['Observed combo', lastCombo.fitAB, lastCombo.absAB, lastCombo.repAB]].forEach(function (r) {
+      rows.push([r[0], fmtCsv(r[2]), r[1] ? r[1].ic50.toFixed(5) : '', r[1] ? r[1].hill.toFixed(3) : '',
+                 csvq(r[3].map(function (v) { return v.toFixed(5); }).join(' | '))]);
+    });
+    rows.push([]);
+    rows.push(['combination_index', isFinite(lastCombo.ci) ? lastCombo.ci.toFixed(4) : '', ciVerdict(lastCombo.ci)]);
+    if (lastCombo.tt) {
+      rows.push(['t_test', lastCombo.tt.test, 't=' + lastCombo.tt.t.toFixed(4),
+                 'df=' + lastCombo.tt.df.toFixed(3), 'p=' + lastCombo.tt.p.toFixed(6)]);
+    }
+    rows.push([]);
+    rows.push(['concentration', 'E_A', 'E_Bliss', 'E_observed', 'delta_E']);
+    lastCombo.excess.forEach(function (e) {
+      rows.push([e.conc, fmtCsv(e.ea), fmtCsv(e.ebliss), fmtCsv(e.eobs), fmtCsv(e.de)]);
+    });
+  }
+  return rows.map(function (r) { return r.join(','); }).join('\n');
+}
+function fmtCsv(v) { return isFinite(v) ? v.toFixed(5) : ''; }
+
+function download(name, text, mime) {
+  var blob = new Blob([text], { type: mime || 'text/csv;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+function downloadCanvas(id, name) {
+  var c = el(id);
+  var a = document.createElement('a');
+  a.href = c.toDataURL('image/png');
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+}
+
+function parseCSV(text) {
+  var lines = text.split(/\r?\n/).filter(function (l) { return l.trim() !== '' && l[0] !== '#'; });
+  if (lines.length < 4) throw new Error('file has too few rows');
+  var delim = lines[0].indexOf('\t') >= 0 ? '\t' : ',';
+  var rows = lines.map(function (l) { return splitLine(l, delim); });
+  var hdr1 = rows[0], hdr2 = rows[1], hdr3 = rows[2];
+  if (String(hdr1[0]).toLowerCase() !== 'group') throw new Error('first cell must be "group"');
+
+  var groups = [], cur = null;
+  for (var i = 1; i < hdr1.length; i++) {
+    var gname = hdr1[i], role = (hdr2[i] || 'none').trim(), rep = hdr3[i] || ('Rep ' + i);
+    if (!cur || cur.name !== gname || cur.role !== role) {
+      cur = { name: gname, role: role, reps: [], cols: [] };
+      groups.push(cur);
+    }
+    cur.reps.push(rep); cur.cols.push(i);
+  }
+  var t0row = rows[3];
+  var dataRows = rows.slice(4);
+
+  state.concs = dataRows.map(function (r) { var v = parseFloat(r[0]); return isFinite(v) ? v : 0; });
+  state.groups = groups.map(function (g) {
+    var ng = newGroup(g.name, ROLES.some(function (r) { return r[0] === g.role; }) ? g.role : 'none', g.reps.length,
+                      (g.role === 'ctrl' || g.role === 'b') ? 'fixed' : 'series');
+    ng.reps = g.reps.slice();
+    ng.t0 = g.cols.map(function (c) { var v = parseFloat(t0row[c]); return isFinite(v) ? v : ''; });
+    ng.vals = dataRows.map(function (r) {
+      return g.cols.map(function (c) { var v = parseFloat(r[c]); return isFinite(v) ? v : ''; });
+    });
+    return ng;
+  });
+  syncRows(); buildGrid(); recompute();
+}
+function splitLine(line, delim) {
+  var out = [], cur = '', q = false;
+  for (var i = 0; i < line.length; i++) {
+    var ch = line[i];
+    if (q) {
+      if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+      else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === delim) { out.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  out.push(cur);
+  return out.map(function (s) { return s.trim(); });
+}
+
+/* =====================================================================
+   8. WIRING
+   ===================================================================== */
+function setMode(m) {
+  state.mode = m;
+  el('mode-single').classList.toggle('active', m === 'single');
+  el('mode-combo').classList.toggle('active', m === 'combo');
+  el('mode-single').setAttribute('aria-pressed', String(m === 'single'));
+  el('mode-combo').setAttribute('aria-pressed', String(m === 'combo'));
+  el('panel-single').classList.toggle('hidden', m !== 'single');
+  el('panel-combo').classList.toggle('hidden', m !== 'combo');
+  recompute();
+}
+function setMetric(m) {
+  state.metric = m;
+  el('met-via').classList.toggle('active', m === 'viability');
+  el('met-gr').classList.toggle('active', m === 'gr');
+  el('met-via').setAttribute('aria-pressed', String(m === 'viability'));
+  el('met-gr').setAttribute('aria-pressed', String(m === 'gr'));
+  recompute();
+}
+
+el('mode-single').onclick = function () { setMode('single'); };
+el('mode-combo').onclick = function () { setMode('combo'); };
+el('met-via').onclick = function () { setMetric('viability'); };
+el('met-gr').onclick = function () { setMetric('gr'); };
+
+el('eb-auto').onclick = function () {
+  state.ebMode = 'auto';
+  el('eb-auto').classList.add('active'); el('eb-manual').classList.remove('active');
+  el('eb-auto').setAttribute('aria-pressed', 'true'); el('eb-manual').setAttribute('aria-pressed', 'false');
+  el('eb-value').disabled = true;
+  recompute();
+};
+el('eb-manual').onclick = function () {
+  state.ebMode = 'manual';
+  el('eb-manual').classList.add('active'); el('eb-auto').classList.remove('active');
+  el('eb-manual').setAttribute('aria-pressed', 'true'); el('eb-auto').setAttribute('aria-pressed', 'false');
+  el('eb-value').disabled = false;
+  recompute();
+};
+el('eb-value').oninput = function () {
+  var v = parseFloat(el('eb-value').value);
+  if (isFinite(v)) { state.ebManual = Math.max(0, Math.min(0.99, v)); recompute(); }
+};
+el('tt-welch').onclick = function () {
+  state.ttest = 'welch';
+  el('tt-welch').classList.add('active'); el('tt-paired').classList.remove('active');
+  el('tt-welch').setAttribute('aria-pressed', 'true'); el('tt-paired').setAttribute('aria-pressed', 'false');
+  recompute();
+};
+el('tt-paired').onclick = function () {
+  state.ttest = 'paired';
+  el('tt-paired').classList.add('active'); el('tt-welch').classList.remove('active');
+  el('tt-paired').setAttribute('aria-pressed', 'true'); el('tt-welch').setAttribute('aria-pressed', 'false');
+  recompute();
+};
+
+el('btn-example').onclick = loadExample;
+el('btn-clear').onclick = function () { blankState(); buildGrid(); recompute(); };
+el('btn-add-conc').onclick = function () {
+  var last = state.concs[state.concs.length - 1] || 1;
+  state.concs.push(last * 10);
+  syncRows(); buildGrid(); recompute();
+};
+el('btn-del-conc').onclick = function () {
+  if (state.concs.length > 2) { state.concs.pop(); syncRows(); buildGrid(); recompute(); }
+};
+el('btn-add-grp').onclick = function () {
+  state.groups.push(newGroup('New group', 'none', 3, 'series'));
+  syncRows(); buildGrid(); recompute();
+};
+el('btn-export-raw').onclick = function () { download('srb_raw_data.csv', toCSV()); };
+el('btn-export-metrics').onclick = function () { download('srb_metrics.csv', metricsCSV()); };
+el('btn-import').onclick = function () { el('file-input').click(); };
+el('file-input').onchange = function (e) {
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  var fr = new FileReader();
+  fr.onload = function () {
+    try { parseCSV(String(fr.result)); }
+    catch (err) {
+      var gs = el('grid-status');
+      gs.className = 'status-line status-bad';
+      gs.innerHTML = '<strong>Import failed</strong>' + escapeHtml(err.message) +
+        '. Export a CSV first to see the expected layout.';
+    }
+  };
+  fr.readAsText(f);
+  e.target.value = '';
+};
+el('png-single').onclick = function () { downloadCanvas('cv-single', 'dose_response.png'); };
+el('png-overlay').onclick = function () { downloadCanvas('cv-overlay', 'combination_overlay.png'); };
+el('png-bars').onclick = function () { downloadCanvas('cv-bars', 'ic50_comparison.png'); };
+el('png-excess').onclick = function () { downloadCanvas('cv-excess', 'bliss_excess.png'); };
+el('endpoint-label').oninput = function () { recompute(); };
+
+var rsz = null;
+window.addEventListener('resize', function () {
+  clearTimeout(rsz);
+  rsz = setTimeout(recompute, 150);
+});
+
+blankState();
+buildGrid();
+loadExample();
+</script>
+
+</body>
+</html>
