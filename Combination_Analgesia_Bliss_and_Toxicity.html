@@ -55,7 +55,7 @@
     background: linear-gradient(135deg, #0f172a 0%, var(--accent-dark) 100%);
     color: #f8fafc;
     text-align: center;
-    padding: 0.55rem 1.5rem 0.5rem;
+    padding: 0.33rem 1.5rem 0.3rem;
   }
   header.page-head h1 {
     margin: 0;
@@ -70,15 +70,15 @@
     line-height: 1.35;
   }
 
-  main { max-width: 1240px; margin: 0 auto; padding: 0.4rem 1.1rem 1.5rem; }
+  main { max-width: 1240px; margin: 0 auto; padding: 0.24rem 1.1rem 0.9rem; }
 
   .card {
     background: var(--card-bg);
     border: 1px solid var(--border);
     border-radius: 10px;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-    padding: 0.7rem 0.9rem;
-    margin-bottom: 0.9rem;
+    padding: 0.42rem 0.9rem;
+    margin-bottom: 0.54rem;
   }
 
   /* ---- Static labels: plain text, never button-like ---- */
@@ -94,7 +94,7 @@
     padding: 0;
     margin-bottom: 0.1rem;
   }
-  .card h2 { margin: 0 0 0.45rem; font-size: 1rem; }
+  .card h2 { margin: 0 0 0.27rem; font-size: 1rem; }
   /* The page <h1> already names the simulator; this heading is kept for
      document structure and screen readers without costing vertical space. */
   .sr-only {
@@ -108,8 +108,8 @@
     background: #eef2ff;
     border: 1px solid #c7d2fe;
     border-radius: 8px;
-    padding: 0.4rem 0.6rem;
-    margin-bottom: 0.55rem;
+    padding: 0.24rem 0.6rem;
+    margin-bottom: 0.33rem;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 0.1rem 1rem;
@@ -141,7 +141,7 @@
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--text-muted);
-    margin: 0.4rem 0 0.22rem;
+    margin: 0.24rem 0 0.13rem;
   }
   .field-label:first-child { margin-top: 0; }
 
@@ -270,7 +270,7 @@
     grid-template-columns: 0.95fr 1.25fr 0.78fr 1.02fr;
     gap: 0.85rem;
     align-items: start;
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.36rem;
   }
 
   /* Visual grid: staircase ~55%, threshold meters ~45% */
@@ -288,10 +288,10 @@
   .equation-box {
     background: #f1f5f9;
     border-radius: 7px;
-    padding: 0.35rem 0.55rem;
+    padding: 0.21rem 0.55rem;
     font-size: 0.71rem;
     line-height: 1.3;
-    margin: 0.4rem 0 0;
+    margin: 0.24rem 0 0;
   }
   .equation-box .eq-line { display: block; font-variant-numeric: tabular-nums; }
   .equation-box .eq-line:empty { display: none; }
@@ -299,13 +299,13 @@
   .eq-bad { color: var(--danger); font-weight: 700; }
 
   /* ---- Readouts: flat, square, never button-like ---- */
-  .outcomes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; margin-bottom: 0.45rem; }
+  .outcomes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; margin-bottom: 0.27rem; }
   .outcome {
     background: #f1f5f9;
     border: none;
     border-top: 3px solid #cbd5e1;
     border-radius: 0;
-    padding: 0.3rem 0.45rem;
+    padding: 0.18rem 0.45rem;
   }
   .outcome-name {
     display: block;
@@ -317,13 +317,13 @@
 
   .panel-title {
     font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.3rem;
+    letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.18rem;
   }
 
   canvas { width: 100%; display: block; }
 
   /* ---- Threshold meters ---- */
-  .meter-block { margin-bottom: 0.55rem; }
+  .meter-block { margin-bottom: 0.33rem; }
   .meter-head {
     display: flex; justify-content: space-between; align-items: baseline;
     gap: 0.5rem;
@@ -366,7 +366,7 @@
   .status-line {
     border-left: 5px solid currentColor;
     border-radius: 0 4px 4px 0;
-    padding: 0.45rem 0.65rem;
+    padding: 0.27rem 0.65rem;
     margin: 0;
     font-size: 0.78rem;
     line-height: 1.4;
@@ -376,7 +376,7 @@
   .status-warn { color: var(--warn); background: #fffbeb; }
   .status-bad  { color: var(--danger); background: #fef2f2; }
 
-  .notes { margin-top: 1.5rem; }
+  .notes { margin-top: 0.9rem; }
   .notes summary {
     cursor: pointer;
     font-weight: 700;
@@ -398,16 +398,16 @@
     border: 1.5px solid var(--accent);
     border-top: none;
     border-radius: 0 0 8px 8px;
-    padding: 1rem 1.15rem;
+    padding: 0.6rem 1.15rem;
     font-size: 0.93rem;
     background: #fbfbff;
   }
   .notes-body p { margin: 0 0 0.7rem; }
   .notes-body p:last-child { margin-bottom: 0; }
 
-  .question { border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 1.2rem; }
+  .question { border-top: 1px solid var(--border); padding-top: 0.72rem; margin-top: 0.72rem; }
   .question:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
-  .q-text { font-weight: 600; margin-bottom: 0.7rem; }
+  .q-text { font-weight: 600; margin-bottom: 0.42rem; }
   .option {
     display: block; width: 100%; text-align: left;
     font: inherit; font-size: 0.95rem; cursor: pointer;
@@ -428,7 +428,7 @@
   .explain.show { display: block; }
 
   footer.sim-footer {
-    text-align: center; padding: 1.75rem 1.5rem;
+    text-align: center; padding: 1.05rem 1.5rem;
     font-size: 0.8rem; color: #64748b;
     border-top: 1px solid var(--border); background: #f1f5f9;
   }
@@ -477,7 +477,7 @@
       <input type="range" id="slider-base" min="1" max="10" step="0.5" value="6"
              aria-label="Baseline pain on the 1 to 10 numerical rating scale">
       <div class="scale-ends"><span>1 = minimal</span><span>10 = worst</span></div>
-      <div class="preset-row" id="preset-row" style="margin-top:0.35rem"></div>
+      <div class="preset-row" id="preset-row" style="margin-top:0.21rem"></div>
     </div>
 
     <div>
@@ -493,7 +493,7 @@
     <div>
       <span class="field-label">One-click clinical scenarios</span>
       <div class="scenario-row" id="scenario-row"></div>
-      <div style="margin-top:0.4rem">
+      <div style="margin-top:0.24rem">
         <button class="clear-btn" type="button" id="clear-btn">Clear all agents</button>
       </div>
     </div>
