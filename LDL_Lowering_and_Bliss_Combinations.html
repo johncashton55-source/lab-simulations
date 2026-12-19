@@ -615,6 +615,192 @@
       outline-offset: -3px;
     }
 
+    /* ---------- Patient risk profile & guideline target ---------- */
+    .risk-panel {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fcfcfd;
+      padding: 0.6rem 0.7rem 0.65rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .risk-head {
+      margin-bottom: 0.5rem;
+    }
+
+    .risk-title {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-main);
+    }
+
+    /* Live status readout, not a control: a full-width bar, flat, with no
+       border, shadow or hover state that would invite a click. */
+    .risk-badge {
+      display: block;
+      margin-top: 0.3rem;
+      text-align: center;
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.2rem 0.45rem;
+      border-radius: 4px;
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    .risk-badge.ok {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .risk-panel .control-label {
+      font-size: 0.78rem;
+      margin-bottom: 0.3rem;
+    }
+
+    /* The secondary-prevention label is the longer of the two, so it gets the
+       wider track and both stay on one line. */
+    .risk-panel .seg {
+      grid-template-columns: 0.82fr 1.18fr;
+    }
+
+    .risk-panel .seg button {
+      font-size: 0.73rem;
+      padding: 0.4rem 0.3rem;
+      line-height: 1.25;
+    }
+
+    .rf-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem;
+    }
+
+    /* Clickable: border, shadow, hover lift and a selection dot. */
+    .rf-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text-main);
+      padding: 0.34rem 0.45rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+      transition: background 0.15s ease, border-color 0.15s ease,
+                  transform 0.08s ease, box-shadow 0.15s ease;
+    }
+
+    .rf-btn::before {
+      content: "";
+      flex: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid #94a3b8;
+      background: #fff;
+    }
+
+    .rf-btn:hover {
+      background: #fff7ed;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 6px rgba(15, 23, 42, 0.16);
+    }
+
+    .rf-btn:active {
+      transform: translateY(1px);
+    }
+
+    .rf-btn[aria-pressed="true"] {
+      background: var(--accent-light);
+      border-color: var(--accent);
+    }
+
+    .rf-btn[aria-pressed="true"]::before {
+      border-color: var(--accent);
+      background: var(--accent);
+      box-shadow: inset 0 0 0 2px #fff;
+    }
+
+    .rf-btn:focus-visible {
+      outline: 3px solid #fb923c;
+      outline-offset: 2px;
+    }
+
+    .rf-txt {
+      min-width: 0;
+    }
+
+    .rf-name {
+      display: block;
+      font-size: 0.71rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .rf-state {
+      display: block;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .rf-btn[aria-pressed="true"] .rf-state {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Derived readouts: flat, never button-like. */
+    .risk-readout {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.3rem;
+      margin-top: 0.5rem;
+      padding-top: 0.45rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .rr-cell {
+      text-align: center;
+    }
+
+    .rr-lab {
+      display: block;
+      font-size: 0.61rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .rr-val {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .rr-val.tier-low { color: var(--success); }
+    .rr-val.tier-high { color: #b45309; }
+    .rr-val.tier-vhigh { color: var(--danger); }
+
+    .risk-status {
+      margin: 0.45rem 0 0;
+      font-size: 0.72rem;
+      line-height: 1.35;
+      color: var(--text-muted);
+    }
+
     .stack-list {
       list-style: none;
       padding: 0 !important;
@@ -919,6 +1105,28 @@
       }
       .metrics-bar {
         grid-template-columns: repeat(2, 1fr);
+      }
+      /* Single column: the paired toggles and the segmented prevention
+         control are both too wide to split at this size. */
+      .rf-grid,
+      .risk-panel .seg {
+        grid-template-columns: 1fr;
+      }
+      .risk-panel .seg button + button {
+        border-left: 0;
+        border-top: 1px solid #cbd5e1;
+      }
+      .risk-readout {
+        grid-template-columns: 1fr;
+        gap: 0.2rem;
+        text-align: left;
+      }
+      .rr-cell {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem;
+        text-align: left;
       }
     }
   </style>
@@ -1260,12 +1468,37 @@
         </div>
       </div>
 
-      <div class="control-group">
-        <span class="control-label"><span>Baseline 10-year CVD risk</span><span class="val" id="riskVal">15%</span></span>
-        <div class="seg" role="group" aria-label="Baseline cardiovascular risk">
-          <button type="button" data-risk="0.15" aria-pressed="true">Primary prevention (15%)</button>
-          <button type="button" data-risk="0.45" aria-pressed="false">Secondary prevention (45%)</button>
+      <div class="risk-panel">
+        <div class="risk-head">
+          <span class="risk-title">Patient Risk Profile &amp; Guideline LDL-C Target Check</span>
+          <span class="risk-badge" id="riskBadge" role="status">Above target</span>
         </div>
+
+        <span class="control-label"><span>Prevention setting</span></span>
+        <div class="seg" role="group" aria-label="Prevention setting">
+          <button type="button" data-prev="primary" aria-pressed="true">Primary prevention</button>
+          <button type="button" data-prev="secondary" aria-pressed="false" title="Secondary prevention: prior myocardial infarction, stroke or peripheral arterial disease">Secondary &mdash; prior MI / stroke / PAD</button>
+        </div>
+
+        <span class="control-label" style="margin-top:0.5rem"><span>Risk factors</span><span class="val" id="rfCount">0 of 4</span></span>
+        <div class="rf-grid" id="rfGrid" role="group" aria-label="Cardiovascular risk factors"></div>
+
+        <div class="risk-readout">
+          <div class="rr-cell">
+            <span class="rr-lab">10-year CVD risk</span>
+            <span class="rr-val" id="rrRisk">5%</span>
+          </div>
+          <div class="rr-cell">
+            <span class="rr-lab">Risk tier</span>
+            <span class="rr-val" id="rrTier">Low / moderate</span>
+          </div>
+          <div class="rr-cell">
+            <span class="rr-lab">Target LDL-C</span>
+            <span class="rr-val" id="rrTarget">&lt; 3.0</span>
+          </div>
+        </div>
+
+        <p class="risk-status" id="riskStatus"></p>
       </div>
 
       <span class="control-label"><span>The 4-drug stack</span><span class="val" id="stackCount">0 of 4</span></span>
@@ -1409,6 +1642,7 @@ const BLUE = '#2563eb';
 const GREY = '#64748b';
 const DANGER = '#dc2626';
 const DARK = '#0f172a';
+const SUCCESS = '#15803d';
 
 const predictRR = d => Math.pow(RR_PER_MMOL, d);
 
@@ -1672,18 +1906,66 @@ const AGENTS = [
   { short: 'Ezetimibe', name: 'Ezetimibe', mech: 'Intestinal NPC1L1 blocker', e: 0.20 }
 ];
 
+/* -------------------------------------------------------------------------
+   Patient risk profile.
+
+   Theoretical teaching parameters, not a validated risk equation: a baseline
+   10-year CVD risk is multiplied by a hazard-like factor for each risk factor
+   switched on, then capped at 60% so that stacking all four cannot produce an
+   impossible number. Tier thresholds and LDL-C goals follow the structure of
+   ESC/EAS and NZ cardiovascular risk guidance.
+   ------------------------------------------------------------------------- */
+const RISK_FACTORS = [
+  { id: 'smoke',   name: 'Smoking',                        off: 'Non-smoker', on: 'Current smoker', hr: 1.8 },
+  { id: 'fhx',     name: 'Premature family history',       off: 'Absent',     on: 'Present',        hr: 1.5 },
+  { id: 'adipose', name: 'Metabolic / central adiposity',  off: 'Absent',     on: 'Present',        hr: 1.3 },
+  { id: 'dmhtn',   name: 'Type 2 diabetes / hypertension', off: 'Absent',     on: 'Present',        hr: 1.9 }
+];
+const BASE_RISK = { primary: 0.05, secondary: 0.30 };
+const RISK_CAP = 0.60;
+const TIERS = {
+  low:   { key: 'low',   label: 'Low / moderate',      target: 3.0, cls: 'tier-low' },
+  high:  { key: 'high',  label: 'High',                target: 1.8, cls: 'tier-high' },
+  vhigh: { key: 'vhigh', label: 'Very high',           target: 1.4, cls: 'tier-vhigh' }
+};
+/* ESC/EAS treat untreated LDL-C above this as high risk in its own right,
+   which is why the tier can change when the baseline slider moves. */
+const SEVERE_LDL = 4.9;
+
 const sim = {
   base: 6.0,
-  risk: 0.15,
+  prevention: 'primary',
+  rf: { smoke: false, fhx: false, adipose: false, dmhtn: false },
+  risk: BASE_RISK.primary,
+  target: TIERS.high.target,
   on: [false, false, false, false],
   pinned: null
 };
 
+function computeRisk() {
+  let r = BASE_RISK[sim.prevention];
+  RISK_FACTORS.forEach(f => { if (sim.rf[f.id]) r *= f.hr; });
+  return Math.min(r, RISK_CAP);
+}
+
+function tierFor(risk) {
+  if (sim.prevention === 'secondary') return TIERS.vhigh;
+  if (risk >= 0.20) return TIERS.vhigh;
+  if (risk >= 0.10 || sim.base >= SEVERE_LDL) return TIERS.high;
+  return TIERS.low;
+}
+
 const els = {
   slider: document.getElementById('baseSlider'),
   baseVal: document.getElementById('baseVal'),
-  riskVal: document.getElementById('riskVal'),
-  riskBtns: document.querySelectorAll('[data-risk]'),
+  prevBtns: document.querySelectorAll('[data-prev]'),
+  rfGrid: document.getElementById('rfGrid'),
+  rfCount: document.getElementById('rfCount'),
+  rrRisk: document.getElementById('rrRisk'),
+  rrTier: document.getElementById('rrTier'),
+  rrTarget: document.getElementById('rrTarget'),
+  riskBadge: document.getElementById('riskBadge'),
+  riskStatus: document.getElementById('riskStatus'),
   presetBtns: document.querySelectorAll('[data-base]'),
   list: document.getElementById('stackList'),
   count: document.getElementById('stackCount'),
@@ -1705,6 +1987,23 @@ const els = {
   wCanvas: document.getElementById('waterfallCanvas'),
   pCanvas: document.getElementById('projCanvas')
 };
+
+// Build the risk-factor toggles
+RISK_FACTORS.forEach(f => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'rf-btn';
+  b.dataset.rf = f.id;
+  b.setAttribute('aria-pressed', 'false');
+  b.innerHTML =
+    `<span class="rf-txt"><span class="rf-name">${escapeHtml(f.name)}</span>` +
+    `<span class="rf-state" data-state>${escapeHtml(f.off)}</span></span>`;
+  b.addEventListener('click', () => {
+    sim.rf[f.id] = !sim.rf[f.id];
+    updateSim();
+  });
+  els.rfGrid.appendChild(b);
+});
 
 // Build the stack list
 AGENTS.forEach((a, i) => {
@@ -1748,14 +2047,52 @@ function riskFrom(delta, baseRisk) {
 
 function updateSim() {
   const r = compute(sim.base, sim.on);
+
+  // Risk profile drives both the projected event risk and the LDL-C goal, so
+  // it has to be recomputed before anything downstream reads sim.risk.
+  sim.risk = computeRisk();
+  const tier = tierFor(sim.risk);
+  sim.target = tier.target;
+
   const risk = riskFrom(r.delta, sim.risk);
   const nOn = sim.on.filter(Boolean).length;
 
   // Controls readouts
   els.baseVal.textContent = `${sim.base.toFixed(1)} mmol/L (${Math.round(sim.base * MGDL_PER_MMOL)} mg/dL)`;
   els.presetBtns.forEach(b => b.setAttribute('aria-pressed', String(Math.abs(parseFloat(b.dataset.base) - sim.base) < 0.05)));
-  els.riskVal.textContent = `${Math.round(sim.risk * 100)}%`;
   els.count.textContent = `${nOn} of 4`;
+
+  // Risk panel
+  const nRf = RISK_FACTORS.filter(f => sim.rf[f.id]).length;
+  els.prevBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.prev === sim.prevention)));
+  els.rfGrid.querySelectorAll('.rf-btn').forEach(b => {
+    const f = RISK_FACTORS.find(x => x.id === b.dataset.rf);
+    const on = !!sim.rf[f.id];
+    b.setAttribute('aria-pressed', String(on));
+    b.querySelector('[data-state]').textContent = on ? f.on : f.off;
+  });
+  els.rfCount.textContent = `${nRf} of 4`;
+  // One decimal: the tier thresholds sit at 10% and 20%, so rounding 9.5% to
+  // "10%" would contradict the "low / moderate" tier shown beside it.
+  els.rrRisk.textContent = `${(sim.risk * 100).toFixed(1)}%${sim.risk >= RISK_CAP ? ' (cap)' : ''}`;
+  els.rrTier.textContent = tier.label;
+  els.rrTier.className = `rr-val ${tier.cls}`;
+  els.rrTarget.textContent = `< ${tier.target.toFixed(1)}`;
+  els.rrTarget.className = `rr-val ${tier.cls}`;
+
+  const atTarget = r.final < tier.target;
+  els.riskBadge.textContent = atTarget ? 'Target achieved' : 'Above target — add next agent';
+  els.riskBadge.className = `risk-badge${atTarget ? ' ok' : ''}`;
+  if (atTarget) {
+    els.riskStatus.textContent = nOn === 0
+      ? `Baseline LDL-C is already below the ${tier.target.toFixed(1)} mmol/L goal for this profile — no agent needed in this model.`
+      : `${r.final.toFixed(2)} mmol/L on ${nOn} agent${nOn === 1 ? '' : 's'}, below the ${tier.target.toFixed(1)} mmol/L goal for this profile.`;
+  } else {
+    const gap = r.final - tier.target;
+    els.riskStatus.textContent = nOn === 4
+      ? `${r.final.toFixed(2)} mmol/L is still ${gap.toFixed(2)} mmol/L above the ${tier.target.toFixed(1)} mmol/L goal with all four agents on — the goal is out of reach from this baseline.`
+      : `${r.final.toFixed(2)} mmol/L is ${gap.toFixed(2)} mmol/L above the ${tier.target.toFixed(1)} mmol/L goal. Add the next agent.`;
+  }
   els.list.querySelectorAll('.stack-item').forEach((li, i) => {
     li.classList.toggle('on', sim.on[i]);
     li.querySelector('input').checked = sim.on[i];
@@ -1780,7 +2117,9 @@ function updateSim() {
   // Header
   const lastOn = sim.on.lastIndexOf(true);
   els.simTitle.textContent = nOn === 0 ? 'Bliss Stack: Baseline Only' : `Bliss Stack: ${nOn}-Drug Combination (${(r.eTotal * 100).toFixed(1)}% reduction)`;
-  els.simSub.textContent = sim.risk > 0.3 ? 'Secondary prevention' : 'Primary prevention';
+  els.simSub.textContent =
+    `${sim.prevention === 'secondary' ? 'Secondary' : 'Primary'} prevention · ` +
+    `${tier.label.toLowerCase()} risk · target < ${tier.target.toFixed(1)} mmol/L`;
 
   // Metrics
   els.mFinal.textContent = r.final.toFixed(2);
@@ -1799,7 +2138,7 @@ function updateSim() {
     for (let i = 1; i < r.levels.length; i++) if (sim.on[i - 1]) drops.push(`${AGENTS[i - 1].short} −${(r.levels[i - 1] - r.levels[i]).toFixed(2)}`);
     let txt = `Absolute mmol/L removed by each agent: ${drops.join(', ')}.`;
     if (r.delta > 3) txt += ' ΔLDL-C now exceeds 3 mmol/L, beyond the range covered by trial data, so the RR is an extrapolation.';
-    else if (lastOn >= 0 && r.final < 1.4) txt += ' Final LDL-C is below 1.4 mmol/L, the guideline goal for very-high-risk patients.';
+    else if (lastOn >= 0 && r.final < tier.target) txt += ` Final LDL-C is below ${tier.target.toFixed(1)} mmol/L, the guideline goal for this risk profile.`;
     els.insight.textContent = txt;
   }
 
@@ -1859,17 +2198,21 @@ function drawWaterfall(r) {
   const barW = Math.min(slotW * 0.58, 46);
   const cx = i => gx + slotW * (i + 0.5);
 
-  // ESC very-high-risk goal
-  ctx.strokeStyle = '#94a3b8';
-  ctx.setLineDash([3, 3]);
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(gx, Y(1.4)); ctx.lineTo(gx + gw, Y(1.4)); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = GREY;
-  ctx.font = '9.5px sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText('1.4', gx + gw + 4, Y(1.4) - 1);
-  ctx.fillText('goal', gx + gw + 4, Y(1.4) + 10);
+  // Guideline LDL-C target for the current patient risk profile.
+  // Dashed green, drawn before the bars so the bars read on top of it.
+  const tgt = sim.target;
+  if (tgt > 0 && tgt < yMax) {
+    ctx.strokeStyle = SUCCESS;
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(gx, Y(tgt)); ctx.lineTo(gx + gw, Y(tgt)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = SUCCESS;
+    ctx.font = 'bold 9.5px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(tgt.toFixed(1), gx + gw + 4, Y(tgt) - 1);
+    ctx.fillText('target', gx + gw + 4, Y(tgt) + 10);
+  }
 
   // Bars
   for (let i = 0; i < n; i++) {
@@ -2005,6 +2348,7 @@ function drawWaterfall(r) {
   let lx = gx + 2;
   const ly = 14;
   const legend = [[DARK, [], 'Bliss (multiply)'], [DANGER, [6, 4], 'Naive add']];
+  if (tgt > 0 && tgt < yMax) legend.push([SUCCESS, [6, 4], `Target ${tgt.toFixed(1)}`]);
   if (sim.pinned) legend.push(['#94a3b8', [5, 4], 'Pinned']);
   legend.forEach(([col, dash, lab]) => {
     ctx.strokeStyle = col;
@@ -2140,9 +2484,8 @@ els.presetBtns.forEach(b => b.addEventListener('click', () => {
   updateSim();
 }));
 
-els.riskBtns.forEach(b => b.addEventListener('click', () => {
-  sim.risk = parseFloat(b.dataset.risk);
-  els.riskBtns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+els.prevBtns.forEach(b => b.addEventListener('click', () => {
+  sim.prevention = b.dataset.prev;
   updateSim();
 }));
 
