@@ -66,6 +66,7 @@ const groups=[
  ['Pharmacokinetics', /pharmacokinetic|(?:^|\W)pk(?:\W|$)|clearance|drug distribution|volume of distribution|distribution phase|redistribution|(?:^|\W)vd(?:\W|$)|where does the drug go|steady state|maintenance|loading dose|ion trap|ionis|henderson|hasselbalch|renal excretion|routes? of administration|bioavailability|first pass|elimination|half life|absorption|(?:^|\W)css(?:\W|$)/i],
  ['Receptor pharmacology', /receptor occupancy|competitive antagon|ligand binding|dose response|concentration response|receptor binding/i],
  ['Pharmacodynamics / Autonomic Pharmacology', /adrenoceptor subtypes|adrenoceptor.*tissue distribution/i],
+ ['Autonomic & Immunopharmacology', /histamine|antihistamine|anaphylaxis|mast cell|immunopharmacolog/i],
  ['Organ bath and autonomic pharmacology', /organ bath|tissue bath|serial dilution|adrenoceptor|adrenergic|adrenaline|noradrenaline|anaphylaxis|autonomic|sympathetic|parasympathetic|cholinergic/i],
  ['Cardiovascular pharmacology', /heart|arrhythmia|cardiac|cardiovascular|ecg|atrial fibrillation|antiplatelet|low dose aspirin|nitroglycerin|(?:^|\W)gtn(?:\W|$)|(?:^|\W)ldl|lipid|lipoprotein|cholesterol|statin|atheroscler|pcsk9/i],
  ['Analgesia & Pain Pharmacology', /combination analgesia|multimodal analges|bliss and toxicity/i],
@@ -93,7 +94,8 @@ const aliases={
  'srb and gr two cell lines':'SRB and GR Across Two Cell Lines',
  'organ bath simulation':'Virtual Organ Bath: Mystery Pharmacology Assay',
  'nsaid cox selectivity and adr simulation':'NSAID COX Selectivity & Adverse Effects',
- 'combination analgesia bliss and toxicity':'Multimodal Analgesia, Bliss Additivity & Therapeutic Window Thresholds'
+ 'combination analgesia bliss and toxicity':'Multimodal Analgesia, Bliss Additivity & Therapeutic Window Thresholds',
+ 'histamine antihistamines and anaphylaxis':'Histamine, Antihistamines & The Anaphylaxis Rescue Ladder'
 };
 function basename(path){return path.split('/').filter(Boolean).pop()||''}
 function cleanName(path){return basename(path).replace(/\.html?$/i,'').replace(/(?:\s*\(\d+\))+\s*$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim()}

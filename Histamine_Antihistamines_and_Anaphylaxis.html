@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Histamine, Antihistamines and the Anaphylaxis Rescue Ladder</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #475569;
+    --border: #e2e8f0;
+    --accent: #0f766e;
+    --accent-dark: #115e59;
+    --secondary: #0369a1;
+    --danger: #b91c1c;
+    --good: #15803d;
+    --warn: #b45309;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                 Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+    font-size: 16px;
+  }
+
+  .top-nav { background: #0f172a; padding: 0.4rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .return-btn {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: rgba(255, 255, 255, 0.12); color: #f8fafc;
+    text-decoration: none; font-size: 0.88rem; font-weight: 600;
+    padding: 0.45rem 0.9rem; border-radius: 6px;
+    transition: background 0.2s ease;
+  }
+  .return-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+  header.page-head {
+    background: linear-gradient(135deg, #0f172a 0%, var(--accent-dark) 100%);
+    color: #f8fafc; text-align: center;
+    padding: 0.33rem 1.5rem 0.3rem;
+  }
+  header.page-head h1 { margin: 0; font-size: 1.12rem; line-height: 1.25; }
+  header.page-head p { margin: 0 auto; max-width: 110ch; color: #cbd5e1; font-size: 0.76rem; line-height: 1.35; }
+
+  main { max-width: 1240px; margin: 0 auto; padding: 0.24rem 1.1rem 0.9rem; }
+
+  .card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 10px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    padding: 0.42rem 0.9rem; margin-bottom: 0.54rem;
+  }
+
+  /* ---- Static labels: plain text, never button-like ---- */
+  .step-tag {
+    display: block; font-size: 0.68rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.11em;
+    color: var(--text-muted); background: none; border: none;
+    padding: 0; margin-bottom: 0.1rem;
+  }
+  .card h2 { margin: 0 0 0.27rem; font-size: 1rem; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  .guide {
+    background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px;
+    padding: 0.24rem 0.6rem; margin-bottom: 0.33rem;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.1rem 1rem;
+  }
+  .guide-row { display: block; margin-bottom: 0; }
+  .guide-tag {
+    display: inline; margin-right: 0.35rem; font-size: 0.68rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent);
+    background: none; border: none; border-radius: 0; padding: 0;
+  }
+  .guide-row:nth-child(2) .guide-tag { color: var(--secondary); }
+  .guide-row:nth-child(3) .guide-tag { color: #7c2d12; }
+  .guide-row p { margin: 0; display: inline; font-size: 0.74rem; line-height: 1.3; }
+
+  .field-label {
+    display: block; font-size: 0.7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--text-muted); margin: 0.24rem 0 0.13rem;
+  }
+  .field-label:first-child { margin-top: 0; }
+
+  /* ---- Controls: one tactile language, unmistakably clickable ---- */
+  .btn-col { display: flex; flex-direction: column; gap: 0.3rem; align-items: stretch; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+
+  .pick-btn {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    font: inherit; font-size: 0.79rem; font-weight: 600; cursor: pointer;
+    border: 1.5px solid #94a3b8; border-radius: 7px;
+    background: #ffffff; color: #1e293b;
+    padding: 0.3rem 0.55rem; text-align: left;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease,
+                transform 0.08s ease, box-shadow 0.15s ease;
+  }
+  .pick-btn::before {
+    content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%;
+    border: 2px solid #94a3b8; background: #ffffff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .pick-btn.check::before { border-radius: 3px; }
+  .pick-btn:hover { background: #f0fdfa; border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0,0,0,0.16); }
+  .pick-btn:hover::before { border-color: var(--accent); }
+  .pick-btn:active { transform: translateY(1px); }
+  .pick-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(15,118,110,0.45); }
+  .pick-btn.active::before { border-color: #fff; background: #fff; box-shadow: inset 0 0 0 2.5px var(--accent); }
+  .pick-btn.active:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  .btn-sub { color: #64748b; font-weight: 600; font-size: 0.72rem; }
+  .pick-btn.active .btn-sub { color: rgba(255,255,255,0.88); }
+
+  /* Action buttons: no selection dot, these DO something rather than pick something */
+  .act-btn {
+    display: block; width: 100%; text-align: left;
+    font: inherit; font-size: 0.79rem; font-weight: 700; line-height: 1.25;
+    cursor: pointer; border: 1.5px solid #94a3b8; border-radius: 8px;
+    background: #ffffff; color: #1e293b; padding: 0.38rem 0.6rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
+  }
+  .act-btn .act-sub { display: block; font-weight: 500; font-size: 0.68rem; color: #64748b; }
+  .act-btn:hover { background: #f0fdfa; border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0,0,0,0.16); }
+  .act-btn:active { transform: translateY(1px); }
+  .act-btn.fired { background: #ecfdf5; border-color: var(--good); }
+  .act-btn.fired-bad { background: #fef2f2; border-color: var(--danger); }
+  .act-btn.rescue { border-color: var(--danger); color: #7f1d1d; }
+  .act-btn.rescue:hover { background: #fef2f2; border-color: var(--danger); }
+  .act-btn[disabled] { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .ghost-btn {
+    font: inherit; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    border: 1.5px solid #94a3b8; border-radius: 7px;
+    background: #ffffff; color: #1e293b; padding: 0.28rem 0.6rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+  }
+  .ghost-btn:hover { background: #f1f5f9; border-color: var(--accent); transform: translateY(-1px); }
+  .ghost-btn:active { transform: translateY(1px); }
+
+  .pick-btn:focus-visible, .act-btn:focus-visible, .ghost-btn:focus-visible,
+  .option:focus-visible, input[type=range]:focus-visible {
+    outline: 3px solid #2dd4bf; outline-offset: 2px;
+  }
+
+  input[type=range] { width: 100%; height: 18px; accent-color: var(--accent); cursor: pointer; margin: 0.05rem 0; }
+  .slider-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.78rem; font-weight: 600; }
+  .slider-val { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; }
+
+  /* ---- Layout grids ---- */
+  .split-55 { display: grid; grid-template-columns: 55fr 45fr; gap: 0.9rem; align-items: start; }
+  .split-40 { display: grid; grid-template-columns: 40fr 60fr; gap: 0.9rem; align-items: start; }
+  .ctrl-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; align-items: start; margin-bottom: 0.36rem; }
+
+  .panel-title {
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.18rem;
+  }
+
+  canvas { width: 100%; display: block; }
+  svg.fig { width: 100%; display: block; }
+
+  /* ---- Readouts: flat, square, never button-like ---- */
+  .outcomes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; margin-bottom: 0.27rem; }
+  .outcome { background: #f1f5f9; border: none; border-top: 3px solid #cbd5e1; border-radius: 0; padding: 0.18rem 0.45rem; }
+  .outcome-name { display: block; font-size: 0.63rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); line-height: 1.3; }
+  .outcome-val { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .outcome-note { font-size: 0.66rem; color: var(--text-muted); line-height: 1.3; }
+
+  /* ---- Vital gauges: zero-baseline horizontal bars ---- */
+  .gauge { margin-bottom: 0.3rem; }
+  .gauge-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; font-weight: 700; font-size: 0.78rem; }
+  .gauge-val { font-variant-numeric: tabular-nums; font-size: 0.76rem; flex: none; }
+  .gauge-track { position: relative; height: 18px; background: #e2e8f0; overflow: hidden; }
+  .gauge-fill { height: 100%; width: 0; background: var(--good); transition: width 0.3s ease, background 0.3s ease; }
+  .gauge-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: #334155; }
+  .gauge-mark::after {
+    content: attr(data-label); position: absolute; left: 3px; top: 50%;
+    transform: translateY(-50%); font-size: 0.56rem; font-weight: 700;
+    color: #334155; white-space: nowrap;
+    background: rgba(255,255,255,0.94); padding: 0 2px; border-radius: 2px;
+  }
+  .gauge-scale { display: flex; justify-content: space-between; font-size: 0.62rem; color: var(--text-muted); line-height: 1.2; }
+
+  .status-line {
+    border-left: 5px solid currentColor; border-radius: 0 4px 4px 0;
+    padding: 0.27rem 0.65rem; margin: 0; font-size: 0.78rem; line-height: 1.4;
+  }
+  .status-line strong { display: block; }
+  .status-safe { color: var(--good); background: #f0fdf4; }
+  .status-warn { color: var(--warn); background: #fffbeb; }
+  .status-bad  { color: var(--danger); background: #fef2f2; }
+  .status-info { color: var(--secondary); background: #f0f9ff; }
+
+  .note-box { background: #f1f5f9; border-radius: 7px; padding: 0.21rem 0.55rem; font-size: 0.71rem; line-height: 1.3; margin: 0.24rem 0 0; }
+  .note-box b { color: var(--accent); }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.2rem; }
+  .chip {
+    font-size: 0.66rem; font-weight: 700; padding: 0.08rem 0.4rem;
+    border-radius: 999px; background: #e2e8f0; color: #475569;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .chip.on-bad { background: #fee2e2; color: #991b1b; }
+  .chip.on-warn { background: #fef3c7; color: #92400e; }
+  .chip.on-good { background: #dcfce7; color: #166534; }
+
+  /* ---- Tier ladder ---- */
+  .tier-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; align-items: start; }
+  .tier-list { margin: 0.1rem 0 0; padding-left: 1.05rem; font-size: 0.76rem; line-height: 1.45; }
+  .tier-list li { margin-bottom: 0.1rem; }
+  .med-bar { display: grid; grid-template-columns: 7.2rem 1fr 2.6rem; align-items: center; gap: 0.4rem; font-size: 0.7rem; margin-bottom: 0.2rem; }
+  .med-track { height: 13px; background: #e2e8f0; }
+  .med-fill { height: 100%; width: 0; transition: width 0.35s ease, background 0.35s ease; }
+  .med-num { font-variant-numeric: tabular-nums; text-align: right; color: var(--text-muted); }
+
+  /* ---- Skin figure animation ---- */
+  .flush-layer, .flare-layer, .wheal-layer, .granule { opacity: 0; transition: opacity 0.5s ease, transform 0.5s ease; }
+  svg.fig.fired .flush-layer { opacity: 0.85; }
+  svg.fig.fired .flare-layer { opacity: 0.8; }
+  svg.fig.fired .wheal-layer { opacity: 1; }
+  svg.fig.fired .granule { opacity: 1; }
+  svg.fig.blocked .flush-layer { opacity: 0.3; }
+  svg.fig.blocked .flare-layer { opacity: 0.24; }
+  svg.fig.blocked .wheal-layer { opacity: 0.3; }
+  svg.fig.stabilised .granule { opacity: 0.12; }
+
+  .flow-dot { transition: opacity 0.3s ease; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  }
+
+  /* ---- Concept check ---- */
+  .question { border-top: 1px solid var(--border); padding-top: 0.72rem; margin-top: 0.72rem; }
+  .question:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+  .q-text { font-weight: 600; margin-bottom: 0.42rem; font-size: 0.95rem; }
+  .option {
+    display: block; width: 100%; text-align: left; font: inherit; font-size: 0.92rem;
+    cursor: pointer; border: 1.5px solid #94a3b8; border-radius: 8px;
+    background: #ffffff; color: #1e293b; padding: 0.5rem 0.8rem; margin-bottom: 0.4rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+  }
+  .option:hover { background: #f0fdfa; border-color: var(--accent); transform: translateY(-1px); }
+  .option:active { transform: translateY(1px); }
+  .option.correct { background: #dcfce7; border-color: var(--good); color: #14532d; }
+  .option.wrong { background: #fee2e2; border-color: var(--danger); color: #7f1d1d; }
+  .explain {
+    display: none; font-size: 0.9rem; background: #f1f5f9;
+    border-left: 4px solid var(--secondary); padding: 0.6rem 0.8rem; margin-top: 0.3rem;
+  }
+  .explain.show { display: block; }
+
+  .notes { margin-top: 0.9rem; }
+  .notes summary {
+    cursor: pointer; font-weight: 700; font-size: 0.9rem;
+    background: #ffffff; border: 1.5px solid #94a3b8; border-radius: 8px;
+    padding: 0.55rem 0.9rem; box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    list-style: none;
+  }
+  .notes summary::-webkit-details-marker { display: none; }
+  .notes summary::after { content: " \25B8"; color: var(--accent); }
+  .notes[open] summary { border-color: var(--accent); background: #f0fdfa; border-radius: 8px 8px 0 0; }
+  .notes[open] summary::after { content: " \25BE"; }
+  .notes summary:hover { background: #f0fdfa; border-color: var(--accent); transform: translateY(-1px); }
+  .notes-body {
+    border: 1.5px solid var(--accent); border-top: none; border-radius: 0 0 8px 8px;
+    padding: 0.6rem 1.15rem; font-size: 0.9rem; background: #fbfffe;
+  }
+  .notes-body p { margin: 0 0 0.6rem; }
+  .notes-body p:last-child { margin-bottom: 0; }
+
+  footer.sim-footer {
+    text-align: center; padding: 1.05rem 1.5rem; font-size: 0.8rem; color: #64748b;
+    border-top: 1px solid var(--border); background: #f1f5f9;
+  }
+
+  @media (max-width: 900px) {
+    .split-55, .split-40, .ctrl-3, .guide, .tier-body { grid-template-columns: 1fr; }
+    .guide { gap: 0.4rem; }
+    .outcomes { grid-template-columns: repeat(2, 1fr); }
+    header.page-head h1 { font-size: 1.05rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <a href="index.html" class="return-btn">&larr; Return to Lab Simulations Menu</a>
+</nav>
+
+<header class="page-head">
+  <h1>Histamine, Antihistamines and the Anaphylaxis Rescue Ladder</h1>
+  <p>Blocking one mediator is not the same as reversing shock.</p>
+</header>
+
+<main>
+
+<!-- ======================= PANEL 1 ======================= -->
+<section class="card">
+  <span class="step-tag">01 &middot; Lewis's triple response and the H1 comparator</span>
+  <h2 class="sr-only">Mast cell degranulation, the triple response, and how each drug class alters it</h2>
+
+  <div class="guide">
+    <div class="guide-row"><span class="guide-tag">1. Do this</span>
+      <p>Pick <strong>Cromoglicate</strong>, set timing to <strong>After</strong>, then switch to <strong>Before</strong>.</p></div>
+    <div class="guide-row"><span class="guide-tag">2. Watch this</span>
+      <p>Given after degranulation it changes nothing; given before, the granules never release.</p></div>
+    <div class="guide-row"><span class="guide-tag">3. Takeaway</span>
+      <p>A stabiliser is prophylaxis. An H1 blocker is a receptor block. They are not interchangeable.</p></div>
+  </div>
+
+  <div class="ctrl-3">
+    <div>
+      <span class="field-label">Drug class</span>
+      <div class="btn-col" id="drug-col"></div>
+    </div>
+    <div>
+      <span class="field-label">Timing relative to allergen</span>
+      <div class="btn-col" id="timing-col"></div>
+      <div class="note-box" id="timing-note">Choose when the drug is given.</div>
+    </div>
+    <div>
+      <span class="field-label">Off-target effects of this choice</span>
+      <div class="chip-row" id="chip-row"></div>
+      <div class="note-box" id="class-note"></div>
+    </div>
+  </div>
+
+  <div class="split-40">
+    <div>
+      <div class="panel-title">Skin cross-section &mdash; the triple response</div>
+      <svg class="fig" id="skin-svg" viewBox="0 0 360 250" role="img"
+           aria-label="Skin cross-section showing a mast cell degranulating, with flush, axon-reflex flare and wheal">
+        <defs>
+          <linearGradient id="epi" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fde8d7"/><stop offset="100%" stop-color="#f6d3b8"/>
+          </linearGradient>
+          <radialGradient id="flushg" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ef4444" stop-opacity="1"/>
+            <stop offset="70%" stop-color="#f87171" stop-opacity="0.7"/>
+            <stop offset="100%" stop-color="#f87171" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="flareg" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f87171" stop-opacity="0.9"/>
+            <stop offset="70%" stop-color="#fca5a5" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#fca5a5" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- skin layers -->
+        <rect x="0" y="34" width="360" height="26" fill="url(#epi)"/>
+        <rect x="0" y="60" width="360" height="92" fill="#fbe6da"/>
+        <rect x="0" y="152" width="360" height="52" fill="#fef3c7"/>
+        <text x="6" y="50" font-size="9" fill="#92400e" font-weight="700">EPIDERMIS</text>
+        <text x="6" y="74" font-size="9" fill="#9a6b53" font-weight="700">DERMIS</text>
+        <text x="6" y="167" font-size="9" fill="#a16207" font-weight="700">SUBCUTIS</text>
+
+        <!-- flush: wide vasodilation blush -->
+        <g class="flush-layer">
+          <ellipse cx="180" cy="46" rx="150" ry="22" fill="url(#flushg)"/>
+          <text x="300" y="26" font-size="9.5" fill="#b91c1c" font-weight="700" text-anchor="end">1 FLUSH</text>
+          <text x="300" y="36" font-size="8" fill="#7f1d1d" text-anchor="end">local H1 vasodilation</text>
+        </g>
+
+        <!-- flare: axon reflex spreading along nerve -->
+        <g class="flare-layer">
+          <ellipse cx="180" cy="52" rx="168" ry="34" fill="url(#flareg)"/>
+          <path d="M180 120 L120 96 M180 120 L240 96 M120 96 L86 84 M240 96 L274 84"
+                stroke="#dc2626" stroke-width="1.6" fill="none" stroke-dasharray="3 2"/>
+          <text x="60" y="26" font-size="9.5" fill="#b91c1c" font-weight="700">2 FLARE</text>
+          <text x="60" y="36" font-size="8" fill="#7f1d1d">axon reflex, CGRP</text>
+        </g>
+
+        <!-- wheal: raised plasma extravasation -->
+        <g class="wheal-layer">
+          <path d="M120 34 Q180 2 240 34 Z" fill="#fecaca" stroke="#ef4444" stroke-width="1.5"/>
+          <text x="180" y="18" font-size="9.5" fill="#b91c1c" font-weight="700" text-anchor="middle">3 WHEAL</text>
+        </g>
+
+        <!-- post-capillary venule -->
+        <rect x="70" y="124" width="220" height="12" rx="6" fill="#fca5a5" stroke="#ef4444" stroke-width="1"/>
+        <text x="74" y="148" font-size="8" fill="#7f1d1d">post-capillary venule &mdash; endothelial gaps leak plasma</text>
+
+        <!-- mast cell -->
+        <circle cx="180" cy="120" r="15" fill="#7c3aed" stroke="#4c1d95" stroke-width="1.5"/>
+        <text x="180" y="123" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="700">MAST</text>
+        <g class="granule">
+          <circle cx="150" cy="104" r="3.4" fill="#a78bfa"/>
+          <circle cx="210" cy="104" r="3.4" fill="#a78bfa"/>
+          <circle cx="146" cy="130" r="3.4" fill="#a78bfa"/>
+          <circle cx="214" cy="130" r="3.4" fill="#a78bfa"/>
+          <circle cx="180" cy="92" r="3.4" fill="#a78bfa"/>
+          <text x="180" y="226" font-size="8.5" fill="#5b21b6" text-anchor="middle" font-weight="700">histamine granules released</text>
+        </g>
+
+        <text x="180" y="243" font-size="8.5" fill="#475569" text-anchor="middle" id="skin-caption">Resting skin &mdash; trigger the allergen to begin</text>
+      </svg>
+
+      <div class="btn-row" style="margin-top:0.3rem">
+        <button class="ghost-btn" type="button" id="trigger-btn">Trigger allergen &#9656;</button>
+        <button class="ghost-btn" type="button" id="reset-skin">Reset skin</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-title">Time course &mdash; skin response and H1 occupancy</div>
+      <canvas id="tc-canvas" height="236"
+              aria-label="Time course of skin response and H1 receptor occupancy over two hours, both on a zero to one hundred percent scale"></canvas>
+      <div class="status-line status-info" id="tc-status" role="status">
+        <strong>No drug selected</strong>
+        Pick a drug class to overlay its effect on the histamine response.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PANEL 2 ======================= -->
+<section class="card">
+  <span class="step-tag">02 &middot; Clinical severity and prophylaxis ladder</span>
+  <h2 class="sr-only">Three tiers of allergic severity and the matching pharmacology</h2>
+
+  <div class="guide">
+    <div class="guide-row"><span class="guide-tag">1. Do this</span>
+      <p>Climb the ladder from <strong>Tier 1</strong> to <strong>Tier 3</strong>.</p></div>
+    <div class="guide-row"><span class="guide-tag">2. Watch this</span>
+      <p>The mediator profile widens: histamine alone, then a full storm that H1 blockade cannot cover.</p></div>
+    <div class="guide-row"><span class="guide-tag">3. Takeaway</span>
+      <p>Match the drug to the mediators actually present, not to the symptom name.</p></div>
+  </div>
+
+  <div class="btn-row" id="tier-row" style="margin-bottom:0.36rem"></div>
+
+  <div class="tier-body">
+    <div>
+      <div class="panel-title" id="tier-title">Tier 1 &mdash; mild local allergy</div>
+      <ul class="tier-list" id="tier-points"></ul>
+      <div class="status-line status-safe" id="tier-status" role="status"><strong></strong></div>
+    </div>
+    <div>
+      <div class="panel-title">Mediators released (% of maximal storm)</div>
+      <div id="med-bars"></div>
+      <div class="note-box" id="tier-note"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PANEL 3 ======================= -->
+<section class="card">
+  <span class="step-tag">03 &middot; Anaphylaxis rescue simulator</span>
+  <h2 class="sr-only">Live physiological response to three rescue interventions in systemic anaphylaxis</h2>
+
+  <div class="guide">
+    <div class="guide-row"><span class="guide-tag">1. Do this</span>
+      <p>Start anaphylaxis, then try the antihistamine and the corticosteroid before adrenaline.</p></div>
+    <div class="guide-row"><span class="guide-tag">2. Watch this</span>
+      <p>Only adrenaline moves blood pressure, airway calibre and cardiac output at once.</p></div>
+    <div class="guide-row"><span class="guide-tag">3. Takeaway</span>
+      <p>Adrenaline is the first-line rescue. The others are adjuncts, never substitutes.</p></div>
+  </div>
+
+  <div class="outcomes">
+    <div class="outcome">
+      <span class="outcome-name">Systolic BP</span>
+      <div class="outcome-val" id="v-bp">120</div>
+      <div class="outcome-note" id="v-bp-note">mmHg &mdash; normal</div>
+    </div>
+    <div class="outcome">
+      <span class="outcome-name">Heart rate</span>
+      <div class="outcome-val" id="v-hr">75</div>
+      <div class="outcome-note" id="v-hr-note">bpm &mdash; sinus</div>
+    </div>
+    <div class="outcome">
+      <span class="outcome-name">Airway calibre</span>
+      <div class="outcome-val" id="v-aw">100%</div>
+      <div class="outcome-note" id="v-aw-note">patent</div>
+    </div>
+    <div class="outcome">
+      <span class="outcome-name">Mediator storm</span>
+      <div class="outcome-val" id="v-md">0%</div>
+      <div class="outcome-note" id="v-md-note">no degranulation</div>
+    </div>
+  </div>
+
+  <div class="split-55">
+    <div>
+      <svg class="fig" id="body-svg" viewBox="0 0 640 250" role="img"
+           aria-label="Translucent horizontal body showing heart, systemic blood vessels and lungs with live blood flow">
+        <defs>
+          <linearGradient id="bodyg" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.35"/>
+          </linearGradient>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="4" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- translucent silhouette -->
+        <path d="M34 128 q16 -62 74 -66 q34 -2 58 -16 q22 -14 44 -4 q16 7 18 22
+                 q66 4 150 10 q120 8 212 34 q26 8 26 22 q0 16 -28 24 q-96 24 -214 32
+                 q-88 6 -150 8 q-6 16 -24 20 q-26 6 -44 -10 q-24 -16 -56 -18 q-56 -4 -66 -58 Z"
+              fill="url(#bodyg)" stroke="#94a3b8" stroke-width="1.4"/>
+
+        <!-- LUNGS -->
+        <g id="lung-grp">
+          <path id="lung-u" d="M250 92 q58 -20 112 -10 q44 8 44 26 q0 16 -44 20 q-60 6 -112 -10 Z"
+                fill="#bae6fd" stroke="#0284c7" stroke-width="1.4" opacity="0.85"/>
+          <path id="lung-l" d="M250 160 q58 20 112 10 q44 -8 44 -26 q0 -16 -44 -20 q-60 -6 -112 10 Z"
+                fill="#bae6fd" stroke="#0284c7" stroke-width="1.4" opacity="0.85"/>
+          <!-- bronchus: stroke-width is the airway calibre -->
+          <path id="bronchus" d="M238 126 L300 126 M300 126 L342 110 M300 126 L342 142"
+                stroke="#0369a1" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <text x="330" y="78" font-size="10" fill="#075985" font-weight="700" text-anchor="middle">LUNGS</text>
+          <text x="330" y="186" font-size="8.5" fill="#0369a1" text-anchor="middle" id="lung-cap">airways patent</text>
+        </g>
+
+        <!-- HEART -->
+        <g id="heart-grp">
+          <path id="heart" d="M150 104 q-26 -24 -48 -4 q-20 18 2 42 q16 18 46 34 q30 -16 46 -34 q22 -24 2 -42 q-22 -20 -48 4 Z"
+                fill="#fca5a5" stroke="#b91c1c" stroke-width="1.6"/>
+          <text x="150" y="76" font-size="10" fill="#7f1d1d" font-weight="700" text-anchor="middle">HEART</text>
+          <text x="150" y="200" font-size="8.5" fill="#b91c1c" text-anchor="middle" id="heart-cap">output normal</text>
+        </g>
+
+        <!-- SYSTEMIC VESSEL: stroke-width is vascular diameter -->
+        <path id="vessel" d="M196 128 q60 26 140 30 q110 14 228 2"
+              stroke="#ef4444" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.9"/>
+        <text x="470" y="186" font-size="10" fill="#7f1d1d" font-weight="700" text-anchor="middle">SYSTEMIC VESSELS</text>
+        <text x="470" y="198" font-size="8.5" fill="#b91c1c" text-anchor="middle" id="vessel-cap">tone normal</text>
+
+        <!-- leak markers for capillary leak -->
+        <g id="leak-grp" opacity="0">
+          <circle cx="360" cy="150" r="3" fill="#fbbf24"/>
+          <circle cx="420" cy="156" r="3" fill="#fbbf24"/>
+          <circle cx="480" cy="158" r="3" fill="#fbbf24"/>
+          <circle cx="540" cy="156" r="3" fill="#fbbf24"/>
+          <text x="470" y="214" font-size="8.5" fill="#b45309" text-anchor="middle">plasma leaking into tissue</text>
+        </g>
+
+        <!-- receptor callouts, shown when adrenaline acts -->
+        <!-- placed over the systemic vessels it actually annotates, clear of the lung -->
+        <g id="rx-alpha" opacity="0">
+          <rect x="462" y="112" width="110" height="17" rx="4" fill="#fff" stroke="#b91c1c" stroke-width="1.2"/>
+          <text x="517" y="124" font-size="9" fill="#b91c1c" text-anchor="middle" font-weight="700">&#945;&#8321; vasoconstriction</text>
+        </g>
+        <g id="rx-beta1" opacity="0">
+          <rect x="98" y="214" width="104" height="17" rx="4" fill="#fff" stroke="#b91c1c" stroke-width="1.2"/>
+          <text x="150" y="226" font-size="9" fill="#b91c1c" text-anchor="middle" font-weight="700">&#946;&#8321; inotropy</text>
+        </g>
+        <g id="rx-beta2" opacity="0">
+          <rect x="268" y="40" width="124" height="17" rx="4" fill="#fff" stroke="#0369a1" stroke-width="1.2"/>
+          <text x="330" y="52" font-size="9" fill="#0369a1" text-anchor="middle" font-weight="700">&#946;&#8322; bronchodilation</text>
+        </g>
+
+        <!-- blood flow dots are injected here -->
+        <g id="flow-grp"></g>
+      </svg>
+    </div>
+
+    <div>
+      <div class="panel-title">Vital gauges (all scales start at zero)</div>
+
+      <div class="gauge">
+        <div class="gauge-head"><span>Systolic BP</span><span class="gauge-val" id="g-bp-val">120 mmHg</span></div>
+        <div class="gauge-track">
+          <div class="gauge-fill" id="g-bp"></div>
+          <div class="gauge-mark" id="g-bp-mark" data-label="90 shock"></div>
+        </div>
+        <div class="gauge-scale"><span>0</span><span>180 mmHg</span></div>
+      </div>
+
+      <div class="gauge">
+        <div class="gauge-head"><span>Heart rate</span><span class="gauge-val" id="g-hr-val">75 bpm</span></div>
+        <div class="gauge-track">
+          <div class="gauge-fill" id="g-hr"></div>
+          <div class="gauge-mark" id="g-hr-mark" data-label="120 tachy"></div>
+        </div>
+        <div class="gauge-scale"><span>0</span><span>200 bpm</span></div>
+      </div>
+
+      <div class="gauge">
+        <div class="gauge-head"><span>Airway calibre</span><span class="gauge-val" id="g-aw-val">100%</span></div>
+        <div class="gauge-track">
+          <div class="gauge-fill" id="g-aw"></div>
+          <div class="gauge-mark" id="g-aw-mark" data-label="50 critical"></div>
+        </div>
+        <div class="gauge-scale"><span>0</span><span>100%</span></div>
+      </div>
+
+      <div class="gauge">
+        <div class="gauge-head"><span>Mediator storm</span><span class="gauge-val" id="g-md-val">0%</span></div>
+        <div class="gauge-track">
+          <div class="gauge-fill" id="g-md"></div>
+          <div class="gauge-mark" id="g-md-mark" data-label="60 severe"></div>
+        </div>
+        <div class="gauge-scale"><span>0</span><span>100%</span></div>
+      </div>
+
+      <span class="field-label">Rescue interventions</span>
+      <div class="btn-col">
+        <button class="act-btn" type="button" id="rx-anti" disabled>
+          Give antihistamine (IV / oral)
+          <span class="act-sub">Cetirizine or promethazine &mdash; H1 blockade only</span>
+        </button>
+        <button class="act-btn" type="button" id="rx-steroid" disabled>
+          Give corticosteroid (IV hydrocortisone)
+          <span class="act-sub">Genomic transcription &mdash; onset in hours</span>
+        </button>
+        <button class="act-btn rescue" type="button" id="rx-adren" disabled>
+          Give IM adrenaline (auto-injector)
+          <span class="act-sub">&#945;&#8321; + &#946;&#8321; + &#946;&#8322; &mdash; first-line rescue</span>
+        </button>
+      </div>
+
+      <div class="btn-row" style="margin-top:0.3rem">
+        <button class="ghost-btn" type="button" id="start-ana">Start anaphylaxis &#9656;</button>
+        <button class="ghost-btn" type="button" id="reset-ana">Reset patient</button>
+      </div>
+
+      <div class="status-line status-safe" id="ana-status" role="status" style="margin-top:0.3rem">
+        <strong>Patient stable</strong>
+        Start the anaphylaxis scenario to begin.
+      </div>
+      <div class="note-box" id="clock-note" hidden></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= CONCEPT CHECK ======================= -->
+<section class="card">
+  <span class="step-tag">04 &middot; Concept check</span>
+  <h2>Check your reasoning</h2>
+
+  <details class="notes" style="margin-top:0;margin-bottom:0.8rem">
+    <summary>Where these numbers come from</summary>
+    <div class="notes-body">
+      <p>Every value here is a rounded teaching parameter chosen to make the mechanism
+         legible, not a clinical measurement. Vital signs, occupancy curves and the
+         mediator percentages are illustrative only.</p>
+      <p>No doses are given anywhere in this simulation, deliberately. The teaching point
+         is the <em>order</em> of the rescue ladder and the <em>mechanism</em> behind it.
+         Dosing belongs to your local anaphylaxis protocol.</p>
+    </div>
+  </details>
+
+  <div id="quiz"></div>
+  <p style="margin-top:0.6rem;font-size:0.9rem;color:var(--text-muted)" id="quiz-score">0 of 3 answered</p>
+</section>
+
+</main>
+
+<footer class="sim-footer">
+  For teaching purposes only. This simulation uses theoretical pharmacological
+  parameters and is not clinical advice, a dosing guide, or an anaphylaxis protocol.
+</footer>
+
+<script>
+'use strict';
+function el(id) { return document.getElementById(id); }
+
+/* =====================================================================
+   PANEL 1: drug classes, timing and the time course
+   ===================================================================== */
+var DRUGS = [
+  {
+    id: 'none', name: 'No drug', sub: 'histamine unopposed',
+    block: 0, stabilise: 0, onset: 0,
+    chips: [],
+    note: 'The full triple response: flush, flare and wheal.'
+  },
+  {
+    id: 'gen2', name: '2nd-gen H1 inverse agonist', sub: 'cetirizine, loratadine',
+    block: 0.85, stabilise: 0, onset: 25,
+    chips: [['No sedation', 'on-good'], ['P-gp excluded from CNS', 'on-good']],
+    note: 'Competitive <b>H1 inverse agonist</b>. Peripheral only: P-glycoprotein pumps it back out of the CNS, so no sedation.'
+  },
+  {
+    id: 'gen1', name: '1st-gen sedating H1 / M1 antagonist', sub: 'promethazine, cyclizine',
+    block: 0.85, stabilise: 0, onset: 20,
+    chips: [['Sedation', 'on-bad'], ['Antimuscarinic dry mouth', 'on-warn'], ['Vestibular: anti-motion-sickness', 'on-good']],
+    note: 'Equivalent H1 block peripherally, but it <b>crosses the blood-brain barrier</b>: central H1 block sedates, vestibular H1/M1 block treats motion sickness, and peripheral M1 block dries secretions.'
+  },
+  {
+    id: 'cromo', name: 'Sodium cromoglicate', sub: 'mast cell stabiliser',
+    block: 0, stabilise: 0.9, onset: 0,
+    chips: [['Prophylaxis only', 'on-warn'], ['No receptor block', 'on-warn']],
+    note: 'Stabilises the mast cell membrane so granules are never released. It does <b>nothing</b> to histamine that has already been liberated.'
+  }
+];
+
+var p1 = { drug: 'none', timing: 'before', fired: false };
+
+function drugById(id) {
+  for (var i = 0; i < DRUGS.length; i++) if (DRUGS[i].id === id) return DRUGS[i];
+  return DRUGS[0];
+}
+
+/* Effective parameters, given the timing choice.
+   A stabiliser only works if it is on board BEFORE degranulation.
+   A receptor blocker still works afterwards, but it arrives late and
+   histamine already occupies some receptors, so the benefit is partial. */
+function effective() {
+  var d = drugById(p1.drug);
+  var before = p1.timing === 'before';
+  return {
+    drug: d,
+    block: d.block * (before ? 1 : 0.55),
+    stabilise: before ? d.stabilise : 0,
+    onset: before ? 0 : d.onset,
+    before: before
+  };
+}
+
+/* Raw histamine-driven skin response, normalised so the unopposed peak is
+   exactly 100%. The peak of (1 - e^(-t/1.6))*e^(-t/38) is 0.8383 at t = 5.13 min:
+   solving f'(t)=0 gives e^(-t/1.6) = b/(a+b) with a = 1/1.6 and b = 1/38. */
+var RAW_PEAK = 0.8383;
+function rawResponse(t) {
+  var v = (1 - Math.exp(-t / 1.6)) * Math.exp(-t / 38);
+  return v / RAW_PEAK * 100;
+}
+
+function responseAt(t, e) {
+  var released = 1 - e.stabilise;
+  var occ = occupancyAt(t, e);
+  return rawResponse(t) * released * (1 - e.block * occ);
+}
+
+/* Fractional H1 occupancy by the blocking drug at time t */
+function occupancyAt(t, e) {
+  if (!e.drug.block) return 0;
+  if (e.before) return 1;
+  if (t < e.onset) return 0;
+  return 1 - Math.exp(-(t - e.onset) / 12);
+}
+
+function buildP1Controls() {
+  var dc = el('drug-col');
+  DRUGS.forEach(function (d) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pick-btn';
+    b.id = 'd-' + d.id;
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<span>' + d.name + ' <span class="btn-sub">' + d.sub + '</span></span>';
+    b.onclick = function () { p1.drug = d.id; renderP1(); };
+    dc.appendChild(b);
+  });
+
+  var tc = el('timing-col');
+  [['before', 'Given BEFORE allergen', 'prophylaxis'],
+   ['after', 'Given AFTER degranulation', 'rescue attempt']].forEach(function (t) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pick-btn';
+    b.id = 't-' + t[0];
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<span>' + t[1] + ' <span class="btn-sub">' + t[2] + '</span></span>';
+    b.onclick = function () { p1.timing = t[0]; renderP1(); };
+    tc.appendChild(b);
+  });
+}
+
+function drawTimeCourse(e) {
+  var c = el('tc-canvas');
+  var rect = c.getBoundingClientRect();
+  var dpr = window.devicePixelRatio || 1;
+  var w = Math.max(rect.width, 240), h = parseInt(c.getAttribute('height'), 10);
+  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  c.style.height = h + 'px';
+  var ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  /* gy leaves a clear band above the plot for the legend, so the peak
+     annotation and the legend can never collide. */
+  var gx = 34, gy = 26, gw = w - gx - 12, gh = h - gy - 30;
+  var tMax = 120;
+  /* y axis locked to 0-100%: never truncated */
+  function X(t) { return gx + (t / tMax) * gw; }
+  function Y(v) { return gy + gh - (Math.max(0, Math.min(100, v)) / 100) * gh; }
+
+  ctx.font = '9.5px sans-serif';
+  for (var v = 0; v <= 100; v += 25) {
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(gx, Y(v)); ctx.lineTo(gx + gw, Y(v)); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.textAlign = 'right';
+    ctx.fillText(String(v), gx - 5, Y(v) + 3.2);
+  }
+  ctx.textAlign = 'center'; ctx.fillStyle = '#64748b';
+  for (var t = 0; t <= tMax; t += 30) ctx.fillText(t + 'm', X(t), gy + gh + 13);
+  ctx.fillStyle = '#1e293b'; ctx.font = 'bold 9.5px sans-serif';
+  ctx.fillText('time after allergen (min)', gx + gw / 2, gy + gh + 25);
+  ctx.save();
+  ctx.translate(10, gy + gh / 2); ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center'; ctx.fillText('% of maximum', 0, 0);
+  ctx.restore();
+
+  /* reference: the unopposed response */
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  for (var i = 0; i <= 120; i++) { var tt = tMax * i / 120; var px = X(tt), py = Y(rawResponse(tt)); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+  ctx.stroke(); ctx.setLineDash([]);
+
+  /* H1 occupancy */
+  if (e.drug.block) {
+    ctx.strokeStyle = '#0369a1'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (var j = 0; j <= 120; j++) { var t2 = tMax * j / 120; var qx = X(t2), qy = Y(occupancyAt(t2, e) * 100); j ? ctx.lineTo(qx, qy) : ctx.moveTo(qx, qy); }
+    ctx.stroke();
+  }
+
+  /* actual skin response, with the total burden as area under the curve.
+     Peak alone is misleading for a late oral blocker: the wheal peaks at
+     about 5 min, before the drug has even absorbed, so only the area shows
+     the benefit it does deliver. */
+  ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  var peak = 0, peakT = 0, auc = 0, aucRaw = 0;
+  for (var k = 0; k <= 120; k++) {
+    var t3 = tMax * k / 120, r = responseAt(t3, e);
+    if (r > peak) { peak = r; peakT = t3; }
+    var wgt = (k === 0 || k === 120) ? 0.5 : 1;
+    auc += r * wgt;
+    aucRaw += rawResponse(t3) * wgt;
+    var rx = X(t3), ry = Y(r);
+    k ? ctx.lineTo(rx, ry) : ctx.moveTo(rx, ry);
+  }
+  ctx.stroke();
+  var burden = aucRaw > 0 ? (auc / aucRaw) * 100 : 0;
+
+  /* peak marker */
+  ctx.fillStyle = '#b91c1c';
+  ctx.beginPath(); ctx.arc(X(peakT), Y(peak), 3.4, 0, Math.PI * 2); ctx.fill();
+  ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
+  var lbl = 'peak ' + Math.round(peak) + '%';
+  var lx = Math.min(X(peakT) + 6, gx + gw - 54);
+  /* flip the label below the marker when the peak sits against the top axis */
+  var ly = (Y(peak) - 5 < gy + 11) ? Y(peak) + 13 : Y(peak) - 5;
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+  ctx.strokeText(lbl, lx, ly);
+  ctx.fillText(lbl, lx, ly);
+
+  /* legend */
+  ctx.font = '9px sans-serif'; ctx.textAlign = 'left';
+  var items = [['#cbd5e1', 'no drug'], ['#b91c1c', 'skin response']];
+  if (e.drug.block) items.push(['#0369a1', 'H1 occupancy']);
+  var lxx = gx + 2;
+  items.forEach(function (it) {
+    ctx.strokeStyle = it[0]; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(lxx, gy - 13); ctx.lineTo(lxx + 13, gy - 13); ctx.stroke();
+    ctx.fillStyle = '#334155'; ctx.fillText(it[1], lxx + 17, gy - 10);
+    lxx += 22 + ctx.measureText(it[1]).width + 8;
+  });
+
+  return { peak: peak, burden: burden };
+}
+
+function renderP1() {
+  var e = effective();
+
+  DRUGS.forEach(function (d) {
+    var b = el('d-' + d.id);
+    b.classList.toggle('active', p1.drug === d.id);
+    b.setAttribute('aria-pressed', String(p1.drug === d.id));
+  });
+  ['before', 'after'].forEach(function (t) {
+    var b = el('t-' + t);
+    b.classList.toggle('active', p1.timing === t);
+    b.setAttribute('aria-pressed', String(p1.timing === t));
+  });
+
+  /* chips */
+  var cr = el('chip-row');
+  cr.innerHTML = '';
+  if (!e.drug.chips.length) {
+    var s = document.createElement('span');
+    s.className = 'chip';
+    s.textContent = 'none';
+    cr.appendChild(s);
+  } else {
+    e.drug.chips.forEach(function (c) {
+      var s = document.createElement('span');
+      s.className = 'chip ' + c[1];
+      s.textContent = c[0];
+      cr.appendChild(s);
+    });
+  }
+  el('class-note').innerHTML = e.drug.note;
+
+  /* timing note */
+  if (e.drug.id === 'none') {
+    el('timing-note').innerHTML = 'No drug on board: the response runs its full course.';
+  } else if (e.drug.stabilise && !e.before) {
+    el('timing-note').innerHTML = '<b>Too late.</b> The granules have already emptied, so a stabiliser has nothing left to stabilise.';
+  } else if (e.drug.stabilise) {
+    el('timing-note').innerHTML = '<b>Correct use.</b> On board before the allergen, so degranulation is largely prevented.';
+  } else if (!e.before) {
+    el('timing-note').innerHTML = 'Partial benefit: receptor block still helps, but it arrives after histamine has already bound.';
+  } else {
+    el('timing-note').innerHTML = 'Receptors are blocked before histamine arrives, so it has nowhere to act.';
+  }
+
+  var res = drawTimeCourse(e);
+  var peak = res.peak, burden = Math.round(res.burden);
+
+  /* skin figure reflects the same state */
+  var svg = el('skin-svg');
+  svg.classList.toggle('fired', p1.fired);
+  svg.classList.toggle('blocked', p1.fired && peak < 45);
+  svg.classList.toggle('stabilised', p1.fired && e.stabilise > 0.5);
+  el('skin-caption').textContent = !p1.fired
+    ? 'Resting skin \u2014 trigger the allergen to begin'
+    : (e.stabilise > 0.5 ? 'Degranulation largely prevented \u2014 minimal triple response'
+      : peak < 45 ? 'Histamine released, but H1 receptors are blocked \u2014 damped response'
+      : 'Full triple response \u2014 flush, flare and wheal');
+
+  /* status */
+  var box = el('tc-status'), cls, title, body;
+  var pk = Math.round(peak) + '% peak, ' + burden + '% total burden';
+  if (e.drug.id === 'none') {
+    cls = 'status-info';
+    title = 'No drug \u2014 ' + pk;
+    body = 'This dashed curve is the reference for every comparison.';
+  } else if (e.drug.stabilise && !e.before) {
+    cls = 'status-bad';
+    title = 'Cromoglicate after degranulation \u2014 ' + pk;
+    body = 'Identical to no drug at all: a mast cell stabiliser has no rescue role whatsoever.';
+  } else if (e.drug.stabilise) {
+    cls = 'status-safe';
+    title = 'Cromoglicate as prophylaxis \u2014 ' + pk;
+    body = 'Granule release is prevented, so no mediator reaches the receptor.';
+  } else if (!e.before) {
+    cls = 'status-warn';
+    title = 'H1 blocker given late \u2014 ' + pk;
+    body = 'The wheal peaks at about 5 min, before an oral drug has absorbed, so the peak is untouched. ' +
+           'The benefit is real but partial, and it only appears in the tail of the curve.';
+  } else {
+    cls = 'status-safe';
+    title = 'H1 blocker as prophylaxis \u2014 ' + pk;
+    body = 'Receptors are occupied before histamine arrives: the wheal and flare are largely prevented.';
+  }
+  box.className = 'status-line ' + cls;
+  box.innerHTML = '<strong>' + title + '</strong>' + body;
+}
+
+/* =====================================================================
+   PANEL 2: the severity ladder
+   ===================================================================== */
+var MEDIATORS = ['Histamine', 'Leukotrienes', 'PAF', 'PGD2', 'Tryptase'];
+
+var TIERS = [
+  {
+    id: 1, label: 'Tier 1', sub: 'Mild local allergy',
+    title: 'Tier 1 \u2014 allergic rhinitis, urticaria, motion sickness',
+    med: [55, 10, 5, 10, 5],
+    status: ['status-safe', 'An H1 blocker alone is sufficient',
+      'The mediator released is overwhelmingly histamine, acting locally on H1.'],
+    points: [
+      'Local mast cell degranulation only, confined to skin or nasal mucosa.',
+      '<strong>2nd-generation H1 blocker</strong> for rhinitis and urticaria: no sedation.',
+      '<strong>1st-generation</strong> chosen deliberately for motion sickness, where the central vestibular H1/M1 block <em>is</em> the therapeutic effect.',
+      'Cromoglicate as a nasal or ocular prophylactic before predictable exposure.'
+    ],
+    note: 'Here the symptom and the mediator match, so single-receptor blockade works.'
+  },
+  {
+    id: 2, label: 'Tier 2', sub: 'Infusion prophylaxis',
+    title: 'Tier 2 \u2014 planned IV infusion prophylaxis',
+    med: [70, 35, 25, 35, 20],
+    status: ['status-warn', 'Pre-medicate before the trigger is given',
+      'A predictable trigger means you can block receptors and suppress transcription in advance.'],
+    points: [
+      'Known risk: chemotherapy infusions and iodinated radiocontrast can trigger direct, non-IgE mast cell activation.',
+      '<strong>Corticosteroid</strong> given hours ahead: the genomic delay is acceptable because the exposure is scheduled.',
+      '<strong>H1 plus H2 blockade</strong> covers both histamine receptor populations.',
+      'The whole point is pre-exposure: none of this works as a rescue.'
+    ],
+    note: 'Prophylaxis buys the corticosteroid the hours it needs to alter transcription.'
+  },
+  {
+    id: 3, label: 'Tier 3', sub: 'Systemic anaphylaxis',
+    title: 'Tier 3 \u2014 acute systemic anaphylaxis',
+    med: [100, 90, 85, 80, 75],
+    status: ['status-bad', 'Adrenaline first \u2014 H1 blockade cannot cover this',
+      'Histamine is now a minority of the problem: leukotrienes, PAF and PGD2 drive the shock.'],
+    points: [
+      'Massive systemic degranulation: vasodilation, capillary leak and bronchospasm together.',
+      '<strong>IM adrenaline is first-line</strong> and acts on every arm at once.',
+      'Antihistamines treat urticaria and itch only; they do not touch hypotension.',
+      'Corticosteroids are an adjunct for the late-phase response, not acute rescue.'
+    ],
+    note: 'Blocking one receptor leaves four other mediator pathways completely unopposed.'
+  }
+];
+
+var p2 = { tier: 1 };
+
+function buildTiers() {
+  var row = el('tier-row');
+  TIERS.forEach(function (t) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pick-btn';
+    b.id = 'tier-' + t.id;
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = '<span>' + t.label + ' <span class="btn-sub">' + t.sub + '</span></span>';
+    b.onclick = function () { p2.tier = t.id; renderP2(); };
+    row.appendChild(b);
+  });
+
+  var host = el('med-bars');
+  MEDIATORS.forEach(function (m, i) {
+    var d = document.createElement('div');
+    d.className = 'med-bar';
+    d.innerHTML = '<span>' + m + '</span>' +
+      '<span class="med-track"><span class="med-fill" id="med-' + i + '"></span></span>' +
+      '<span class="med-num" id="mednum-' + i + '">0%</span>';
+    host.appendChild(d);
+  });
+}
+
+function renderP2() {
+  var t = TIERS.filter(function (x) { return x.id === p2.tier; })[0];
+
+  TIERS.forEach(function (x) {
+    var b = el('tier-' + x.id);
+    b.classList.toggle('active', x.id === p2.tier);
+    b.setAttribute('aria-pressed', String(x.id === p2.tier));
+  });
+
+  el('tier-title').textContent = t.title;
+
+  var ul = el('tier-points');
+  ul.innerHTML = '';
+  t.points.forEach(function (p) {
+    var li = document.createElement('li');
+    li.innerHTML = p;
+    ul.appendChild(li);
+  });
+
+  t.med.forEach(function (v, i) {
+    var f = el('med-' + i);
+    f.style.width = v + '%';   // zero-based: width is the value itself
+    f.style.background = v >= 70 ? '#b91c1c' : v >= 40 ? '#b45309' : '#0f766e';
+    el('mednum-' + i).textContent = v + '%';
+  });
+
+  el('tier-status').className = 'status-line ' + t.status[0];
+  el('tier-status').innerHTML = '<strong>' + t.status[1] + '</strong>' + t.status[2];
+  el('tier-note').innerHTML = t.note;
+}
+
+/* =====================================================================
+   PANEL 3: the anaphylaxis rescue simulator
+   ===================================================================== */
+var NORMAL = { bp: 120, hr: 75, aw: 100, md: 0 };
+var ANA = { bp: 56, hr: 142, aw: 32, md: 95 };
+
+var p3 = {
+  active: false,
+  given: { anti: false, steroid: false, adren: false },
+  cur: { bp: 120, hr: 75, aw: 100, md: 0 },
+  target: { bp: 120, hr: 75, aw: 100, md: 0 },
+  steroidClock: 0
+};
+
+function p3Targets() {
+  if (!p3.active) return { bp: NORMAL.bp, hr: NORMAL.hr, aw: NORMAL.aw, md: NORMAL.md };
+
+  var t = { bp: ANA.bp, hr: ANA.hr, aw: ANA.aw, md: ANA.md };
+
+  /* H1 blockade: trims the histamine share only. Leukotrienes, PAF and
+     PGD2 are untouched, so shock and bronchospasm persist. */
+  if (p3.given.anti) { t.bp += 6; t.aw += 6; t.md -= 14; }
+
+  /* Corticosteroid: genomic. Deliberately changes nothing acutely. */
+
+  /* Adrenaline: alpha1 + beta1 + beta2 together. */
+  if (p3.given.adren) { t.bp = 112; t.hr = 98; t.aw = 92; t.md = 24; }
+
+  return t;
+}
+
+function setGauge(id, val, max, markVal, good) {
+  var pct = Math.max(0, Math.min(100, (val / max) * 100));
+  var f = el('g-' + id);
+  f.style.width = pct + '%';
+  f.style.background = good(val) ? '#15803d' : (val === 0 ? '#15803d' : '#b91c1c');
+  el('g-' + id + '-mark').style.left = ((markVal / max) * 100) + '%';
+}
+
+function renderP3() {
+  var c = p3.cur;
+  var bp = Math.round(c.bp), hr = Math.round(c.hr), aw = Math.round(c.aw), md = Math.round(c.md);
+
+  el('v-bp').textContent = bp;
+  el('v-hr').textContent = hr;
+  el('v-aw').textContent = aw + '%';
+  el('v-md').textContent = md + '%';
+  el('g-bp-val').textContent = bp + ' mmHg';
+  el('g-hr-val').textContent = hr + ' bpm';
+  el('g-aw-val').textContent = aw + '%';
+  el('g-md-val').textContent = md + '%';
+
+  el('v-bp-note').textContent = bp < 90 ? 'mmHg \u2014 SHOCK' : 'mmHg \u2014 adequate';
+  el('v-hr-note').textContent = hr > 120 ? 'bpm \u2014 tachycardic' : 'bpm \u2014 sinus';
+  el('v-aw-note').textContent = aw < 50 ? 'severe bronchospasm' : aw < 85 ? 'narrowed' : 'patent';
+  el('v-md-note').textContent = md > 60 ? 'storm in progress' : md > 20 ? 'subsiding' : 'quiet';
+
+  setGauge('bp', c.bp, 180, 90, function (v) { return v >= 90; });
+  setGauge('hr', c.hr, 200, 120, function (v) { return v <= 120; });
+  setGauge('aw', c.aw, 100, 50, function (v) { return v >= 50; });
+  setGauge('md', c.md, 100, 60, function (v) { return v <= 60; });
+
+  /* anatomy: vessel width tracks vasodilation, bronchus width tracks calibre */
+  var vesselW = 10 + (1 - c.bp / 120) * 12;             // dilated and leaky when BP is low
+  el('vessel').setAttribute('stroke-width', Math.max(6, Math.min(24, vesselW)).toFixed(1));
+  el('bronchus').setAttribute('stroke-width', Math.max(1.6, (c.aw / 100) * 9).toFixed(1));
+  el('leak-grp').setAttribute('opacity', c.md > 45 ? '0.95' : '0');
+
+  var heart = el('heart');
+  heart.setAttribute('fill', c.bp < 90 ? '#fecaca' : '#fca5a5');
+  el('heart-cap').textContent = c.bp < 90 ? 'output failing' : 'output restored';
+  el('vessel-cap').textContent = c.bp < 90 ? 'dilated, leaking' : 'tone restored';
+  el('lung-cap').textContent = c.aw < 50 ? 'bronchoconstricted' : c.aw < 85 ? 'partly narrowed' : 'airways patent';
+  el('lung-u').setAttribute('opacity', 0.45 + (c.aw / 100) * 0.45);
+  el('lung-l').setAttribute('opacity', 0.45 + (c.aw / 100) * 0.45);
+
+  var showRx = p3.given.adren ? '1' : '0';
+  el('rx-alpha').setAttribute('opacity', showRx);
+  el('rx-beta1').setAttribute('opacity', showRx);
+  el('rx-beta2').setAttribute('opacity', showRx);
+
+  /* buttons */
+  ['anti', 'steroid', 'adren'].forEach(function (k) {
+    var b = el('rx-' + k);
+    b.disabled = !p3.active || p3.given[k];
+  });
+  el('rx-anti').classList.toggle('fired-bad', p3.given.anti);
+  el('rx-steroid').classList.toggle('fired-bad', p3.given.steroid);
+  el('rx-adren').classList.toggle('fired', p3.given.adren);
+
+  /* status */
+  var box = el('ana-status'), cls, title, body;
+  if (!p3.active) {
+    cls = 'status-safe'; title = 'Patient stable';
+    body = 'Start the anaphylaxis scenario to begin.';
+  } else if (p3.given.adren) {
+    cls = 'status-safe'; title = 'Adrenaline working on all three fronts';
+    body = '\u03B11 vasoconstriction restores BP and shrinks mucosal oedema, \u03B21 inotropy and chronotropy restore cardiac output, ' +
+           '\u03B22 bronchodilation opens the airway and \u03B22 mast cell stabilisation halts further degranulation.';
+  } else if (p3.given.anti && p3.given.steroid) {
+    cls = 'status-bad'; title = 'Still in shock \u2014 neither adjunct is a rescue';
+    body = 'H1 blockade trimmed the histamine component and the steroid has not begun transcribing. BP and airway remain critical.';
+  } else if (p3.given.anti) {
+    cls = 'status-bad'; title = 'Ineffective rescue: cannot reverse hypotension or bronchospasm';
+    body = 'H1 blockade helps urticaria and itch only. Leukotrienes, PAF and PGD2 are unopposed, so the shock continues.';
+  } else if (p3.given.steroid) {
+    cls = 'status-bad'; title = 'Too slow for acute rescue: genomic mechanism takes hours';
+    body = 'The corticosteroid must enter the nucleus and alter transcription. Nothing changes in the next few minutes.';
+  } else {
+    cls = 'status-bad'; title = 'Systemic anaphylaxis in progress';
+    body = 'Vasodilation, capillary leak and bronchospasm together. Choose an intervention.';
+  }
+  box.className = 'status-line ' + cls;
+  box.innerHTML = '<strong>' + title + '</strong>' + body;
+
+  /* genomic clock */
+  var cn = el('clock-note');
+  if (p3.given.steroid) {
+    cn.hidden = false;
+    var pct = Math.min(100, (p3.steroidClock / 240) * 100);
+    cn.innerHTML = '<b>Genomic transcription clock:</b> ' +
+      Math.floor(p3.steroidClock / 60) + ' h ' + Math.round(p3.steroidClock % 60) + ' min of 4\u20136 h elapsed ' +
+      '(' + pct.toFixed(0) + '% of the way to a measurable anti-inflammatory effect). ' +
+      'Acute reversal in this window: <b>none</b>.';
+  } else {
+    cn.hidden = true;
+  }
+}
+
+/* blood flow dots travelling along the vessel path */
+var flowDots = [];
+function buildFlow() {
+  var g = el('flow-grp');
+  for (var i = 0; i < 14; i++) {
+    var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('r', '3');
+    c.setAttribute('fill', '#dc2626');
+    c.setAttribute('class', 'flow-dot');
+    g.appendChild(c);
+    flowDots.push({ node: c, off: i / 14 });
+  }
+}
+
+var lastTs = 0;
+function tick(ts) {
+  var dt = Math.min(64, ts - lastTs || 16);
+  lastTs = ts;
+
+  /* ease current vitals toward their targets */
+  var tg = p3Targets();
+  var k = 1 - Math.exp(-dt / 320);
+  ['bp', 'hr', 'aw', 'md'].forEach(function (key) {
+    p3.cur[key] += (tg[key] - p3.cur[key]) * k;
+  });
+
+  if (p3.given.steroid) p3.steroidClock += dt / 1000 * 12;   // 12 simulated minutes per second
+
+  /* move the flow dots: speed follows cardiac output */
+  var path = el('vessel');
+  var len = path.getTotalLength();
+  var speed = 0.06 + (p3.cur.bp / 120) * 0.22;
+  flowDots.forEach(function (d) {
+    d.off = (d.off + (dt / 1000) * speed) % 1;
+    var pt = path.getPointAtLength(d.off * len);
+    d.node.setAttribute('cx', pt.x);
+    d.node.setAttribute('cy', pt.y);
+    d.node.setAttribute('opacity', p3.cur.bp < 90 ? 0.4 : 0.9);
+    d.node.setAttribute('r', p3.cur.bp < 90 ? 2.2 : 3);
+  });
+
+  renderP3();
+  requestAnimationFrame(tick);
+}
+
+function wireP3() {
+  el('start-ana').onclick = function () {
+    p3.active = true;
+    p3.given = { anti: false, steroid: false, adren: false };
+    p3.steroidClock = 0;
+    renderP3();
+  };
+  el('reset-ana').onclick = function () {
+    p3.active = false;
+    p3.given = { anti: false, steroid: false, adren: false };
+    p3.steroidClock = 0;
+    renderP3();
+  };
+  el('rx-anti').onclick = function () { p3.given.anti = true; renderP3(); };
+  el('rx-steroid').onclick = function () { p3.given.steroid = true; renderP3(); };
+  el('rx-adren').onclick = function () { p3.given.adren = true; renderP3(); };
+}
+
+/* =====================================================================
+   Concept check
+   ===================================================================== */
+var QUIZ = [
+  {
+    q: 'A patient takes sodium cromoglicate ten minutes after a bee sting. Why does it not help?',
+    opts: [
+      'It stabilises mast cell membranes to prevent granule release, so once degranulation has happened there is nothing left to prevent.',
+      'It is a competitive H1 antagonist with a slow onset, so it needs about an hour to occupy receptors.',
+      'It is inactivated by the venom.',
+      'It only works on basophils, not mast cells.'
+    ],
+    a: 0,
+    why: 'Cromoglicate acts upstream, on the mast cell itself. Histamine already in the tissue is unaffected because the drug has no receptor-blocking action at all. Set the simulator to Cromoglicate + After to see the curve sit exactly on the no-drug reference.'
+  },
+  {
+    q: 'Why is promethazine useful for motion sickness while cetirizine is not?',
+    opts: [
+      'Promethazine crosses the blood-brain barrier and blocks vestibular H1 and M1 receptors; cetirizine is pumped out of the CNS by P-glycoprotein.',
+      'Promethazine is a more potent H1 antagonist at every site in the body.',
+      'Cetirizine is an agonist at vestibular H1 receptors.',
+      'Motion sickness is caused by peripheral histamine release that only promethazine reaches.'
+    ],
+    a: 0,
+    why: 'The two drugs have comparable peripheral H1 blockade. The difference is CNS penetration: for motion sickness the central effect is the therapeutic one, which is why the same property that makes first-generation agents sedating also makes them useful here.'
+  },
+  {
+    q: 'In acute anaphylaxis, why is an antihistamine an inadequate rescue?',
+    opts: [
+      'It blocks only H1, while leukotrienes, PAF and PGD2 continue to drive vasodilation, capillary leak and bronchospasm.',
+      'Histamine is not involved in anaphylaxis at all.',
+      'Antihistamines take about thirty seconds too long to act.',
+      'Antihistamines cause vasodilation and so worsen the hypotension directly.'
+    ],
+    a: 0,
+    why: 'Histamine is one mediator among several. Blocking its receptor treats urticaria and itch but leaves the rest of the storm untouched, which is why the BP and airway gauges barely move. Adrenaline is first-line because it opposes the whole picture physiologically rather than blocking a single receptor.'
+  }
+];
+
+var answered = 0;
+function buildQuiz() {
+  var host = el('quiz');
+  QUIZ.forEach(function (item, idx) {
+    var wrap = document.createElement('div');
+    wrap.className = 'question';
+
+    var q = document.createElement('p');
+    q.className = 'q-text';
+    q.textContent = (idx + 1) + '. ' + item.q;
+    wrap.appendChild(q);
+
+    var exp = document.createElement('div');
+    exp.className = 'explain';
+    exp.textContent = item.why;
+
+    var done = false, btns = [];
+    item.opts.forEach(function (text, oi) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'option';
+      b.textContent = text;
+      b.onclick = function () {
+        if (done) return;
+        done = true; answered++;
+        btns.forEach(function (other, kk) { if (kk === item.a) other.classList.add('correct'); });
+        if (oi !== item.a) b.classList.add('wrong');
+        exp.classList.add('show');
+        el('quiz-score').textContent = answered + ' of ' + QUIZ.length + ' answered';
+      };
+      btns.push(b);
+      wrap.appendChild(b);
+    });
+
+    wrap.appendChild(exp);
+    host.appendChild(wrap);
+  });
+}
+
+/* =====================================================================
+   Wiring
+   ===================================================================== */
+buildP1Controls();
+buildTiers();
+buildQuiz();
+buildFlow();
+wireP3();
+
+el('trigger-btn').onclick = function () { p1.fired = true; renderP1(); };
+el('reset-skin').onclick = function () { p1.fired = false; renderP1(); };
+
+var rt = null;
+window.addEventListener('resize', function () {
+  clearTimeout(rt);
+  rt = setTimeout(renderP1, 120);
+});
+
+renderP1();
+renderP2();
+renderP3();
+requestAnimationFrame(tick);
+</script>
+
+</body>
+</html>
