@@ -1,0 +1,2441 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEOH201 (2026): Drugs for Asthma</title>
+<style>
+/* =========================================================================
+   DEOH201 (2026) - Drugs for Asthma
+   Single-file lecture deck. All CSS, SVG and JS inline; works offline.
+
+   Semantic colour code, carried through every diagram without exception:
+     emerald/teal   sympathetic, beta-2, bronchodilation
+     amber          parasympathetic, M3, bronchoconstriction
+     indigo/violet  airway inflammation and the drugs that suppress it
+     crimson        danger, mortality, open-loop SABA overuse
+   ========================================================================= */
+
+:root{
+  --bg:#070d1a;
+  --bg-2:#0d1628;
+  --panel:#111c33;
+  --panel-2:#16233d;
+  --border:#24395e;
+  --border-soft:#1b2b47;
+  --text:#eaf1fb;
+  --text-mid:#b4c6e0;
+  --text-dim:#7e93b4;
+
+  --beta:#10b981;          /* sympathetic / beta-2 / dilation */
+  --beta-dim:#064e3b;
+  --musc:#f59e0b;          /* parasympathetic / M3 / constriction */
+  --musc-dim:#5c3c06;
+  --inflam:#8b5cf6;        /* inflammation / ICS */
+  --inflam-dim:#3b2a6b;
+  --danger:#f43f5e;        /* mortality / open loop */
+  --danger-dim:#5c1125;
+
+  --lumen:#0ea5e9;
+  --shadow:0 18px 50px -18px rgba(0,0,0,.85);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.65;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- chrome -------------------------------------------------- */
+.chrome{
+  position:fixed; inset:0 0 auto 0; height:46px; z-index:40;
+  display:flex; align-items:center; gap:14px;
+  padding:0 18px;
+  background:rgba(7,13,26,.86);
+  border-bottom:1px solid var(--border-soft);
+  backdrop-filter:blur(8px);
+  font-size:13px;
+}
+.return-btn{
+  display:inline-flex; align-items:center; gap:7px;
+  color:var(--text-mid); text-decoration:none;
+  border:1px solid var(--border); border-radius:7px;
+  padding:5px 11px; font-size:12.5px; font-weight:600;
+  background:var(--panel);
+  transition:background .18s,color .18s,transform .18s,border-color .18s;
+}
+.return-btn:hover{background:var(--panel-2); color:var(--text); transform:translateY(-1px); border-color:var(--beta)}
+.chrome .course{color:var(--text-dim); font-weight:600; letter-spacing:.055em; text-transform:uppercase; font-size:11px}
+.chrome .spacer{flex:1}
+.chrome .counter{
+  font-variant-numeric:tabular-nums; color:var(--text-mid);
+  font-size:12.5px; font-weight:600;
+  border:1px solid var(--border); border-radius:7px; padding:5px 11px; background:var(--panel);
+}
+.hintkeys{color:var(--text-dim); font-size:11.5px}
+.hintkeys kbd{
+  display:inline-block; border:1px solid var(--border); border-bottom-width:2px;
+  border-radius:4px; padding:0 5px; background:var(--panel-2);
+  font:600 10.5px/1.6 ui-monospace,Menlo,Consolas,monospace; color:var(--text-mid);
+}
+
+/* ---------- progress ------------------------------------------------ */
+.progress{
+  position:fixed; left:0; right:0; bottom:0; height:12px; z-index:40;
+  background:rgba(7,13,26,.9); border-top:1px solid var(--border-soft);
+  cursor:pointer;
+}
+.progress .bar{
+  height:100%; width:0;
+  background:linear-gradient(90deg,var(--beta),#06b6d4 55%,var(--inflam));
+  transition:width .38s cubic-bezier(.4,0,.2,1);
+}
+.progress .ticks{position:absolute; inset:0; display:flex}
+.progress .ticks span{flex:1; border-right:1px solid rgba(7,13,26,.75)}
+.progress .ticks span:last-child{border-right:0}
+
+/* ---------- slides -------------------------------------------------- */
+.slides{position:fixed; inset:46px 0 12px 0; z-index:10}
+.slide{
+  position:absolute; inset:0;
+  padding:clamp(18px,3.1vh,40px) clamp(22px,3.6vw,64px);
+  display:flex; flex-direction:column;
+  opacity:0; visibility:hidden;
+  transform:translateY(16px) scale(.995);
+  transition:opacity .42s ease, transform .42s cubic-bezier(.4,0,.2,1), visibility 0s linear .42s;
+  overflow:hidden;
+  /* One type scale drives the whole slide, so every slide shrinks together
+     rather than each element needing its own media query. */
+  font-size:clamp(10.5px, 1.02vh + 0.41vw, 18.5px);
+}
+.slide.active{opacity:1; visibility:visible; transform:none; transition-delay:0s,0s,0s}
+
+h2.stitle{
+  font-size:2.15em; line-height:1.18; font-weight:800; letter-spacing:-.02em;
+  margin-bottom:.15em;
+}
+.kicker{
+  font-size:.82em; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--text-dim); margin-bottom:.5em;
+}
+.sub{font-size:1.02em; color:var(--text-mid); max-width:62em; margin-bottom:1em}
+.body{flex:1; min-height:0; display:flex; flex-direction:column; gap:.9em}
+
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:1.1em; flex:1; min-height:0}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:.9em; flex:1; min-height:0}
+.grid-side{display:grid; grid-template-columns:1.15fr .85fr; gap:1.1em; flex:1; min-height:0}
+
+.card{
+  background:var(--panel); border:1px solid var(--border-soft); border-radius:12px;
+  padding:.95em 1.1em; display:flex; flex-direction:column; min-height:0;
+  box-shadow:var(--shadow);
+}
+.card h3{font-size:1.06em; font-weight:750; margin-bottom:.4em; display:flex; align-items:center; gap:.45em}
+.card p{font-size:.93em; color:var(--text-mid)}
+.card.beta{border-color:rgba(16,185,129,.42)}
+.card.musc{border-color:rgba(245,158,11,.42)}
+.card.inflam{border-color:rgba(139,92,246,.42)}
+.card.danger{border-color:rgba(244,63,94,.45)}
+.card.beta h3{color:var(--beta)}
+.card.musc h3{color:var(--musc)}
+.card.inflam h3{color:var(--inflam)}
+.card.danger h3{color:var(--danger)}
+
+.dot{width:.62em;height:.62em;border-radius:50%;flex:none}
+.dot.beta{background:var(--beta)} .dot.musc{background:var(--musc)}
+.dot.inflam{background:var(--inflam)} .dot.danger{background:var(--danger)}
+
+ul.bul{list-style:none; display:flex; flex-direction:column; gap:.42em; font-size:.93em; color:var(--text-mid)}
+ul.bul li{display:flex; gap:.6em; align-items:flex-start}
+ul.bul li::before{
+  content:""; width:.42em; height:.42em; border-radius:50%; background:var(--beta);
+  margin-top:.62em; flex:none;
+}
+ul.bul.musc li::before{background:var(--musc)}
+ul.bul.inflam li::before{background:var(--inflam)}
+ul.bul.danger li::before{background:var(--danger)}
+ul.bul.dim li::before{background:var(--text-dim)}
+
+.svg-wrap{flex:1; min-height:0; display:flex; align-items:center; justify-content:center}
+.svg-wrap svg{max-width:100%; max-height:100%; height:auto; display:block}
+svg text{font-family:inherit}
+
+strong{color:var(--text); font-weight:700}
+em.hl{font-style:normal; color:var(--beta); font-weight:700}
+em.hlm{font-style:normal; color:var(--musc); font-weight:700}
+em.hli{font-style:normal; color:var(--inflam); font-weight:700}
+em.hld{font-style:normal; color:var(--danger); font-weight:700}
+
+/* ---------- controls ------------------------------------------------ */
+.controls{
+  display:flex; flex-wrap:wrap; gap:.7em; align-items:flex-end;
+  background:var(--bg-2); border:1px solid var(--border-soft);
+  border-radius:11px; padding:.7em .9em;
+}
+.ctl{display:flex; flex-direction:column; gap:.25em; min-width:10em; flex:1}
+.ctl label{font-size:.8em; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--text-dim)}
+.ctl .val{font-variant-numeric:tabular-nums; color:var(--text); font-weight:700}
+input[type=range]{
+  -webkit-appearance:none; appearance:none; width:100%; height:5px; border-radius:3px;
+  background:var(--border); outline:none; cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; appearance:none; width:16px; height:16px; border-radius:50%;
+  background:var(--accent-thumb,#fff); border:2px solid var(--bg); cursor:pointer;
+  box-shadow:0 2px 6px rgba(0,0,0,.5);
+}
+input[type=range]::-moz-range-thumb{
+  width:14px; height:14px; border-radius:50%; background:var(--accent-thumb,#fff);
+  border:2px solid var(--bg); cursor:pointer;
+}
+input[type=range].beta{--accent-thumb:var(--beta)}
+input[type=range].musc{--accent-thumb:var(--musc)}
+input[type=range].inflam{--accent-thumb:var(--inflam)}
+
+/* Clickable controls are tactile: border, shadow, hover lift.
+   Static readouts below are deliberately flat so they never look pressable. */
+.btn{
+  font:inherit; font-size:.88em; font-weight:700; color:var(--text-mid);
+  background:var(--panel); border:1px solid var(--border); border-radius:8px;
+  padding:.45em .95em; cursor:pointer;
+  box-shadow:0 2px 0 rgba(0,0,0,.35);
+  transition:transform .15s, background .15s, color .15s, border-color .15s;
+  display:inline-flex; align-items:center; gap:.45em;
+}
+.btn:hover{transform:translateY(-1px); background:var(--panel-2); color:var(--text)}
+.btn:active{transform:translateY(0)}
+.btn[aria-pressed=true]{color:#06240f; background:var(--beta); border-color:var(--beta)}
+.btn.musc[aria-pressed=true]{color:#2a1a00; background:var(--musc); border-color:var(--musc)}
+.btn.inflam[aria-pressed=true]{color:#fff; background:var(--inflam); border-color:var(--inflam)}
+.btn.danger[aria-pressed=true]{color:#fff; background:var(--danger); border-color:var(--danger)}
+.btn .swatch{width:.6em;height:.6em;border-radius:50%;background:currentColor;flex:none}
+
+.readouts{display:flex; gap:.6em; flex-wrap:wrap}
+.ro{
+  background:var(--bg-2); border:1px solid var(--border-soft); border-radius:9px;
+  padding:.45em .75em; flex:1; min-width:7.5em;
+}
+.ro .k{font-size:.72em; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--text-dim)}
+.ro .v{font-size:1.32em; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.25}
+.ro .u{font-size:.68em; color:var(--text-dim); font-weight:600; text-transform:none}
+
+/* ---------- tables -------------------------------------------------- */
+table.matrix{width:100%; border-collapse:collapse; font-size:.9em}
+table.matrix th,table.matrix td{
+  text-align:left; padding:.52em .7em; border-bottom:1px solid var(--border-soft);
+  vertical-align:middle;
+}
+table.matrix thead th{
+  font-size:.78em; letter-spacing:.09em; text-transform:uppercase; color:var(--text-dim);
+  border-bottom:1px solid var(--border);
+}
+table.matrix tbody tr{cursor:pointer; transition:background .16s}
+table.matrix tbody tr:hover{background:var(--panel-2)}
+table.matrix tbody tr.sel{background:var(--panel-2)}
+table.matrix tbody tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--row-accent,var(--beta))}
+td.cls{font-weight:800; color:var(--row-accent,var(--text))}
+td.drug{color:var(--text)}
+.tag{
+  display:inline-block; font-size:.78em; font-weight:700; padding:.12em .5em;
+  border-radius:5px; border:1px solid currentColor; white-space:nowrap;
+}
+
+/* ---------- title slide --------------------------------------------- */
+#s-title{justify-content:center; align-items:flex-start; position:relative}
+#treeBg{position:absolute; inset:0; width:100%; height:100%; z-index:0; opacity:.3}
+#s-title .inner{position:relative; z-index:1; max-width:34em}
+.title-main{
+  font-size:3.5em; font-weight:850; line-height:1.06; letter-spacing:-.03em;
+  background:linear-gradient(100deg,#eaf1fb 10%,var(--beta) 52%,var(--inflam) 94%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  margin:.1em 0 .25em;
+}
+.title-rule{width:5em; height:3px; border-radius:2px;
+  background:linear-gradient(90deg,var(--beta),var(--inflam)); margin:.7em 0 .85em}
+.byline{font-size:1.18em; font-weight:700}
+.byline .mail{color:var(--beta); text-decoration:none; font-weight:600; font-size:.88em}
+.byline .mail:hover{text-decoration:underline}
+.affil{color:var(--text-dim); font-size:.95em; margin-top:.2em}
+
+/* ---------- presenter notes ----------------------------------------- */
+.notes{
+  position:fixed; right:0; top:46px; bottom:12px; width:min(390px,34vw); z-index:45;
+  background:var(--bg-2); border-left:1px solid var(--border);
+  transform:translateX(101%); transition:transform .34s cubic-bezier(.4,0,.2,1);
+  display:flex; flex-direction:column; box-shadow:-20px 0 50px -20px rgba(0,0,0,.9);
+}
+.notes.open{transform:none}
+.notes header{
+  padding:.8em 1.1em; border-bottom:1px solid var(--border-soft);
+  display:flex; align-items:center; justify-content:space-between; gap:1em;
+}
+.notes header h4{font-size:.8em; letter-spacing:.12em; text-transform:uppercase; color:var(--text-dim)}
+.notes .content{padding:1.1em; overflow-y:auto; font-size:13.5px; color:var(--text-mid); line-height:1.7}
+.notes .content li{margin:0 0 .6em 1.1em}
+.notes .content strong{color:var(--text)}
+
+footer.disclaimer{
+  position:fixed; left:0; right:0; bottom:12px; z-index:5;
+  text-align:center; font-size:10.5px; color:#44557a; padding:2px 0 3px;
+  pointer-events:none;
+}
+
+/* ---------- animation ----------------------------------------------- */
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+#treeBg g.tree{transform-origin:50% 100%; animation:breathe 7s ease-in-out infinite}
+@keyframes dashflow{to{stroke-dashoffset:-100}}
+.flow{stroke-dasharray:7 9; animation:dashflow 2.4s linear infinite}
+@keyframes pulse{0%,100%{opacity:.45;r:4}50%{opacity:1;r:6.5}}
+.pulser{animation:pulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s !important; animation-iteration-count:1 !important}
+  .slide{transition-duration:.001s}
+}
+
+/* ---------- polls and QR codes --------------------------------------
+   Polls use the lumen sky-blue: it is not one of the four pharmacological
+   colours, so a poll never implies a mechanism by its colour alone. */
+.poll-grid{display:grid; grid-template-columns:1.3fr .7fr; gap:1.1em; flex:1; min-height:0}
+.card .poll-q{font-size:1.45em; font-weight:750; line-height:1.4; color:var(--text); margin-bottom:.75em}
+.poll-opts{display:flex; flex-direction:column; gap:.55em}
+.popt{
+  position:relative; overflow:hidden; width:100%;
+  display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:.8em;
+  font:inherit; font-size:1.12em; color:var(--text); text-align:left;
+  background:var(--bg-2); border:1px solid var(--border); border-radius:10px;
+  padding:.55em .85em; cursor:pointer;
+  box-shadow:0 2px 0 rgba(0,0,0,.35);
+  transition:border-color .2s, opacity .25s, transform .15s;
+}
+.popt:hover{border-color:var(--lumen); transform:translateY(-1px)}
+.popt .fill{position:absolute; inset:0 auto 0 0; width:0; background:rgba(14,165,233,.2); transition:width .4s cubic-bezier(.4,0,.2,1)}
+.popt > :not(.fill){position:relative}
+.popt .letter{
+  width:2em; height:2em; border-radius:50%; display:grid; place-items:center;
+  border:1.5px solid var(--lumen); color:var(--lumen); font-weight:800; font-size:.92em;
+}
+.popt .n{font-variant-numeric:tabular-nums; font-weight:800; color:var(--text-mid); font-size:.95em; white-space:nowrap}
+.poll.revealed .popt.correct{border-color:var(--beta)}
+.poll.revealed .popt.correct .fill{background:rgba(16,185,129,.26)}
+.poll.revealed .popt.correct .letter{border-color:var(--beta); color:#06240f; background:var(--beta)}
+.poll.revealed .popt:not(.correct){opacity:.5}
+.poll.revealed .popt.chosen:not(.correct){opacity:1; border-color:var(--danger)}
+.popt.chosen .letter{border-width:2.5px}
+.poll-why{display:none; margin-top:.8em}
+.poll.revealed .poll-why{display:block}
+.poll-meta{margin-top:.6em; font-size:.85em; color:var(--text-dim); font-variant-numeric:tabular-nums}
+.qr-side{align-items:center; text-align:center; gap:.55em}
+.qr-side .qr-box{flex:1; min-height:0; width:100%}
+.qr-box{background:#fff; border-radius:12px; padding:.5em; display:flex; align-items:center; justify-content:center}
+.qr-box svg{width:100%; height:100%; max-width:100%; max-height:100%; aspect-ratio:1; display:block; shape-rendering:crispEdges}
+.qr-cap{font-size:1em; font-weight:750; color:var(--text)}
+.qr-url{font:600 .74em/1.45 ui-monospace,Menlo,Consolas,monospace; color:var(--text-dim); word-break:break-all; max-width:28em}
+.qr-note{font-size:.78em; color:var(--text-dim)}
+.btn.poll-btn[aria-pressed=true]{color:#03263a; background:var(--lumen); border-color:var(--lumen)}
+
+/* Global QR overlay: one large code, readable from the back of a lecture theatre. */
+.qr-modal{
+  position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center;
+  background:rgba(3,7,16,.84); backdrop-filter:blur(6px); padding:16px;
+}
+.qr-modal.open{display:flex}
+.qr-modal .panel{
+  background:var(--panel); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow);
+  padding:20px 26px; display:flex; flex-direction:column; align-items:center; gap:10px; max-width:96vw;
+}
+.qr-modal h3{font-size:20px; font-weight:800}
+.qr-modal .qr-box{width:min(62vh,84vw); height:min(62vh,84vw)}
+.qr-modal .qr-url{font-size:13px}
+
+/* Student answer page: opened by scanning a poll code (#poll=N). */
+#student{display:none}
+body.student{overflow:auto}
+body.student .slides, body.student .progress, body.student .notes,
+body.student .hintkeys, body.student #notesBtn, body.student #qrBtn, body.student .counter{display:none}
+body.student #student{display:block; max-width:640px; margin:0 auto; padding:64px 16px 24px; font-size:16px}
+body.student footer.disclaimer{position:static; padding:18px 12px 24px}
+#student .card{box-shadow:none}
+#student .card .poll-q{font-size:1.18em}
+#student .popt{padding:.75em .9em}
+#student .poll-why{margin-top:1em}
+#student .verdict{font-weight:800; margin-top:1em; font-size:1.05em}
+
+/* Stack to one column on narrow screens, per the house rule. */
+@media (max-width:900px){
+  .grid2,.grid3,.grid-side,.poll-grid{grid-template-columns:1fr; overflow-y:auto}
+  .qr-side .qr-box{flex:none; width:min(60vw,260px); height:min(60vw,260px)}
+  .hintkeys{display:none}
+  .notes{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="chrome">
+  <a class="return-btn" href="index.html">&#8592; All simulations</a>
+  <span class="course">DEOH201 &middot; 2026 &middot; Drugs for Asthma</span>
+  <span class="spacer"></span>
+  <span class="hintkeys">
+    <kbd>&#8592;</kbd> <kbd>&#8594;</kbd> move &nbsp; <kbd>P</kbd> notes &nbsp; <kbd>Q</kbd> QR &nbsp; <kbd>F</kbd> full screen
+  </span>
+  <button class="btn poll-btn" id="qrBtn" aria-pressed="false" aria-haspopup="dialog" title="QR code for this lecture (Q)">QR</button>
+  <button class="btn" id="notesBtn" aria-pressed="false" title="Presenter notes (P)">Notes</button>
+  <span class="counter"><span id="cur">1</span> / <span id="tot">22</span></span>
+</header>
+
+<div class="slides" id="slides">
+
+<!-- ================= 1 TITLE ================= -->
+<section class="slide" id="s-title" data-notes="
+<li>Welcome. Today is about <strong>why the drug we all picture for asthma &mdash; the blue reliever &mdash; is no longer the foundation of treatment</strong>.</li>
+<li>Thread for the hour: asthma is <strong>two diseases in one airway</strong>. Bronchospasm is the symptom; inflammation is the disease. Treat only the first and you lose patients.</li>
+<li>Flag early that the flagship slide is the <strong>feedback-loop simulator</strong> (slide 16). Everything before it is the set-up.</li>">
+  <svg id="treeBg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="inner">
+    <div class="kicker">Department of Pharmacology &amp; Toxicology</div>
+    <h1 class="title-main">Drugs for Asthma</h1>
+    <div class="title-rule"></div>
+    <div class="byline">
+      Professor John Ashton<br>
+      <a class="mail" href="mailto:john.ashton@otago.ac.nz">john.ashton@otago.ac.nz</a>
+    </div>
+    <div class="affil">University of Otago &middot; DEOH201 &middot; 2026</div>
+  </div>
+</section>
+
+<!-- ================= 2 OBJECTIVES ================= -->
+<section class="slide" data-notes="
+<li>Read these out; they are the exam contract.</li>
+<li>Emphasise objective 3 &mdash; <strong>why SABA-only is gone</strong> &mdash; because it is the conceptual hinge of the whole lecture.</li>
+<li>MART and AIR are the same idea under two names: maintenance-and-reliever therapy; anti-inflammatory reliever.</li>">
+  <div class="kicker">Slide 2</div>
+  <h2 class="stitle">Learning objectives</h2>
+  <p class="sub">By the end of this lecture you should be able to do each of the following.</p>
+  <div class="body">
+    <div class="grid3">
+      <div class="card inflam">
+        <h3><span class="dot inflam"></span>1 &middot; The disease</h3>
+        <ul class="bul inflam">
+          <li>Describe asthma as an <strong>inflammatory</strong> disease, not merely a spasm of smooth muscle</li>
+          <li>Explain sensitisation, hyper-responsiveness and airway remodelling</li>
+        </ul>
+      </div>
+      <div class="card beta">
+        <h3><span class="dot beta"></span>2 &middot; The drugs</h3>
+        <ul class="bul">
+          <li>State the mechanism of <strong>SABA, LABA, SAMA, LAMA</strong> and <strong>ICS</strong></li>
+          <li>Match each receptor target to its physiological consequence</li>
+        </ul>
+      </div>
+      <div class="card danger">
+        <h3><span class="dot danger"></span>3 &middot; The paradigm shift</h3>
+        <ul class="bul danger">
+          <li>Explain <strong>why SABA-only therapy is no longer recommended</strong></li>
+          <li>Recognise overuse as a signal of under-treated inflammation</li>
+        </ul>
+      </div>
+      <div class="card beta">
+        <h3><span class="dot beta"></span>4 &middot; MART / AIR</h3>
+        <ul class="bul">
+          <li>Explain <strong>maintenance and reliever therapy</strong> with ICS + formoterol</li>
+          <li>Justify why formoterol, and not salmeterol, makes it possible</li>
+        </ul>
+      </div>
+      <div class="card musc">
+        <h3><span class="dot musc"></span>5 &middot; Clinical roles</h3>
+        <ul class="bul musc">
+          <li>Separate <strong>chronic management</strong> from <strong>emergency care</strong></li>
+          <li>Place anticholinergics and nebulised SABA correctly</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background:var(--text-dim)"></span>6 &middot; Safety</h3>
+        <ul class="bul dim">
+          <li>Explain the <strong>&beta;-blocker contraindication</strong></li>
+          <li>Describe ICS adverse effects and how to prevent them</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 DUAL PROBLEM ================= -->
+<section class="slide" data-notes="
+<li><strong>The single most important slide conceptually.</strong> Two problems, one airway.</li>
+<li>Bronchospasm is <strong>fast, visible and reversible</strong>. Inflammation is <strong>slow, invisible and the one that kills</strong>.</li>
+<li>Ask the class: which one does the blue inhaler treat? Answer: only the left-hand column. Hold that thought until slide 15.</li>">
+  <div class="kicker">Slide 3</div>
+  <h2 class="stitle">The dual problem in asthma</h2>
+  <p class="sub">Two distinct pathologies occupy the same airway. Drugs that fix one do nothing for the other.</p>
+  <div class="body">
+    <div class="grid2">
+      <div class="card musc">
+        <h3><span class="dot musc"></span>Bronchospasm</h3>
+        <p>Smooth muscle contracts around the airway. Onset in seconds to minutes; fully reversible with a bronchodilator.</p>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 320 210" role="img" aria-label="Constricted airway with thickened smooth muscle">
+            <defs><radialGradient id="lumA"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#075985"/></radialGradient></defs>
+            <circle cx="160" cy="100" r="78" fill="none" stroke="var(--musc)" stroke-width="17" opacity=".92"/>
+            <circle cx="160" cy="100" r="78" fill="none" stroke="var(--musc)" stroke-width="17" stroke-dasharray="9 13" opacity=".55"/>
+            <circle cx="160" cy="100" r="62" fill="#132033"/>
+            <circle cx="160" cy="100" r="30" fill="url(#lumA)"/>
+            <g stroke="var(--musc)" stroke-width="2.4" stroke-linecap="round">
+              <path d="M160 14 v15"/><path d="M160 171 v15"/><path d="M74 100 h15"/><path d="M231 100 h15"/>
+            </g>
+            <text x="160" y="104" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="800">lumen</text>
+            <text x="160" y="201" text-anchor="middle" fill="var(--musc)" font-size="12.5" font-weight="700">muscle shortens &rarr; lumen collapses</text>
+          </svg>
+        </div>
+        <ul class="bul musc">
+          <li>Mediated by <strong>M&#8323; muscarinic</strong> and inflammatory mediators</li>
+          <li>Resistance rises with the <strong>fourth power</strong> of the radius loss</li>
+        </ul>
+      </div>
+      <div class="card inflam">
+        <h3><span class="dot inflam"></span>Airway inflammation</h3>
+        <p>Mucosal oedema, mucus hypersecretion and hyper-responsiveness. Builds over days to years; a bronchodilator does nothing to it.</p>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 320 210" role="img" aria-label="Inflamed airway with oedema and mucus plugging">
+            <defs><radialGradient id="lumB"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#075985"/></radialGradient></defs>
+            <circle cx="160" cy="100" r="78" fill="none" stroke="#2b3f63" stroke-width="9"/>
+            <circle cx="160" cy="100" r="70" fill="var(--inflam)" opacity=".30"/>
+            <circle cx="160" cy="100" r="54" fill="var(--inflam)" opacity=".42"/>
+            <circle cx="160" cy="100" r="34" fill="url(#lumB)"/>
+            <g fill="#c4b5fd">
+              <circle cx="146" cy="88" r="7" opacity=".85"/><circle cx="176" cy="94" r="5.5" opacity=".8"/>
+              <circle cx="158" cy="112" r="6.5" opacity=".75"/><circle cx="172" cy="78" r="4.5" opacity=".7"/>
+            </g>
+            <g fill="var(--inflam)">
+              <circle class="pulser" cx="110" cy="62" r="5"/><circle class="pulser" cx="214" cy="70" r="5" style="animation-delay:.6s"/>
+              <circle class="pulser" cx="206" cy="142" r="5" style="animation-delay:1.2s"/><circle class="pulser" cx="104" cy="134" r="5" style="animation-delay:1.8s"/>
+            </g>
+            <text x="160" y="201" text-anchor="middle" fill="var(--inflam)" font-size="12.5" font-weight="700">oedema + mucus narrow the lumen</text>
+          </svg>
+        </div>
+        <ul class="bul inflam">
+          <li>Eosinophils, mast cells, T&#8322; cytokines; epithelial damage</li>
+          <li>Drives <strong>hyper-responsiveness</strong> and, over years, remodelling</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4 EXPOSURE ================= -->
+<section class="slide" data-notes="
+<li>The point of the number: the airway is not a passive pipe, it is the body's <strong>largest environmental interface</strong> after the gut.</li>
+<li>Roughly <strong>2,400 km</strong> of conducting airway, ventilated about 20,000 times a day.</li>
+<li>So a protective reflex that narrows the airway is <strong>sensible engineering</strong> &mdash; which is exactly why asthma is a disease of a <em>useful</em> reflex set too sensitive.</li>">
+  <div class="kicker">Slide 4</div>
+  <h2 class="stitle">An enormous exposed surface</h2>
+  <p class="sub">Airway defence evolved to guard a vast, continuously ventilated interface with the outside world.</p>
+  <div class="body">
+    <div class="grid-side">
+      <div class="card">
+        <div class="svg-wrap">
+          <svg viewBox="0 0 520 300" role="img" aria-label="Scale comparison of total airway length">
+            <text x="10" y="26" fill="var(--text-dim)" font-size="12.5" font-weight="700" letter-spacing="1.4">TOTAL AIRWAY LENGTH, END TO END</text>
+            <text x="10" y="86" fill="var(--beta)" font-size="58" font-weight="850">~2,400</text>
+            <text x="190" y="86" fill="var(--text-mid)" font-size="22" font-weight="700">kilometres</text>
+            <rect x="10" y="108" width="500" height="13" rx="6.5" fill="var(--border)"/>
+            <rect x="10" y="108" width="500" height="13" rx="6.5" fill="var(--beta)" opacity=".9"/>
+            <text x="10" y="146" fill="var(--text-dim)" font-size="12">roughly the length of New Zealand, folded into two lungs</text>
+
+            <g transform="translate(0,172)">
+              <text x="10" y="0" fill="var(--text-dim)" font-size="12.5" font-weight="700" letter-spacing="1.4">CONTINUOUSLY EXPOSED TO</text>
+              <g font-size="13" font-weight="650">
+                <rect x="10" y="14" width="112" height="30" rx="7" fill="var(--panel-2)" stroke="var(--border)"/>
+                <text x="66" y="34" text-anchor="middle" fill="var(--text-mid)">pollutants</text>
+                <rect x="132" y="14" width="106" height="30" rx="7" fill="var(--panel-2)" stroke="var(--border)"/>
+                <text x="185" y="34" text-anchor="middle" fill="var(--text-mid)">cold air</text>
+                <rect x="248" y="14" width="112" height="30" rx="7" fill="var(--panel-2)" stroke="var(--border)"/>
+                <text x="304" y="34" text-anchor="middle" fill="var(--text-mid)">allergens</text>
+                <rect x="370" y="14" width="140" height="30" rx="7" fill="var(--panel-2)" stroke="var(--border)"/>
+                <text x="440" y="34" text-anchor="middle" fill="var(--text-mid)">microorganisms</text>
+              </g>
+              <g transform="translate(0,58)" font-size="13" font-weight="650">
+                <text x="10" y="0" fill="var(--text-dim)" font-size="12.5" font-weight="700" letter-spacing="1.4">GUARDED BY</text>
+                <rect x="10" y="14" width="150" height="30" rx="7" fill="rgba(16,185,129,.14)" stroke="var(--beta)"/>
+                <text x="85" y="34" text-anchor="middle" fill="var(--beta)">mucus blanket</text>
+                <rect x="170" y="14" width="168" height="30" rx="7" fill="rgba(16,185,129,.14)" stroke="var(--beta)"/>
+                <text x="254" y="34" text-anchor="middle" fill="var(--beta)">ciliary clearance</text>
+                <rect x="348" y="14" width="162" height="30" rx="7" fill="rgba(16,185,129,.14)" stroke="var(--beta)"/>
+                <text x="429" y="34" text-anchor="middle" fill="var(--beta)">immune cells</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Why this matters pharmacologically</h3>
+        <ul class="bul">
+          <li>The airway must <strong>sample</strong> the environment to breathe, and <strong>defend</strong> against it at the same time</li>
+          <li>Narrowing, mucus and cough are <strong>protective reflexes</strong>, not design faults</li>
+          <li>Asthma is those same reflexes triggered <em class="hli">too easily and for too long</em></li>
+          <li>It also explains the <strong>inhaled route</strong>: deliver drug straight to the target tissue and keep the systemic dose small</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5 INTERACTIVE BRONCHIOLE ================= -->
+<section class="slide" data-notes="
+<li><strong>Interactive.</strong> Drive the two sliders live. Start both at zero, then push parasympathetic up.</li>
+<li>Key teaching point: resistance follows <strong>1/r&#8308;</strong>. Halve the radius and resistance rises sixteen-fold. A small amount of oedema is catastrophic.</li>
+<li>Note there is <strong>no sympathetic nerve supply</strong> to bronchial smooth muscle &mdash; &beta;&#8322; receptors respond to circulating adrenaline, which is why we give the agonist by inhaler.</li>">
+  <div class="kicker">Slide 5 &middot; interactive</div>
+  <h2 class="stitle">Bronchial smooth muscle regulator</h2>
+  <p class="sub">Drag the sliders. Watch the lumen and the airflow resistance respond.</p>
+  <div class="body">
+    <div class="grid-side">
+      <div class="card">
+        <div class="svg-wrap">
+          <svg viewBox="0 0 400 290" role="img" aria-label="Interactive bronchiole cross-section">
+            <defs>
+              <radialGradient id="lumGrad"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="70%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#075985"/></radialGradient>
+            </defs>
+            <circle cx="200" cy="138" r="118" fill="#0c1526" stroke="var(--border)" stroke-width="1.5"/>
+            <circle id="muscleRing" cx="200" cy="138" r="104" fill="none" stroke="var(--musc)" stroke-width="14" opacity=".75"/>
+            <circle id="epith" cx="200" cy="138" r="92" fill="#15233a"/>
+            <circle id="lumen" cx="200" cy="138" r="70" fill="url(#lumGrad)"/>
+            <circle id="lumenRef" cx="200" cy="138" r="70" fill="none" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 5" opacity=".75"/>
+            <text x="200" y="143" id="lumenTxt" text-anchor="middle" fill="#04293d" font-size="16" font-weight="850">100%</text>
+            <g id="betaMarks" stroke="var(--beta)" stroke-width="3" stroke-linecap="round" opacity="0">
+              <path d="M200 20 v16"/><path d="M318 138 h16"/><path d="M200 256 v-16"/><path d="M66 138 h16"/>
+            </g>
+            <text x="200" y="283" text-anchor="middle" fill="var(--text-dim)" font-size="12.5" font-weight="650">dashed ring = resting lumen</text>
+          </svg>
+        </div>
+      </div>
+      <div class="card">
+        <div class="controls">
+          <div class="ctl">
+            <label>Sympathetic &middot; adrenaline &rarr; &beta;&#8322; <span class="val" id="sympV">0%</span></label>
+            <input type="range" class="beta" id="symp" min="0" max="100" value="0">
+          </div>
+          <div class="ctl">
+            <label>Parasympathetic &middot; ACh &rarr; M&#8323; <span class="val" id="paraV">0%</span></label>
+            <input type="range" class="musc" id="para" min="0" max="100" value="0">
+          </div>
+          <button class="btn" id="bronchReset">Reset</button>
+        </div>
+        <div class="readouts" style="margin-top:.8em">
+          <div class="ro"><div class="k">Lumen radius</div><div class="v" id="roRad" style="color:var(--lumen)">100<span class="u">% of rest</span></div></div>
+          <div class="ro"><div class="k">Airflow resistance</div><div class="v" id="roRes" style="color:var(--beta)">1.00<span class="u">&times; rest</span></div></div>
+          <div class="ro"><div class="k">Net tone</div><div class="v" id="roTone">balanced</div></div>
+        </div>
+        <ul class="bul" style="margin-top:.8em">
+          <li><em class="hl">&beta;&#8322; agonist</em> &rarr; G&#8347; &rarr; cAMP &rarr; PKA &rarr; relaxation &rarr; <strong>lumen widens</strong></li>
+          <li><em class="hlm">M&#8323; agonist</em> &rarr; G<sub>q</sub> &rarr; IP&#8323;/Ca&sup2;&#8314; &rarr; contraction &rarr; <strong>lumen narrows</strong></li>
+          <li>Poiseuille: <strong>R &prop; 1/r&#8308;</strong>. A 20% radius loss more than doubles resistance</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6 POLL 1 ================= -->
+<section class="slide poll" data-poll="0" data-notes="
+<li><strong>Live poll 1 of 3.</strong> Give the room about 40 seconds to scan and answer on their phones; each phone checks its own answer.</li>
+<li>For a room result, ask for a show of hands per option and tally with keys <strong>1&ndash;4</strong> (or click an option; Shift-click removes a vote). Press <strong>R</strong> to reveal.</li>
+<li>Common wrong answer: &beta;&#8322;. Turn it round: &beta;&#8322; is the receptor we <em>stimulate</em> to undo this reflex. M&#8323; is the one we <em>block</em>.</li>">
+  <div class="kicker">Slide 6 &middot; live poll 1 of 3</div>
+  <h2 class="stitle">Quick check: who closes the airway?</h2>
+  <p class="sub">Scan the code to answer on your phone.</p>
+  <div class="body" data-poll-body></div>
+</section>
+
+<!-- ================= 7 NOXIOUS STIMULI ================= -->
+<section class="slide" data-notes="
+<li>This is the <strong>normal</strong> protective response. Everyone in the room has it.</li>
+<li>Vagal afferents in the epithelium &rarr; brainstem &rarr; vagal efferent &rarr; ACh on M&#8323;. A reflex arc, not a local event.</li>
+<li>Mention drug triggers explicitly: <strong>&beta;-blockers, aspirin and other NSAIDs</strong> in susceptible people. We return to &beta;-blockers on slide 13.</li>">
+  <div class="kicker">Slide 7</div>
+  <h2 class="stitle">Noxious stimuli and protective narrowing</h2>
+  <p class="sub">In a healthy airway this reflex is proportionate and self-limiting.</p>
+  <div class="body">
+    <div class="svg-wrap">
+      <svg viewBox="0 0 1060 330" role="img" aria-label="Flow diagram from trigger to protective response">
+        <g font-size="13.5" font-weight="650">
+          <text x="18" y="22" fill="var(--text-dim)" font-size="12" font-weight="750" letter-spacing="1.4">TRIGGER</text>
+          <g>
+            <rect x="12" y="34" width="172" height="34" rx="8" fill="var(--panel)" stroke="var(--border)"/><text x="98" y="56" text-anchor="middle" fill="var(--text-mid)">cold, dry air</text>
+            <rect x="12" y="76" width="172" height="34" rx="8" fill="var(--panel)" stroke="var(--border)"/><text x="98" y="98" text-anchor="middle" fill="var(--text-mid)">pollen, allergens</text>
+            <rect x="12" y="118" width="172" height="34" rx="8" fill="var(--panel)" stroke="var(--border)"/><text x="98" y="140" text-anchor="middle" fill="var(--text-mid)">pollution, smoke</text>
+            <rect x="12" y="160" width="172" height="34" rx="8" fill="var(--panel)" stroke="var(--border)"/><text x="98" y="182" text-anchor="middle" fill="var(--text-mid)">respiratory infection</text>
+            <rect x="12" y="202" width="172" height="34" rx="8" fill="rgba(244,63,94,.12)" stroke="var(--danger)"/><text x="98" y="224" text-anchor="middle" fill="var(--danger)">certain drugs</text>
+            <text x="98" y="254" text-anchor="middle" fill="var(--text-dim)" font-size="11.5">&beta;-blockers &middot; NSAIDs</text>
+          </g>
+
+          <path class="flow" d="M192 135 H252" stroke="var(--text-dim)" stroke-width="2.4" fill="none"/>
+          <path d="M248 130 l10 5 -10 5 z" fill="var(--text-dim)"/>
+
+          <text x="266" y="22" fill="var(--text-dim)" font-size="12" font-weight="750" letter-spacing="1.4">SENSOR</text>
+          <rect x="262" y="104" width="184" height="62" rx="9" fill="var(--panel-2)" stroke="var(--border)"/>
+          <text x="354" y="129" text-anchor="middle" fill="var(--text)" font-weight="750">irritant receptors</text>
+          <text x="354" y="150" text-anchor="middle" fill="var(--text-dim)" font-size="12">vagal afferent endings</text>
+
+          <path class="flow" d="M454 135 H514" stroke="var(--musc)" stroke-width="2.4" fill="none"/>
+          <path d="M510 130 l10 5 -10 5 z" fill="var(--musc)"/>
+
+          <text x="528" y="22" fill="var(--text-dim)" font-size="12" font-weight="750" letter-spacing="1.4">REFLEX ARC</text>
+          <rect x="524" y="104" width="190" height="62" rx="9" fill="rgba(245,158,11,.13)" stroke="var(--musc)"/>
+          <text x="619" y="129" text-anchor="middle" fill="var(--musc)" font-weight="750">vagal efferent</text>
+          <text x="619" y="150" text-anchor="middle" fill="var(--musc)" font-size="12">ACh &rarr; M&#8323; receptors</text>
+
+          <path class="flow" d="M722 135 H782" stroke="var(--musc)" stroke-width="2.4" fill="none"/>
+          <path d="M778 130 l10 5 -10 5 z" fill="var(--musc)"/>
+
+          <text x="796" y="22" fill="var(--text-dim)" font-size="12" font-weight="750" letter-spacing="1.4">PROTECTIVE RESPONSE</text>
+          <rect x="792" y="46" width="252" height="40" rx="8" fill="rgba(245,158,11,.13)" stroke="var(--musc)"/>
+          <text x="918" y="71" text-anchor="middle" fill="var(--musc)" font-weight="700">bronchoconstriction</text>
+          <rect x="792" y="96" width="252" height="40" rx="8" fill="rgba(245,158,11,.13)" stroke="var(--musc)"/>
+          <text x="918" y="121" text-anchor="middle" fill="var(--musc)" font-weight="700">mucus secretion</text>
+          <rect x="792" y="146" width="252" height="40" rx="8" fill="rgba(245,158,11,.13)" stroke="var(--musc)"/>
+          <text x="918" y="171" text-anchor="middle" fill="var(--musc)" font-weight="700">cough reflex</text>
+          <text x="918" y="214" text-anchor="middle" fill="var(--beta)" font-size="12.5" font-weight="700">&#10003; limits entry of the irritant</text>
+          <text x="918" y="234" text-anchor="middle" fill="var(--beta)" font-size="12.5" font-weight="700">&#10003; clears it from the airway</text>
+        </g>
+        <rect x="12" y="282" width="1032" height="38" rx="9" fill="rgba(139,92,246,.1)" stroke="var(--inflam)"/>
+        <text x="528" y="306" text-anchor="middle" fill="var(--inflam)" font-size="14" font-weight="700">In asthma this arc is intact &mdash; but the threshold to fire it has collapsed.</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 8 SENSITISATION (INTERACTIVE) ================= -->
+<section class="slide" data-notes="
+<li><strong>Interactive.</strong> Slide the stimulus from zero upward and watch the two airways diverge.</li>
+<li>Normal airway: a big stimulus produces a small, proportionate narrowing. Sensitised airway: a <strong>tiny</strong> stimulus produces a severe one.</li>
+<li>This is <strong>airway hyper-responsiveness</strong> &mdash; a leftward and steeper shift of the stimulus&ndash;response curve. It is maintained by chronic inflammation, which is why ICS, not bronchodilators, reverse it.</li>">
+  <div class="kicker">Slide 8 &middot; interactive</div>
+  <h2 class="stitle">Sensitisation: the same stimulus, two airways</h2>
+  <p class="sub">Chronic inflammation does not just narrow the airway. It lowers the threshold at which narrowing begins.</p>
+  <div class="body">
+    <div class="controls">
+      <div class="ctl" style="max-width:34em">
+        <label>Provoking stimulus <span class="val" id="stimV">0%</span></label>
+        <input type="range" class="inflam" id="stim" min="0" max="100" value="0">
+      </div>
+      <button class="btn" id="stimDemo">Demo sweep</button>
+    </div>
+    <div class="grid2">
+      <div class="card beta">
+        <h3><span class="dot beta"></span>Normal airway</h3>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 300 180" role="img" aria-label="Normal airway response">
+            <circle cx="150" cy="88" r="74" fill="#0c1526" stroke="var(--border)"/>
+            <circle cx="150" cy="88" r="66" fill="none" stroke="var(--beta)" stroke-width="7" opacity=".5"/>
+            <circle id="lumN" cx="150" cy="88" r="58" fill="#0ea5e9"/>
+            <circle cx="150" cy="88" r="58" fill="none" stroke="#64748b" stroke-dasharray="4 5" stroke-width="1.2" opacity=".7"/>
+            <text x="150" y="172" text-anchor="middle" fill="var(--beta)" font-size="13" font-weight="750">proportionate, self-limiting</text>
+          </svg>
+        </div>
+        <div class="readouts">
+          <div class="ro"><div class="k">Lumen</div><div class="v" id="roLumN" style="color:var(--lumen)">100<span class="u">%</span></div></div>
+          <div class="ro"><div class="k">Resistance</div><div class="v" id="roResN" style="color:var(--beta)">1.0<span class="u">&times;</span></div></div>
+        </div>
+      </div>
+      <div class="card inflam">
+        <h3><span class="dot inflam"></span>Sensitised asthmatic airway</h3>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 300 180" role="img" aria-label="Sensitised asthmatic airway response">
+            <circle cx="150" cy="88" r="74" fill="#0c1526" stroke="var(--border)"/>
+            <circle cx="150" cy="88" r="66" fill="none" stroke="var(--inflam)" stroke-width="11" opacity=".55"/>
+            <circle id="lumS" cx="150" cy="88" r="58" fill="#0ea5e9"/>
+            <circle cx="150" cy="88" r="58" fill="none" stroke="#64748b" stroke-dasharray="4 5" stroke-width="1.2" opacity=".7"/>
+            <text x="150" y="172" text-anchor="middle" fill="var(--inflam)" font-size="13" font-weight="750">chronic inflammation + hyper-responsiveness</text>
+          </svg>
+        </div>
+        <div class="readouts">
+          <div class="ro"><div class="k">Lumen</div><div class="v" id="roLumS" style="color:var(--lumen)">100<span class="u">%</span></div></div>
+          <div class="ro"><div class="k">Resistance</div><div class="v" id="roResS" style="color:var(--danger)">1.0<span class="u">&times;</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 9 REMODELLING ================= -->
+<section class="slide" data-notes="
+<li>Timeline, left to right. Stress that this is <strong>years</strong>, and that it is driven by inflammation left untreated.</li>
+<li>Each stage feeds the next: damaged epithelium exposes nerve endings &rarr; more reflex firing &rarr; more inflammation.</li>
+<li>The clinical consequence is on the next slide: once you reach fibrosis, bronchodilators stop working.</li>">
+  <div class="kicker">Slide 9</div>
+  <h2 class="stitle">Chronic inflammation drives remodelling</h2>
+  <p class="sub">Untreated inflammation converts a reversible disease into a structural one.</p>
+  <div class="body">
+    <div class="svg-wrap">
+      <svg viewBox="0 0 1060 300" role="img" aria-label="Progressive remodelling timeline">
+        <defs>
+          <linearGradient id="timeGrad" x1="0" x2="1">
+            <stop offset="0%" stop-color="var(--inflam)"/><stop offset="100%" stop-color="var(--danger)"/>
+          </linearGradient>
+        </defs>
+        <line x1="70" y1="236" x2="990" y2="236" stroke="url(#timeGrad)" stroke-width="4" stroke-linecap="round"/>
+        <text x="70" y="272" fill="var(--text-dim)" font-size="12.5" font-weight="700">weeks</text>
+        <text x="990" y="272" text-anchor="end" fill="var(--danger)" font-size="12.5" font-weight="700">years &mdash; irreversible</text>
+
+        <g font-size="13.5">
+          <g>
+            <circle cx="140" cy="236" r="11" fill="var(--inflam)" stroke="var(--bg)" stroke-width="3"/>
+            <rect x="34" y="52" width="212" height="152" rx="11" fill="var(--panel)" stroke="rgba(139,92,246,.45)"/>
+            <text x="140" y="80" text-anchor="middle" fill="var(--inflam)" font-weight="800" font-size="14.5">1 &middot; Epithelial damage</text>
+            <text x="140" y="108" text-anchor="middle" fill="var(--text-mid)">barrier breaks down,</text>
+            <text x="140" y="128" text-anchor="middle" fill="var(--text-mid)">nerve endings exposed,</text>
+            <text x="140" y="148" text-anchor="middle" fill="var(--text-mid)">cilia lost</text>
+            <text x="140" y="180" text-anchor="middle" fill="var(--beta)" font-size="12.5" font-weight="700">still reversible</text>
+          </g>
+          <g>
+            <circle cx="415" cy="236" r="11" fill="var(--inflam)" stroke="var(--bg)" stroke-width="3"/>
+            <rect x="309" y="52" width="212" height="152" rx="11" fill="var(--panel)" stroke="rgba(139,92,246,.45)"/>
+            <text x="415" y="80" text-anchor="middle" fill="var(--inflam)" font-weight="800" font-size="14.5">2 &middot; Muscle hyperreactivity</text>
+            <text x="415" y="108" text-anchor="middle" fill="var(--text-mid)">smooth muscle mass</text>
+            <text x="415" y="128" text-anchor="middle" fill="var(--text-mid)">increases and responds</text>
+            <text x="415" y="148" text-anchor="middle" fill="var(--text-mid)">to smaller stimuli</text>
+            <text x="415" y="180" text-anchor="middle" fill="var(--beta)" font-size="12.5" font-weight="700">still reversible</text>
+          </g>
+          <g>
+            <circle cx="690" cy="236" r="11" fill="#c026d3" stroke="var(--bg)" stroke-width="3"/>
+            <rect x="584" y="52" width="212" height="152" rx="11" fill="var(--panel)" stroke="rgba(192,38,211,.5)"/>
+            <text x="690" y="80" text-anchor="middle" fill="#e879f9" font-weight="800" font-size="14.5">3 &middot; Mucus overproduction</text>
+            <text x="690" y="108" text-anchor="middle" fill="var(--text-mid)">goblet cell hyperplasia,</text>
+            <text x="690" y="128" text-anchor="middle" fill="var(--text-mid)">plugging of small</text>
+            <text x="690" y="148" text-anchor="middle" fill="var(--text-mid)">airways</text>
+            <text x="690" y="180" text-anchor="middle" fill="var(--musc)" font-size="12.5" font-weight="700">partly reversible</text>
+          </g>
+          <g>
+            <circle cx="950" cy="236" r="11" fill="var(--danger)" stroke="var(--bg)" stroke-width="3"/>
+            <rect x="844" y="52" width="202" height="152" rx="11" fill="rgba(244,63,94,.1)" stroke="var(--danger)"/>
+            <text x="945" y="80" text-anchor="middle" fill="var(--danger)" font-weight="800" font-size="14.5">4 &middot; Remodelling</text>
+            <text x="945" y="108" text-anchor="middle" fill="var(--text-mid)">sub-epithelial fibrosis,</text>
+            <text x="945" y="128" text-anchor="middle" fill="var(--text-mid)">fixed wall thickening,</text>
+            <text x="945" y="148" text-anchor="middle" fill="var(--text-mid)">permanent narrowing</text>
+            <text x="945" y="180" text-anchor="middle" fill="var(--danger)" font-size="12.5" font-weight="800">NOT reversible</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 10 IRREVERSIBLE / ACO ================= -->
+<section class="slide" data-notes="
+<li>Contrast the two columns directly: same symptom, completely different pathology, completely different drug response.</li>
+<li>The clinical test is <strong>reversibility</strong>: give a bronchodilator and re-measure FEV&#8321;. If it does not improve, you are looking at the right-hand column.</li>
+<li>Asthma&ndash;COPD overlap matters because the patient still <em>feels</em> like an asthmatic and keeps reaching for a reliever that can no longer help.</li>">
+  <div class="kicker">Slide 10</div>
+  <h2 class="stitle">When airflow limitation becomes fixed</h2>
+  <p class="sub">Asthma&ndash;COPD overlap: the point at which a bronchodilator has nothing left to relax.</p>
+  <div class="body">
+    <div class="grid2">
+      <div class="card beta">
+        <h3><span class="dot beta"></span>Reversible &middot; smooth muscle spasm</h3>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 340 190" role="img" aria-label="Reversible bronchospasm responding to bronchodilator">
+            <g transform="translate(16,20)">
+              <circle cx="66" cy="70" r="58" fill="#0c1526" stroke="var(--border)"/>
+              <circle cx="66" cy="70" r="50" fill="none" stroke="var(--musc)" stroke-width="13"/>
+              <circle cx="66" cy="70" r="22" fill="#0ea5e9"/>
+              <text x="66" y="150" text-anchor="middle" fill="var(--musc)" font-size="12.5" font-weight="700">constricted</text>
+            </g>
+            <path class="flow" d="M150 90 H200" stroke="var(--beta)" stroke-width="3" fill="none"/>
+            <path d="M196 84 l11 6 -11 6 z" fill="var(--beta)"/>
+            <text x="175" y="76" text-anchor="middle" fill="var(--beta)" font-size="11.5" font-weight="750">SABA</text>
+            <g transform="translate(212,20)">
+              <circle cx="66" cy="70" r="58" fill="#0c1526" stroke="var(--border)"/>
+              <circle cx="66" cy="70" r="50" fill="none" stroke="var(--beta)" stroke-width="7"/>
+              <circle cx="66" cy="70" r="44" fill="#0ea5e9"/>
+              <text x="66" y="150" text-anchor="middle" fill="var(--beta)" font-size="12.5" font-weight="700">dilated &#10003;</text>
+            </g>
+          </svg>
+        </div>
+        <ul class="bul">
+          <li>Muscle is contracted but the <strong>wall is structurally normal</strong></li>
+          <li>FEV&#8321; improves markedly after a bronchodilator</li>
+        </ul>
+      </div>
+      <div class="card danger">
+        <h3><span class="dot danger"></span>Irreversible &middot; fibrosis and scarring</h3>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 340 190" role="img" aria-label="Fixed airway narrowing not responding to bronchodilator">
+            <g transform="translate(16,20)">
+              <circle cx="66" cy="70" r="58" fill="#0c1526" stroke="var(--border)"/>
+              <circle cx="66" cy="70" r="50" fill="none" stroke="var(--danger)" stroke-width="20" opacity=".65"/>
+              <circle cx="66" cy="70" r="50" fill="none" stroke="var(--danger)" stroke-width="20" stroke-dasharray="3 6" opacity=".5"/>
+              <circle cx="66" cy="70" r="20" fill="#0ea5e9"/>
+              <text x="66" y="150" text-anchor="middle" fill="var(--danger)" font-size="12.5" font-weight="700">scarred wall</text>
+            </g>
+            <path class="flow" d="M150 90 H200" stroke="var(--danger)" stroke-width="3" fill="none"/>
+            <path d="M196 84 l11 6 -11 6 z" fill="var(--danger)"/>
+            <text x="175" y="76" text-anchor="middle" fill="var(--danger)" font-size="11.5" font-weight="750">SABA</text>
+            <g transform="translate(212,20)">
+              <circle cx="66" cy="70" r="58" fill="#0c1526" stroke="var(--border)"/>
+              <circle cx="66" cy="70" r="50" fill="none" stroke="var(--danger)" stroke-width="20" opacity=".65"/>
+              <circle cx="66" cy="70" r="21" fill="#0ea5e9"/>
+              <text x="66" y="150" text-anchor="middle" fill="var(--danger)" font-size="12.5" font-weight="800">no change &#10007;</text>
+            </g>
+          </svg>
+        </div>
+        <ul class="bul danger">
+          <li>Collagen deposition has <strong>fixed the wall thickness</strong></li>
+          <li>Overlaps the emphysema / COPD phenotype</li>
+          <li>Prevention is the only treatment &mdash; which means <em class="hli">early ICS</em></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 11 THREE TARGETS ================= -->
+<section class="slide" data-notes="
+<li>Everything in the drug table that follows hangs off these three targets. Make students draw this.</li>
+<li>Two are <strong>membrane receptors on smooth muscle</strong> acting in seconds to minutes. One is a <strong>nuclear receptor</strong> acting over hours to days.</li>
+<li>That time-scale difference is the entire reason a reliever feels effective and a preventer does not.</li>">
+  <div class="kicker">Slide 11</div>
+  <h2 class="stitle">Three drug targets in the airway</h2>
+  <p class="sub">Two membrane receptors control the muscle. One nuclear receptor controls the inflammation.</p>
+  <div class="body">
+    <div class="svg-wrap">
+      <svg viewBox="0 0 1060 340" role="img" aria-label="Receptor level schematic of the three drug targets">
+        <rect x="24" y="40" width="1012" height="266" rx="18" fill="#0c1526" stroke="var(--border)"/>
+        <text x="46" y="68" fill="var(--text-dim)" font-size="12" font-weight="750" letter-spacing="1.4">AIRWAY SMOOTH MUSCLE &amp; EPITHELIAL CELL</text>
+
+        <!-- beta2 -->
+        <g>
+          <rect x="52" y="86" width="300" height="196" rx="12" fill="rgba(16,185,129,.09)" stroke="var(--beta)"/>
+          <rect x="72" y="104" width="260" height="15" rx="7" fill="var(--beta)" opacity=".35"/>
+          <circle cx="202" cy="112" r="17" fill="var(--beta)"/>
+          <text x="202" y="117" text-anchor="middle" fill="#04291c" font-size="13" font-weight="850">&beta;&#8322;</text>
+          <text x="202" y="150" text-anchor="middle" fill="var(--beta)" font-size="14.5" font-weight="800">&beta;&#8322; adrenoceptor</text>
+          <text x="202" y="174" text-anchor="middle" fill="var(--text-mid)" font-size="13">G&#8347; &rarr; &uarr; cAMP &rarr; PKA</text>
+          <text x="202" y="196" text-anchor="middle" fill="var(--text-mid)" font-size="13">&darr; intracellular Ca&sup2;&#8314;</text>
+          <rect x="84" y="212" width="236" height="32" rx="8" fill="rgba(16,185,129,.2)"/>
+          <text x="202" y="233" text-anchor="middle" fill="var(--beta)" font-size="13.5" font-weight="800">relaxes smooth muscle</text>
+          <text x="202" y="266" text-anchor="middle" fill="var(--text-dim)" font-size="12.5">agonists: SABA &middot; LABA</text>
+        </g>
+
+        <!-- M3 -->
+        <g>
+          <rect x="380" y="86" width="300" height="196" rx="12" fill="rgba(245,158,11,.09)" stroke="var(--musc)"/>
+          <rect x="400" y="104" width="260" height="15" rx="7" fill="var(--musc)" opacity=".35"/>
+          <circle cx="530" cy="112" r="17" fill="var(--musc)"/>
+          <text x="530" y="117" text-anchor="middle" fill="#2b1a00" font-size="12" font-weight="850">M&#8323;</text>
+          <text x="530" y="150" text-anchor="middle" fill="var(--musc)" font-size="14.5" font-weight="800">M&#8323; muscarinic receptor</text>
+          <text x="530" y="174" text-anchor="middle" fill="var(--text-mid)" font-size="13">G<tspan baseline-shift="sub" font-size="10">q</tspan> &rarr; IP&#8323; &rarr; &uarr; Ca&sup2;&#8314;</text>
+          <text x="530" y="196" text-anchor="middle" fill="var(--text-mid)" font-size="13">drives vagal constriction</text>
+          <rect x="412" y="212" width="236" height="32" rx="8" fill="rgba(245,158,11,.2)"/>
+          <text x="530" y="233" text-anchor="middle" fill="var(--musc)" font-size="13.5" font-weight="800">block it &rarr; muscle relaxes</text>
+          <text x="530" y="266" text-anchor="middle" fill="var(--text-dim)" font-size="12.5">antagonists: SAMA &middot; LAMA</text>
+        </g>
+
+        <!-- GR -->
+        <g>
+          <rect x="708" y="86" width="300" height="196" rx="12" fill="rgba(139,92,246,.09)" stroke="var(--inflam)"/>
+          <ellipse cx="858" cy="128" rx="52" ry="30" fill="rgba(139,92,246,.22)" stroke="var(--inflam)" stroke-dasharray="4 4"/>
+          <circle cx="858" cy="128" r="14" fill="var(--inflam)"/>
+          <text x="858" y="133" text-anchor="middle" fill="#fff" font-size="11" font-weight="850">GR</text>
+          <text x="858" y="178" text-anchor="middle" fill="var(--inflam)" font-size="14.5" font-weight="800">glucocorticoid receptor</text>
+          <text x="858" y="200" text-anchor="middle" fill="var(--text-mid)" font-size="13">nuclear &middot; alters transcription</text>
+          <rect x="740" y="212" width="236" height="32" rx="8" fill="rgba(139,92,246,.22)"/>
+          <text x="858" y="233" text-anchor="middle" fill="#c4b5fd" font-size="13.5" font-weight="800">suppresses inflammation</text>
+          <text x="858" y="266" text-anchor="middle" fill="var(--text-dim)" font-size="12.5">agonists: ICS</text>
+        </g>
+
+        <text x="202" y="326" text-anchor="middle" fill="var(--beta)" font-size="12.5" font-weight="700">seconds &ndash; minutes</text>
+        <text x="530" y="326" text-anchor="middle" fill="var(--musc)" font-size="12.5" font-weight="700">minutes</text>
+        <text x="858" y="326" text-anchor="middle" fill="var(--inflam)" font-size="12.5" font-weight="700">hours &ndash; days, and it is the one that lasts</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 12 MATRIX ================= -->
+<section class="slide" data-notes="
+<li>Click any row to bring up the detail panel. This is the reference table &mdash; tell students to photograph it.</li>
+<li>Mnemonic: <strong>S/L</strong> = short or long acting; <strong>B/M</strong> = beta agonist or muscarinic antagonist. SABA, LABA, SAMA, LAMA.</li>
+<li>Note that only the bottom row treats the actual disease. Everything above it treats a symptom.</li>">
+  <div class="kicker">Slide 12 &middot; interactive</div>
+  <h2 class="stitle">Pharmacology master matrix</h2>
+  <p class="sub">Click a row for detail. Four bronchodilators and one anti-inflammatory.</p>
+  <div class="body">
+    <div class="grid-side">
+      <div class="card">
+        <table class="matrix">
+          <thead><tr><th>Class</th><th>Example</th><th>Target</th><th>Principal effect</th></tr></thead>
+          <tbody id="matrixBody">
+            <tr data-k="saba" style="--row-accent:var(--beta)">
+              <td class="cls">SABA</td><td class="drug">Salbutamol</td>
+              <td><span class="tag" style="color:var(--beta)">&beta;&#8322; agonist</span></td>
+              <td>Rapid bronchodilation</td>
+            </tr>
+            <tr data-k="laba" style="--row-accent:var(--beta)">
+              <td class="cls">LABA</td><td class="drug">Formoterol, salmeterol</td>
+              <td><span class="tag" style="color:var(--beta)">&beta;&#8322; agonist</span></td>
+              <td>Prolonged bronchodilation</td>
+            </tr>
+            <tr data-k="sama" style="--row-accent:var(--musc)">
+              <td class="cls">SAMA</td><td class="drug">Ipratropium</td>
+              <td><span class="tag" style="color:var(--musc)">M&#8323; antagonist</span></td>
+              <td>Short bronchodilation</td>
+            </tr>
+            <tr data-k="lama" style="--row-accent:var(--musc)">
+              <td class="cls">LAMA</td><td class="drug">Tiotropium</td>
+              <td><span class="tag" style="color:var(--musc)">M&#8323; antagonist</span></td>
+              <td>Long bronchodilation</td>
+            </tr>
+            <tr data-k="ics" style="--row-accent:var(--inflam)">
+              <td class="cls">ICS</td><td class="drug">Budesonide, fluticasone</td>
+              <td><span class="tag" style="color:var(--inflam)">nuclear steroid receptor</span></td>
+              <td>Anti-inflammatory; prevents sensitisation</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="margin-top:.7em; font-size:.88em; color:var(--text-dim)">
+          Only the final row modifies the disease. The four above relieve its symptom.
+        </p>
+      </div>
+      <div class="card" id="matrixDetail">
+        <h3 id="mdTitle"><span class="dot beta" id="mdDot"></span>SABA &middot; salbutamol</h3>
+        <div id="mdBody"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 13 BETA BLOCKERS ================= -->
+<section class="slide" data-notes="
+<li>Classic exam question. A &beta;-blocker in an asthmatic does <strong>two</strong> bad things, not one.</li>
+<li>First, it removes the tonic bronchodilator drive from circulating adrenaline. Second, and worse, it <strong>blocks the receptor the rescue inhaler needs</strong>.</li>
+<li>Hammer the selectivity point: &beta;&#8321;-selectivity is <strong>relative and dose-dependent</strong>. Metoprolol at a high enough dose occupies &beta;&#8322; too.</li>">
+  <div class="kicker">Slide 13 &middot; safety</div>
+  <h2 class="stitle">&beta;-blockers in asthma</h2>
+  <p class="sub">The contraindication is not theoretical. It can make rescue therapy fail.</p>
+  <div class="body">
+    <div class="grid-side">
+      <div class="card">
+        <div class="svg-wrap">
+          <svg viewBox="0 0 620 280" role="img" aria-label="Beta blocker occupying the beta-2 receptor and blocking SABA rescue">
+            <rect x="20" y="40" width="580" height="18" rx="9" fill="var(--beta)" opacity=".3"/>
+            <text x="30" y="30" fill="var(--text-dim)" font-size="12" font-weight="750" letter-spacing="1.3">AIRWAY SMOOTH MUSCLE MEMBRANE</text>
+
+            <g>
+              <circle cx="150" cy="49" r="24" fill="var(--beta)"/>
+              <text x="150" y="55" text-anchor="middle" fill="#04291c" font-size="14" font-weight="850">&beta;&#8322;</text>
+              <text x="150" y="98" text-anchor="middle" fill="var(--beta)" font-size="13" font-weight="750">free receptor</text>
+              <text x="150" y="120" text-anchor="middle" fill="var(--text-mid)" font-size="12.5">adrenaline binds</text>
+              <text x="150" y="140" text-anchor="middle" fill="var(--text-mid)" font-size="12.5">&rarr; dilation</text>
+            </g>
+
+            <g>
+              <circle cx="430" cy="49" r="24" fill="#334155" stroke="var(--danger)" stroke-width="3"/>
+              <text x="430" y="55" text-anchor="middle" fill="var(--text-dim)" font-size="14" font-weight="850">&beta;&#8322;</text>
+              <rect x="408" y="-2" width="44" height="26" rx="7" fill="var(--danger)"/>
+              <text x="430" y="16" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="800">blocker</text>
+              <text x="430" y="98" text-anchor="middle" fill="var(--danger)" font-size="13" font-weight="800">receptor occupied</text>
+              <text x="430" y="120" text-anchor="middle" fill="var(--text-mid)" font-size="12.5">adrenaline cannot bind</text>
+              <text x="430" y="140" text-anchor="middle" fill="var(--danger)" font-size="12.5" font-weight="700">&rarr; constriction</text>
+            </g>
+
+            <g transform="translate(0,166)">
+              <rect x="20" y="0" width="276" height="96" rx="10" fill="rgba(244,63,94,.1)" stroke="var(--danger)"/>
+              <text x="158" y="26" text-anchor="middle" fill="var(--danger)" font-size="13.5" font-weight="800">1 &middot; Loses baseline dilation</text>
+              <text x="158" y="50" text-anchor="middle" fill="var(--text-mid)" font-size="12.5">tonic adrenaline drive removed;</text>
+              <text x="158" y="70" text-anchor="middle" fill="var(--text-mid)" font-size="12.5">unopposed vagal M&#8323; tone narrows</text>
+              <text x="158" y="88" text-anchor="middle" fill="var(--text-mid)" font-size="12.5">the airway</text>
+
+              <rect x="324" y="0" width="276" height="96" rx="10" fill="rgba(244,63,94,.1)" stroke="var(--danger)"/>
+              <text x="462" y="26" text-anchor="middle" fill="var(--danger)" font-size="13.5" font-weight="800">2 &middot; Blunts SABA rescue</text>
+              <text x="462" y="50" text-anchor="middle" fill="var(--text-mid)" font-size="12.5">salbutamol competes for a</text>
+              <text x="462" y="70" text-anchor="middle" fill="var(--text-mid)" font-size="12.5">receptor already occupied &mdash;</text>
+              <text x="462" y="88" text-anchor="middle" fill="var(--danger)" font-size="12.5" font-weight="700">the rescue inhaler may fail</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="card danger">
+        <h3><span class="dot danger"></span>The selectivity trap</h3>
+        <ul class="bul danger">
+          <li>&beta;&#8321;-selective agents such as <strong>metoprolol</strong>, <strong>atenolol</strong> and <strong>bisoprolol</strong> are <em class="hld">relatively</em>, not absolutely, selective</li>
+          <li>Selectivity is <strong>dose-dependent</strong>: raise the dose and &beta;&#8322; occupancy rises with it</li>
+          <li>Non-selective agents such as <strong>propranolol</strong> are contraindicated outright</li>
+          <li>Risk of a severe exacerbation that <em class="hld">does not respond to the usual reliever</em></li>
+          <li>Topical &beta;-blockers still count: <strong>timolol eye drops</strong> for glaucoma are absorbed systemically</li>
+        </ul>
+        <p style="margin-top:.6em; font-size:.88em">Where a &beta;-blocker is genuinely needed, for example after myocardial infarction, the decision is a specialist risk&ndash;benefit judgement with a cardioselective agent at the lowest effective dose.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 14 OLD PARADIGM ================= -->
+<section class="slide" data-notes="
+<li>Be fair to the old model: given what was known, it was <strong>reasonable</strong>. The patient is breathless; the airway is narrowed; open it.</li>
+<li>The flaw is the starting assumption &mdash; that mild symptoms mean mild disease. They do not. They mean <strong>infrequent</strong> disease.</li>
+<li>Students should be able to say why step 1 is the dangerous step: a patient can sit on SABA-only for years with inflammation running unchecked.</li>">
+  <div class="kicker">Slide 14</div>
+  <h2 class="stitle">The historical step ladder</h2>
+  <p class="sub">Symptom-driven escalation. Logical at the time, and wrong in a way that took decades to see.</p>
+  <div class="body">
+    <div class="grid-side">
+      <div class="card">
+        <div class="svg-wrap">
+          <svg viewBox="0 0 620 290" role="img" aria-label="Historical stepwise asthma treatment ladder">
+            <g>
+              <rect x="20" y="214" width="150" height="56" rx="9" fill="rgba(244,63,94,.14)" stroke="var(--danger)"/>
+              <text x="95" y="238" text-anchor="middle" fill="var(--danger)" font-size="13" font-weight="800">Step 1 &middot; Mild</text>
+              <text x="95" y="258" text-anchor="middle" fill="var(--text-mid)" font-size="12">SABA as needed</text>
+
+              <rect x="178" y="158" width="150" height="112" rx="9" fill="var(--panel)" stroke="var(--border)"/>
+              <text x="253" y="182" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800">Step 2</text>
+              <text x="253" y="204" text-anchor="middle" fill="var(--text-mid)" font-size="12">add low-dose ICS</text>
+              <text x="253" y="238" text-anchor="middle" fill="var(--text-dim)" font-size="12">SABA continues</text>
+
+              <rect x="336" y="102" width="150" height="168" rx="9" fill="var(--panel)" stroke="var(--border)"/>
+              <text x="411" y="126" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800">Step 3</text>
+              <text x="411" y="148" text-anchor="middle" fill="var(--text-mid)" font-size="12">add LABA</text>
+              <text x="411" y="182" text-anchor="middle" fill="var(--text-dim)" font-size="12">ICS continues</text>
+
+              <rect x="494" y="46" width="106" height="224" rx="9" fill="var(--panel)" stroke="var(--border)"/>
+              <text x="547" y="70" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800">Step 4+</text>
+              <text x="547" y="92" text-anchor="middle" fill="var(--text-mid)" font-size="12">high dose,</text>
+              <text x="547" y="110" text-anchor="middle" fill="var(--text-mid)" font-size="12">oral steroid,</text>
+              <text x="547" y="128" text-anchor="middle" fill="var(--text-mid)" font-size="12">biologics</text>
+            </g>
+            <path d="M20 284 H600" stroke="var(--border)" stroke-width="2"/>
+            <text x="20" y="34" fill="var(--text-dim)" font-size="12" font-weight="750" letter-spacing="1.3">ESCALATE ONLY WHEN SYMPTOMS WORSEN &rarr;</text>
+          </svg>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Why it looked right</h3>
+        <ul class="bul dim">
+          <li>The patient's complaint is <strong>breathlessness</strong>, and a SABA fixes breathlessness within minutes</li>
+          <li>Reliever response is <strong>immediate and obvious</strong> to both patient and prescriber</li>
+          <li>ICS benefit is <strong>invisible</strong>: nothing happens that the patient can feel</li>
+          <li>Steroids carried a reputation for harm, so withholding them felt cautious</li>
+        </ul>
+        <h3 style="margin-top:.7em; color:var(--danger)"><span class="dot danger"></span>The hidden flaw</h3>
+        <ul class="bul danger">
+          <li>&quot;Mild&quot; was defined by <strong>symptom frequency</strong>, not by inflammation</li>
+          <li>A patient could remain on step 1 <strong>for years</strong> with active, untreated airway inflammation</li>
+          <li>Severe and fatal attacks occur in people labelled mild</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 15 EPIDEMIOLOGY ================= -->
+<section class="slide" data-notes="
+<li>The canister count is the single most useful question in an asthma review: <strong>how many relievers have you got through this year?</strong></li>
+<li>Three or more a year signals poor control. Twelve or more &mdash; roughly one a month &mdash; is associated with markedly increased mortality risk.</li>
+<li>Crucial framing: the SABA is a <strong>marker</strong> of risk, not simply a cause. High use means inflammation is untreated. But tolerance and masking make it a contributor too.</li>">
+  <div class="kicker">Slide 15</div>
+  <h2 class="stitle">Reliever overuse tracks with death</h2>
+  <p class="sub">Canister count is a vital sign. It measures how much untreated inflammation the patient is carrying.</p>
+  <div class="body">
+    <div class="grid-side">
+      <div class="card">
+        <div class="svg-wrap">
+          <svg viewBox="0 0 620 300" role="img" aria-label="Risk rising with number of reliever canisters used per year">
+            <text x="20" y="24" fill="var(--text-dim)" font-size="12" font-weight="750" letter-spacing="1.3">SABA CANISTERS PER YEAR vs RISK</text>
+            <line x1="56" y1="250" x2="600" y2="250" stroke="var(--border)" stroke-width="1.6"/>
+            <line x1="56" y1="46" x2="56" y2="250" stroke="var(--border)" stroke-width="1.6"/>
+            <text x="30" y="52" fill="var(--text-dim)" font-size="11" text-anchor="middle">risk</text>
+
+            <g>
+              <rect x="86" y="206" width="76" height="44" rx="5" fill="var(--beta)" opacity=".85"/>
+              <text x="124" y="268" text-anchor="middle" fill="var(--text-mid)" font-size="12" font-weight="700">0&ndash;2</text>
+              <text x="124" y="196" text-anchor="middle" fill="var(--beta)" font-size="12" font-weight="750">baseline</text>
+
+              <rect x="196" y="164" width="76" height="86" rx="5" fill="#84cc16" opacity=".85"/>
+              <text x="234" y="268" text-anchor="middle" fill="var(--text-mid)" font-size="12" font-weight="700">3&ndash;5</text>
+              <text x="234" y="154" text-anchor="middle" fill="#a3e635" font-size="12" font-weight="750">poor control</text>
+
+              <rect x="306" y="116" width="76" height="134" rx="5" fill="var(--musc)" opacity=".9"/>
+              <text x="344" y="268" text-anchor="middle" fill="var(--text-mid)" font-size="12" font-weight="700">6&ndash;11</text>
+              <text x="344" y="106" text-anchor="middle" fill="var(--musc)" font-size="12" font-weight="750">high risk</text>
+
+              <rect x="416" y="62" width="76" height="188" rx="5" fill="var(--danger)"/>
+              <text x="454" y="268" text-anchor="middle" fill="var(--text-mid)" font-size="12" font-weight="700">12+</text>
+              <text x="454" y="52" text-anchor="middle" fill="var(--danger)" font-size="12" font-weight="800">mortality risk</text>
+
+              <rect x="526" y="62" width="60" height="188" rx="5" fill="none" stroke="var(--danger)" stroke-dasharray="4 4"/>
+              <text x="556" y="150" text-anchor="middle" fill="var(--danger)" font-size="11.5" font-weight="700" transform="rotate(-90 556 150)">one per month</text>
+            </g>
+            <text x="328" y="290" text-anchor="middle" fill="var(--text-dim)" font-size="11.5">schematic; illustrates the direction and steepness of the association</text>
+          </svg>
+        </div>
+      </div>
+      <div class="card danger">
+        <h3><span class="dot danger"></span>What the association means</h3>
+        <ul class="bul danger">
+          <li>Frequent SABA use correlates with <strong>poor control, exacerbations and death</strong></li>
+          <li>Severe and fatal attacks occur in patients classified as <strong>mild</strong></li>
+          <li>The reliever treats the spasm and <strong>leaves the inflammation entirely untouched</strong></li>
+          <li>Repeated &beta;&#8322; stimulation causes <strong>receptor down-regulation</strong> and tolerance, so each dose works a little less well</li>
+          <li>Symptom relief <strong>masks</strong> deterioration, delaying the point at which help is sought</li>
+        </ul>
+        <p style="margin-top:.6em; font-size:.9em">
+          Read the canister count as a measure of untreated disease. The right response to high use is
+          <em class="hli">add or increase the inhaled steroid</em>, never simply supply more reliever.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 16 FEEDBACK SIMULATOR ================= -->
+<section class="slide" data-notes="
+<li><strong>Flagship slide.</strong> Run each mode in turn and let the curves tell the story. Press Run.</li>
+<li>Open loop: more symptoms &rarr; more SABA &rarr; brief relief &rarr; inflammation keeps climbing &rarr; more symptoms. Nothing in the loop opposes inflammation.</li>
+<li>LABA alone: the symptom line is <em>suppressed</em> while the inflammation line keeps rising. The patient feels fine as the disease worsens &mdash; this is why LABA monotherapy increased asthma deaths and is now contraindicated.</li>
+<li>MART: the reliever <em>is</em> the steroid, so the dose rises automatically exactly when inflammation rises. The loop closes and both curves fall.</li>">
+  <div class="kicker">Slide 16 &middot; flagship interactive</div>
+  <h2 class="stitle">Open loop versus closed loop</h2>
+  <p class="sub">Three control systems. Only one of them has negative feedback on the disease itself.</p>
+  <div class="body">
+    <div class="controls">
+      <button class="btn danger" id="modeSaba" aria-pressed="true"><span class="swatch"></span>SABA only &middot; open loop</button>
+      <button class="btn musc" id="modeLaba" aria-pressed="false"><span class="swatch"></span>LABA alone &middot; masked</button>
+      <button class="btn" id="modeMart" aria-pressed="false"><span class="swatch"></span>MART &middot; closed loop</button>
+      <span style="flex:1"></span>
+      <button class="btn" id="loopRun">Run</button>
+      <button class="btn" id="loopReset">Reset</button>
+    </div>
+    <div class="grid-side">
+      <div class="card">
+        <canvas id="loopCanvas" style="width:100%;height:100%;display:block"></canvas>
+      </div>
+      <div class="card" id="loopCard">
+        <h3 id="loopTitle"><span class="dot danger"></span>SABA monotherapy</h3>
+        <div id="loopDesc"></div>
+        <div class="readouts" style="margin-top:auto">
+          <div class="ro"><div class="k">Inflammation</div><div class="v" id="roInf" style="color:var(--inflam)">0.20</div></div>
+          <div class="ro"><div class="k">Felt symptoms</div><div class="v" id="roSym" style="color:var(--musc)">0.20</div></div>
+          <div class="ro"><div class="k">Reliever use</div><div class="v" id="roUse" style="color:var(--danger)">0.0<span class="u">/day</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 17 POLL 2 ================= -->
+<section class="slide poll" data-poll="1" data-notes="
+<li><strong>Live poll 2 of 3</strong>, straight after the simulator, while the open-loop curve is still on their minds.</li>
+<li>Tally hands with keys <strong>1&ndash;4</strong>, then press <strong>R</strong>. The distractors are the classic errors: reassurance (A), LABA alone (C) and getting receptor regulation backwards (D).</li>
+<li>Bridge to the next slide: if the answer is an anti-inflammatory, we had better understand the inhaled corticosteroid.</li>">
+  <div class="kicker">Slide 17 &middot; live poll 2 of 3</div>
+  <h2 class="stitle">Quick check: reading reliever use</h2>
+  <p class="sub">Scan the code to answer on your phone.</p>
+  <div class="body" data-poll-body></div>
+</section>
+
+<!-- ================= 18 ICS ================= -->
+<section class="slide" data-notes="
+<li>Mechanism first: the glucocorticoid receptor is a <strong>transcription factor</strong>. That is why onset takes hours to days and why it must be taken when the patient feels well.</li>
+<li>The pharmacokinetic argument for inhalation is strong: roughly <strong>100-fold</strong> less drug than the oral equivalent, and most of the swallowed fraction is destroyed by first-pass hepatic metabolism.</li>
+<li>Always teach the rinse. <strong>Rinse and spit after every dose</strong> &mdash; it prevents oropharyngeal candidiasis and reduces dysphonia. A spacer helps too.</li>">
+  <div class="kicker">Slide 18</div>
+  <h2 class="stitle">Inhaled corticosteroids</h2>
+  <p class="sub">The only class here that changes the course of the disease.</p>
+  <div class="body">
+    <div class="grid2">
+      <div class="card inflam">
+        <h3><span class="dot inflam"></span>Cellular mechanism</h3>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 330 180" role="img" aria-label="Corticosteroid entering the nucleus and altering transcription">
+            <rect x="10" y="14" width="310" height="152" rx="12" fill="#0c1526" stroke="var(--border)"/>
+            <ellipse cx="212" cy="90" rx="78" ry="54" fill="rgba(139,92,246,.16)" stroke="var(--inflam)" stroke-dasharray="4 4"/>
+            <text x="212" y="52" text-anchor="middle" fill="var(--inflam)" font-size="11.5" font-weight="750">NUCLEUS</text>
+            <circle cx="46" cy="90" r="13" fill="var(--inflam)"/>
+            <text x="46" y="118" text-anchor="middle" fill="var(--text-mid)" font-size="11">ICS</text>
+            <path class="flow" d="M64 90 H124" stroke="var(--inflam)" stroke-width="2.4" fill="none"/>
+            <path d="M120 85 l10 5 -10 5 z" fill="var(--inflam)"/>
+            <circle cx="150" cy="90" r="15" fill="none" stroke="var(--inflam)" stroke-width="2.5"/>
+            <text x="150" y="95" text-anchor="middle" fill="var(--inflam)" font-size="10.5" font-weight="800">GR</text>
+            <path class="flow" d="M168 90 H190" stroke="var(--inflam)" stroke-width="2.4" fill="none"/>
+            <rect x="178" y="80" width="68" height="20" rx="4" fill="rgba(139,92,246,.3)"/>
+            <text x="212" y="94" text-anchor="middle" fill="#ddd6fe" font-size="10.5" font-weight="750">DNA</text>
+            <text x="212" y="128" text-anchor="middle" fill="var(--text-mid)" font-size="11">&darr; cytokine transcription</text>
+          </svg>
+        </div>
+        <ul class="bul inflam">
+          <li>Suppresses <strong>inflammatory gene transcription</strong></li>
+          <li>Reduces vascular permeability and mucosal oedema</li>
+          <li>Decreases <strong>airway hyper-responsiveness</strong> over weeks</li>
+          <li>Prevents remodelling, hospitalisation and <strong>death</strong></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot beta"></span>Why inhaled, and the price of it</h3>
+        <div class="readouts" style="margin-bottom:.6em">
+          <div class="ro"><div class="k">Dose vs oral</div><div class="v" style="color:var(--beta)">~100&times;<span class="u">lower</span></div></div>
+          <div class="ro"><div class="k">Swallowed fraction</div><div class="v" style="color:var(--beta)">first pass<span class="u">hepatic</span></div></div>
+        </div>
+        <ul class="bul">
+          <li>Drug is delivered <strong>directly to the target tissue</strong>, so the dose needed is roughly <strong>100-fold lower</strong> than the oral equivalent</li>
+          <li>Much of the inhaled dose is swallowed, but <strong>extensive first-pass hepatic metabolism</strong> removes most of it before it reaches the systemic circulation</li>
+          <li>Together these keep systemic exposure, and therefore systemic steroid toxicity, low</li>
+        </ul>
+        <h3 style="margin-top:.6em; color:var(--musc)"><span class="dot musc"></span>Adverse effects and their prevention</h3>
+        <ul class="bul musc">
+          <li><strong>Oral candidiasis (thrush)</strong> from drug deposited in the oropharynx &mdash; prevented by <em class="hl">rinsing the mouth and spitting after every dose</em>, and by using a spacer</li>
+          <li><strong>Dysphonia</strong> from local effects on laryngeal muscle</li>
+          <li>At <strong>high doses</strong>, measurable adrenal suppression; relevant to growth monitoring in children</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 19 KINETICS ================= -->
+<section class="slide" data-notes="
+<li><strong>Interactive.</strong> Toggle the three curves. This slide explains why MART uses formoterol specifically.</li>
+<li>Salbutamol: fast on, fast off. Salmeterol: <strong>slow on</strong> (around 20 minutes) and long. Formoterol: <strong>fast on and long</strong> &mdash; it is the only one with both properties.</li>
+<li>So formoterol can serve as the reliever <em>and</em> the maintenance LABA. Pair it with budesonide in one inhaler and every rescue puff delivers a steroid dose. That is MART.</li>
+<li>Salmeterol can never be a reliever: twenty minutes is far too slow for someone who is acutely breathless.</li>">
+  <div class="kicker">Slide 19 &middot; interactive</div>
+  <h2 class="stitle">Why formoterol makes MART possible</h2>
+  <p class="sub">Onset and duration of bronchodilation. Toggle each agent.</p>
+  <div class="body">
+    <div class="controls">
+      <button class="btn" id="kSalb" aria-pressed="true"><span class="swatch"></span>Salbutamol &middot; SABA</button>
+      <button class="btn musc" id="kSalm" aria-pressed="true"><span class="swatch"></span>Salmeterol &middot; LABA</button>
+      <button class="btn inflam" id="kForm" aria-pressed="true"><span class="swatch"></span>Formoterol &middot; LABA</button>
+      <span style="flex:1"></span>
+      <span style="font-size:.86em;color:var(--text-dim)">dashed line = onset threshold for rescue use</span>
+    </div>
+    <div class="grid-side">
+      <div class="card">
+        <canvas id="kinCanvas" style="width:100%;height:100%;display:block"></canvas>
+      </div>
+      <div class="card">
+        <table class="matrix" style="font-size:.88em">
+          <thead><tr><th>Agent</th><th>Onset</th><th>Duration</th><th>Rescue?</th></tr></thead>
+          <tbody>
+            <tr><td class="cls" style="--row-accent:var(--beta);color:var(--beta)">Salbutamol</td><td>1&ndash;5 min</td><td>4&ndash;6 h</td><td style="color:var(--beta);font-weight:750">yes</td></tr>
+            <tr><td class="cls" style="--row-accent:var(--musc);color:var(--musc)">Salmeterol</td><td>~20 min</td><td>~12 h</td><td style="color:var(--danger);font-weight:750">no</td></tr>
+            <tr><td class="cls" style="--row-accent:var(--inflam);color:var(--inflam)">Formoterol</td><td>1&ndash;3 min</td><td>~12 h</td><td style="color:var(--beta);font-weight:750">yes</td></tr>
+          </tbody>
+        </table>
+        <div class="card inflam" style="margin-top:.7em; padding:.7em .85em; box-shadow:none">
+          <h3 style="font-size:1em"><span class="dot inflam"></span>Budesonide + formoterol in one inhaler</h3>
+          <p style="font-size:.9em">Formoterol is the only LABA fast enough to relieve an acute symptom and long enough to serve as maintenance. Combined with an inhaled steroid in a single device, <strong>every reliever puff also delivers an anti-inflammatory dose</strong>.</p>
+          <p style="font-size:.9em;margin-top:.4em">This is <em class="hli">MART</em> (maintenance and reliever therapy), also called <em class="hli">AIR</em> (anti-inflammatory reliever).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 20 POLL 3 ================= -->
+<section class="slide poll" data-poll="2" data-notes="
+<li><strong>Live poll 3 of 3.</strong> This is the exam question in disguise: why formoterol and not salmeterol.</li>
+<li>Tally hands with keys <strong>1&ndash;4</strong>, then press <strong>R</strong>. Students who pick A have missed that both LABAs last about 12 h; duration is not the difference.</li>
+<li>If the room splits, go back one slide and point at the onset markers on the curves.</li>">
+  <div class="kicker">Slide 20 &middot; live poll 3 of 3</div>
+  <h2 class="stitle">Quick check: the MART reliever</h2>
+  <p class="sub">Scan the code to answer on your phone.</p>
+  <div class="body" data-poll-body></div>
+</section>
+
+<!-- ================= 21 CLINICAL ROLES ================= -->
+<section class="slide" data-notes="
+<li>Having argued SABAs out of the foundation, be precise about where they <strong>remain first line</strong> &mdash; students over-correct otherwise.</li>
+<li>Acute severe asthma: nebulised salbutamol plus ipratropium, oxygen, systemic steroid. The SABA is still the fastest bronchodilator available.</li>
+<li>Paediatrics: the honest answer is diagnostic uncertainty. Under five, wheeze is often viral and not asthma at all.</li>">
+  <div class="kicker">Slide 21</div>
+  <h2 class="stitle">Clinical roles today</h2>
+  <p class="sub">Where anticholinergics sit, where SABAs still dominate, and where the evidence thins out.</p>
+  <div class="body">
+    <div class="grid3">
+      <div class="card musc">
+        <h3><span class="dot musc"></span>Anticholinergics</h3>
+        <ul class="bul musc">
+          <li><strong>Ipratropium (SAMA)</strong> &mdash; added to nebulised salbutamol in <em class="hlm">acute severe asthma</em>; the combination outperforms either alone</li>
+          <li><strong>Tiotropium (LAMA)</strong> &mdash; add-on in moderate to severe asthma already on ICS + LABA</li>
+          <li>Block vagal M&#8323; tone, so they complement rather than duplicate &beta;&#8322; agonism</li>
+          <li>Minimal systemic effect: quaternary compounds are poorly absorbed</li>
+        </ul>
+      </div>
+      <div class="card beta">
+        <h3><span class="dot beta"></span>Where SABAs still dominate</h3>
+        <ul class="bul">
+          <li><strong>Severe acute attacks</strong> &mdash; fastest and most effective bronchodilation available</li>
+          <li><strong>Nebulised delivery</strong> in emergency care, driven by oxygen</li>
+          <li><strong>Backup rescue</strong> where a patient is not on a MART regimen</li>
+          <li><strong>Exercise-induced bronchospasm</strong>, taken before exertion</li>
+          <li>Decades of evidence; the objection was never to the drug but to using it <em class="hld">alone</em></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background:var(--text-dim)"></span>Young children: caution</h3>
+        <ul class="bul dim">
+          <li><strong>Diagnostic uncertainty</strong> &mdash; wheeze under five is often viral, not asthma</li>
+          <li>Transient airway hyperreactivity after infection mimics asthma and resolves on its own</li>
+          <li>Objective testing such as spirometry is <strong>unreliable in this age group</strong></li>
+          <li>The MART evidence base is <strong>much thinner</strong> in young children than in adults</li>
+          <li>Treat empirically, review the diagnosis, and stop what is not working</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 22 SUMMARY ================= -->
+<section class="slide" data-notes="
+<li>Close on the single sentence: <strong>the reliever should contain the preventer</strong>.</li>
+<li>If they remember nothing else: asthma is an inflammatory disease; treating only the spasm costs lives; MART couples the dose of anti-inflammatory to the need for it.</li>
+<li>Exam flag: expect to be asked to justify the &beta;-blocker contraindication and to explain why formoterol and not salmeterol.</li>">
+  <div class="kicker">Slide 22</div>
+  <h2 class="stitle">Take-home summary</h2>
+  <p class="sub">One shift in thinking, and everything else follows from it.</p>
+  <div class="body">
+    <div class="card inflam" style="padding:1.1em 1.3em">
+      <p style="font-size:1.5em; font-weight:800; line-height:1.4; color:var(--text)">
+        Asthma is an <em class="hli">inflammatory disease</em> that produces bronchospasm &mdash;
+        not a bronchospastic disease that happens to inflame.
+      </p>
+      <p style="font-size:1.05em; color:var(--text-mid); margin-top:.5em">
+        Treat only the spasm and the patient feels better while the disease progresses underneath.
+      </p>
+    </div>
+    <div class="grid3">
+      <div class="card danger">
+        <h3><span class="dot danger"></span>Abandoned</h3>
+        <ul class="bul danger">
+          <li><strong>SABA monotherapy</strong> as a maintenance strategy</li>
+          <li><strong>LABA monotherapy</strong> &mdash; masks symptoms, increases deaths</li>
+          <li>Treating &quot;mild&quot; asthma as though it carried no risk</li>
+        </ul>
+      </div>
+      <div class="card beta">
+        <h3><span class="dot beta"></span>Adopted</h3>
+        <ul class="bul">
+          <li><strong>MART / AIR</strong>: ICS + rapid-onset LABA in one inhaler</li>
+          <li>Every reliever puff carries an <strong>anti-inflammatory dose</strong></li>
+          <li>Steroid exposure rises <strong>automatically</strong> with need</li>
+        </ul>
+      </div>
+      <div class="card inflam">
+        <h3><span class="dot inflam"></span>Delivered</h3>
+        <ul class="bul inflam">
+          <li>Better symptom control</li>
+          <li><strong>Fewer severe exacerbations</strong></li>
+          <li><strong>Lower asthma mortality</strong></li>
+          <li>Less total steroid than scheduled high-dose regimens</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="padding:.7em 1.1em">
+      <p style="text-align:center; font-size:1.05em">
+        <strong>DEOH201 (2026)</strong> &middot; Professor John Ashton &middot;
+        <a href="mailto:john.ashton@otago.ac.nz" style="color:var(--beta);text-decoration:none">john.ashton@otago.ac.nz</a>
+        &middot; Department of Pharmacology &amp; Toxicology, University of Otago
+      </p>
+    </div>
+  </div>
+</section>
+
+</div><!-- /slides -->
+
+<div class="progress" id="progress" role="progressbar" aria-label="Lecture progress" tabindex="0">
+  <div class="ticks" id="ticks"></div>
+  <div class="bar" id="bar"></div>
+</div>
+
+<aside class="notes" id="notes" aria-hidden="true">
+  <header>
+    <h4>Presenter notes</h4>
+    <button class="btn" id="notesClose">Close</button>
+  </header>
+  <div class="content"><ul id="notesBody"></ul></div>
+</aside>
+
+<div class="qr-modal" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle" aria-hidden="true">
+  <div class="panel">
+    <h3 id="qrModalTitle">Follow the lecture on your phone</h3>
+    <div class="qr-box" id="qrModalCode"></div>
+    <div class="qr-url" id="qrModalUrl"></div>
+    <div class="qr-note" id="qrModalNote"></div>
+    <button class="btn" id="qrModalClose">Close</button>
+  </div>
+</div>
+
+<main id="student" aria-live="polite"></main>
+
+<footer class="disclaimer">
+  This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
+</footer>
+
+<script>
+'use strict';
+
+/* =========================================================================
+   Slide engine
+   ========================================================================= */
+const slides = Array.from(document.querySelectorAll('.slide'));
+const bar = document.getElementById('bar');
+const ticks = document.getElementById('ticks');
+const curEl = document.getElementById('cur');
+const totEl = document.getElementById('tot');
+const notesEl = document.getElementById('notes');
+const notesBody = document.getElementById('notesBody');
+const notesBtn = document.getElementById('notesBtn');
+
+let idx = 0;
+totEl.textContent = slides.length;
+slides.forEach(() => ticks.appendChild(document.createElement('span')));
+
+function show(n){
+  idx = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+  bar.style.width = ((idx + 1) / slides.length * 100) + '%';
+  curEl.textContent = idx + 1;
+  notesBody.innerHTML = slides[idx].dataset.notes || '<li>No notes for this slide.</li>';
+  // Canvas slides size themselves to their container, which is zero-sized
+  // while hidden, so they must redraw on entry rather than only on resize.
+  if (slides[idx].contains(document.getElementById('loopCanvas'))) drawLoop();
+  if (slides[idx].contains(document.getElementById('kinCanvas'))) drawKin();
+}
+const next = () => show(idx + 1);
+const prev = () => show(idx - 1);
+
+document.addEventListener('keydown', e => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  // Leave browser shortcuts alone (Ctrl+P must print, Ctrl+F must find).
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  // A scanned poll page is a phone answer sheet, not the deck.
+  if (document.body.classList.contains('student')) return;
+  if (e.key === 'Escape' && qrIsOpen()) { toggleQr(false); return; }
+  // e.code, not e.key: Shift+1 reports "!" as its key on most layouts.
+  const digit = /^(?:Digit|Numpad)([1-4])$/.exec(e.code || '');
+  if (digit && currentPoll() >= 0) { e.preventDefault(); vote(currentPoll(), +digit[1] - 1, e.shiftKey ? -1 : 1); return; }
+  switch (e.key) {
+    case 'q': case 'Q': e.preventDefault(); toggleQr(); break;
+    case 'r': case 'R': if (currentPoll() >= 0) { e.preventDefault(); reveal(currentPoll()); } break;
+    case 'ArrowRight': case 'PageDown': e.preventDefault(); next(); break;
+    case 'ArrowLeft':  case 'PageUp':   e.preventDefault(); prev(); break;
+    case ' ':          e.preventDefault(); next(); break;
+    case 'Home':       e.preventDefault(); show(0); break;
+    case 'End':        e.preventDefault(); show(slides.length - 1); break;
+    case 'p': case 'P': e.preventDefault(); toggleNotes(); break;
+    case 'f': case 'F': e.preventDefault(); toggleFull(); break;
+    case 'Escape':     if (notesEl.classList.contains('open')) toggleNotes(); break;
+  }
+});
+
+document.getElementById('progress').addEventListener('click', e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  show(Math.floor((e.clientX - r.left) / r.width * slides.length));
+});
+
+function toggleNotes(force){
+  const open = force !== undefined ? force : !notesEl.classList.contains('open');
+  notesEl.classList.toggle('open', open);
+  notesEl.setAttribute('aria-hidden', String(!open));
+  notesBtn.setAttribute('aria-pressed', String(open));
+}
+notesBtn.addEventListener('click', () => toggleNotes());
+document.getElementById('notesClose').addEventListener('click', () => toggleNotes(false));
+
+function toggleFull(){
+  if (!document.fullscreenElement) {
+    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  } else if (document.exitFullscreen) {
+    document.exitFullscreen();
+  }
+}
+
+/* =========================================================================
+   Slide 1 - animated bronchial tree background
+   ========================================================================= */
+(function tree(){
+  const svg = document.getElementById('treeBg');
+  if (!svg) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('class', 'tree');
+  const parts = [];
+
+  function branch(x, y, ang, len, w, depth){
+    if (depth === 0 || len < 5) return;
+    const x2 = x + Math.cos(ang) * len;
+    const y2 = y + Math.sin(ang) * len;
+    parts.push({ x, y, x2, y2, w, depth });
+    const spread = 0.42 + (6 - depth) * 0.045;
+    branch(x2, y2, ang - spread, len * 0.76, w * 0.72, depth - 1);
+    branch(x2, y2, ang + spread, len * 0.76, w * 0.72, depth - 1);
+  }
+  // Two lungs, drawn upward from the base of the viewBox.
+  branch(600, 700, -Math.PI / 2, 108, 15, 8);
+
+  parts.forEach(p => {
+    const l = document.createElementNS(NS, 'line');
+    l.setAttribute('x1', p.x.toFixed(1)); l.setAttribute('y1', p.y.toFixed(1));
+    l.setAttribute('x2', p.x2.toFixed(1)); l.setAttribute('y2', p.y2.toFixed(1));
+    l.setAttribute('stroke-width', Math.max(0.7, p.w).toFixed(2));
+    l.setAttribute('stroke-linecap', 'round');
+    l.setAttribute('stroke', p.depth > 5 ? '#10b981' : p.depth > 3 ? '#0ea5e9' : '#8b5cf6');
+    l.setAttribute('opacity', (0.22 + p.depth * 0.075).toFixed(2));
+    g.appendChild(l);
+  });
+  svg.appendChild(g);
+})();
+
+/* =========================================================================
+   Slide 5 - bronchiole regulator
+   Resistance follows Poiseuille: R proportional to 1 / r^4.
+   ========================================================================= */
+(function bronchiole(){
+  const symp = document.getElementById('symp');
+  const para = document.getElementById('para');
+  if (!symp) return;
+  const REST = 70;                       // resting lumen radius in SVG units
+  const lumen = document.getElementById('lumen');
+  const ring = document.getElementById('muscleRing');
+  const marks = document.getElementById('betaMarks');
+  const txt = document.getElementById('lumenTxt');
+
+  function update(){
+    const s = +symp.value / 100, p = +para.value / 100;
+    document.getElementById('sympV').textContent = symp.value + '%';
+    document.getElementById('paraV').textContent = para.value + '%';
+
+    // Dilation is capped: the airway can only open so far. Constriction can
+    // go much further, which is the clinically dangerous direction.
+    const frac = Math.max(0.22, Math.min(1.30, 1 + 0.30 * s - 0.72 * p));
+    const r = REST * frac;
+    lumen.setAttribute('r', r.toFixed(1));
+    ring.setAttribute('r', (r + 34).toFixed(1));
+    ring.setAttribute('stroke-width', (14 + 16 * p).toFixed(1));
+    ring.setAttribute('stroke', p > s ? 'var(--musc)' : 'var(--beta)');
+    marks.setAttribute('opacity', s > 0.05 ? (0.25 + 0.75 * s).toFixed(2) : '0');
+    txt.textContent = Math.round(frac * 100) + '%';
+
+    const res = 1 / Math.pow(frac, 4);
+    document.getElementById('roRad').innerHTML =
+      Math.round(frac * 100) + '<span class="u">% of rest</span>';
+    const resEl = document.getElementById('roRes');
+    resEl.innerHTML = (res < 10 ? res.toFixed(2) : res.toFixed(0)) + '<span class="u">&times; rest</span>';
+    resEl.style.color = res > 4 ? 'var(--danger)' : res > 1.6 ? 'var(--musc)' : 'var(--beta)';
+
+    const tone = document.getElementById('roTone');
+    const d = s - p;
+    tone.textContent = Math.abs(d) < 0.08 ? 'balanced' : d > 0 ? 'dilating' : 'constricting';
+    tone.style.color = Math.abs(d) < 0.08 ? 'var(--text-mid)' : d > 0 ? 'var(--beta)' : 'var(--musc)';
+    tone.style.fontSize = '1.05em';
+  }
+  symp.addEventListener('input', update);
+  para.addEventListener('input', update);
+  document.getElementById('bronchReset').addEventListener('click', () => {
+    symp.value = 0; para.value = 0; update();
+  });
+  update();
+})();
+
+/* =========================================================================
+   Slide 8 - normal versus sensitised airway
+   The sensitised curve is deliberately concave: most of the narrowing is
+   spent in the first fifth of the stimulus range. That is what airway
+   hyper-responsiveness means.
+   ========================================================================= */
+(function sensitise(){
+  const stim = document.getElementById('stim');
+  if (!stim) return;
+  const R0 = 58;
+  const lumN = document.getElementById('lumN'), lumS = document.getElementById('lumS');
+  let timer = null;
+
+  function update(){
+    const x = +stim.value / 100;
+    document.getElementById('stimV').textContent = stim.value + '%';
+
+    const narrowN = 0.10 * x;                        // linear, modest
+    const narrowS = 0.72 * Math.pow(x, 0.42);        // steep at low stimulus
+    const fN = 1 - narrowN, fS = 1 - narrowS;
+
+    lumN.setAttribute('r', (R0 * fN).toFixed(1));
+    lumS.setAttribute('r', (R0 * fS).toFixed(1));
+    lumS.setAttribute('fill', fS < 0.45 ? '#0369a1' : '#0ea5e9');
+
+    document.getElementById('roLumN').innerHTML = Math.round(fN * 100) + '<span class="u">%</span>';
+    document.getElementById('roLumS').innerHTML = Math.round(fS * 100) + '<span class="u">%</span>';
+    const rN = 1 / Math.pow(fN, 4), rS = 1 / Math.pow(fS, 4);
+    document.getElementById('roResN').innerHTML =
+      (rN < 10 ? rN.toFixed(1) : rN.toFixed(0)) + '<span class="u">&times;</span>';
+    const sEl = document.getElementById('roResS');
+    sEl.innerHTML = (rS < 10 ? rS.toFixed(1) : rS.toFixed(0)) + '<span class="u">&times;</span>';
+    sEl.style.color = rS > 8 ? 'var(--danger)' : rS > 3 ? 'var(--musc)' : 'var(--beta)';
+  }
+  stim.addEventListener('input', update);
+  document.getElementById('stimDemo').addEventListener('click', () => {
+    if (timer) { clearInterval(timer); timer = null; return; }
+    let v = 0;
+    stim.value = 0; update();
+    timer = setInterval(() => {
+      v += 2;
+      if (v > 100) { clearInterval(timer); timer = null; return; }
+      stim.value = v; update();
+    }, 28);
+  });
+  update();
+})();
+
+/* =========================================================================
+   Slide 12 - interactive matrix
+   ========================================================================= */
+(function matrix(){
+  const body = document.getElementById('matrixBody');
+  if (!body) return;
+  const DETAIL = {
+    saba: { c:'beta', t:'SABA &middot; salbutamol', h:`
+      <ul class="bul">
+        <li><strong>Mechanism</strong> &mdash; &beta;&#8322; adrenoceptor agonist; G&#8347; &rarr; cAMP &rarr; PKA &rarr; smooth muscle relaxation</li>
+        <li><strong>Onset</strong> 1&ndash;5 min &middot; <strong>duration</strong> 4&ndash;6 h</li>
+        <li><strong>Role</strong> acute relief, nebulised therapy in severe attacks, pre-exercise</li>
+        <li><strong>Adverse</strong> tremor, tachycardia, hypokalaemia at high dose</li>
+        <li><strong>Caution</strong> frequent use signals untreated inflammation and causes &beta;&#8322; down-regulation</li>
+      </ul>` },
+    laba: { c:'beta', t:'LABA &middot; formoterol, salmeterol', h:`
+      <ul class="bul">
+        <li><strong>Mechanism</strong> &mdash; &beta;&#8322; agonist with a lipophilic side chain giving ~12 h duration</li>
+        <li><strong>Formoterol</strong> onset 1&ndash;3 min, so it can also relieve &mdash; this enables MART</li>
+        <li><strong>Salmeterol</strong> onset ~20 min, maintenance only, never for rescue</li>
+        <li><strong>Never as monotherapy</strong> &mdash; masks symptoms while inflammation progresses; associated with increased asthma deaths</li>
+        <li>Must always be prescribed <em class="hli">with an inhaled corticosteroid</em></li>
+      </ul>` },
+    sama: { c:'musc', t:'SAMA &middot; ipratropium', h:`
+      <ul class="bul musc">
+        <li><strong>Mechanism</strong> &mdash; muscarinic antagonist; blocks vagal ACh at M&#8323; receptors</li>
+        <li><strong>Onset</strong> 15&ndash;30 min &middot; <strong>duration</strong> 4&ndash;6 h</li>
+        <li><strong>Role</strong> added to nebulised salbutamol in acute severe asthma</li>
+        <li>Quaternary ammonium compound, so poorly absorbed and with few systemic effects</li>
+        <li>Complements rather than duplicates &beta;&#8322; agonism: two different pathways to the same relaxation</li>
+      </ul>` },
+    lama: { c:'musc', t:'LAMA &middot; tiotropium', h:`
+      <ul class="bul musc">
+        <li><strong>Mechanism</strong> &mdash; long-acting M&#8323; antagonist; slow dissociation from the receptor</li>
+        <li><strong>Duration</strong> ~24 h, so once daily</li>
+        <li><strong>Role</strong> add-on therapy in moderate to severe asthma already on ICS + LABA</li>
+        <li>Also a mainstay of COPD management</li>
+        <li><strong>Adverse</strong> dry mouth; caution in narrow-angle glaucoma and urinary retention</li>
+      </ul>` },
+    ics:  { c:'inflam', t:'ICS &middot; budesonide, fluticasone', h:`
+      <ul class="bul inflam">
+        <li><strong>Mechanism</strong> &mdash; agonist at the nuclear glucocorticoid receptor; suppresses inflammatory gene transcription</li>
+        <li><strong>Onset</strong> hours to days; full benefit over weeks. It is a preventer, not a reliever</li>
+        <li><strong>The only class here that alters the disease</strong>: reduces hyper-responsiveness, exacerbations, hospitalisation and death</li>
+        <li><strong>Dose</strong> roughly 100-fold lower than oral, with first-pass hepatic metabolism of the swallowed fraction</li>
+        <li><strong>Adverse</strong> oral candidiasis and dysphonia &mdash; rinse and spit after each dose; adrenal suppression at high dose</li>
+      </ul>` }
+  };
+  const title = document.getElementById('mdTitle');
+  const dot = document.getElementById('mdDot');
+  const bodyEl = document.getElementById('mdBody');
+  const card = document.getElementById('matrixDetail');
+
+  function select(key){
+    const d = DETAIL[key];
+    if (!d) return;
+    Array.from(body.rows).forEach(r => r.classList.toggle('sel', r.dataset.k === key));
+    card.className = 'card ' + d.c;
+    dot.className = 'dot ' + d.c;
+    title.innerHTML = '';
+    title.appendChild(dot);
+    title.insertAdjacentHTML('beforeend', ' ' + d.t);
+    bodyEl.innerHTML = d.h;
+  }
+  Array.from(body.rows).forEach(r => r.addEventListener('click', () => select(r.dataset.k)));
+  select('saba');
+})();
+
+/* =========================================================================
+   Slide 16 - feedback loop simulator
+   A deliberately simple discrete model. It is a teaching cartoon of three
+   control structures, not a validated disease model, and the axis is
+   labelled in arbitrary units to say so.
+   ========================================================================= */
+let drawLoop = () => {};
+(function loopSim(){
+  const cv = document.getElementById('loopCanvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const DAYS = 60;
+  let mode = 'saba', t = 0, running = false, raf = null;
+  let inf = [], sym = [], use = [];
+
+  const MODES = {
+    saba: { name:'SABA monotherapy', cls:'danger', colour:'#f43f5e', desc:`
+      <ul class="bul danger">
+        <li><strong>Symptoms &rarr; SABA &rarr; relief &rarr; symptoms.</strong> Nothing in this loop touches inflammation</li>
+        <li>Relief is real but temporary; the underlying disease keeps climbing</li>
+        <li>Rising use drives <strong>&beta;&#8322; receptor down-regulation</strong>, so each dose works slightly less well</li>
+        <li>An <em class="hld">open loop</em>: no negative feedback on the disease, only on the symptom</li>
+      </ul>` },
+    laba: { name:'LABA monotherapy', cls:'musc', colour:'#f59e0b', desc:`
+      <ul class="bul musc">
+        <li>Bronchodilation lasts 12&ndash;24 h, so the symptom curve is <strong>flattened</strong></li>
+        <li>The inflammation curve is <em class="hld">untouched and still rising</em></li>
+        <li>The patient feels well and does not seek help while the disease worsens silently</li>
+        <li>Clinical trials found <strong>increased asthma deaths</strong>. LABA monotherapy is now contraindicated</li>
+      </ul>` },
+    mart: { name:'MART / AIR', cls:'beta', colour:'#10b981', desc:`
+      <ul class="bul">
+        <li>Reliever and preventer are the <strong>same inhaler</strong>, so using one delivers the other</li>
+        <li>Symptoms &uarr; &rarr; inhaler use &uarr; &rarr; <strong>steroid dose &uarr; automatically</strong> &rarr; inflammation &darr; &rarr; symptoms &darr;</li>
+        <li>A <em class="hl">closed loop</em>: the dose of anti-inflammatory is coupled to the need for it</li>
+        <li>Delivers better control on <strong>less total steroid</strong> than a fixed high-dose regimen</li>
+      </ul>` }
+  };
+
+  function reset(){
+    t = 0; inf = [0.20]; sym = [0.20]; use = [0];
+    running = false;
+    paint();
+    readouts();
+  }
+
+  function step(){
+    const i = inf[inf.length - 1];
+    const u = use[use.length - 1];
+    let ni, ns, nu;
+    if (mode === 'saba') {
+      // Inflammation grows unchecked; heavy use adds a small tolerance penalty.
+      ni = i + 0.030 + 0.014 * u;
+      ns = Math.min(1, ni * (1 - 0.55 * Math.min(1, u)));
+      nu = Math.min(1, ns * 1.5);
+    } else if (mode === 'laba') {
+      ni = i + 0.030;
+      ns = Math.min(1, ni * 0.28);          // strongly masked
+      nu = Math.min(1, ns * 1.2);
+    } else {
+      // Steroid delivered in proportion to reliever use closes the loop.
+      ni = Math.max(0.04, i + 0.030 - 0.26 * u);
+      ns = Math.min(1, ni * (1 - 0.5 * Math.min(1, u)));
+      nu = Math.min(1, ns * 1.5);
+    }
+    inf.push(Math.min(1, ni)); sym.push(ns); use.push(nu);
+    t++;
+  }
+
+  function readouts(){
+    document.getElementById('roInf').textContent = inf[inf.length - 1].toFixed(2);
+    document.getElementById('roSym').textContent = sym[sym.length - 1].toFixed(2);
+    document.getElementById('roUse').innerHTML =
+      (use[use.length - 1] * 8).toFixed(1) + '<span class="u">puffs/day</span>';
+  }
+
+  function paint(){
+    const dpr = window.devicePixelRatio || 1;
+    const w = cv.clientWidth || 600, h = cv.clientHeight || 340;
+    if (w < 10 || h < 10) return;
+    cv.width = w * dpr; cv.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const L = 48, R = 14, T = 28, B = 46;
+    const gw = w - L - R, gh = h - T - B;
+    const X = d => L + (d / DAYS) * gw;
+    const Y = v => T + (1 - v) * gh;              // y axis locked to zero
+
+    ctx.strokeStyle = '#1b2b47'; ctx.lineWidth = 1;
+    ctx.fillStyle = '#7e93b4'; ctx.font = '11px -apple-system,Segoe UI,Roboto,sans-serif';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let v = 0; v <= 1.0001; v += 0.25) {
+      ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(L + gw, Y(v)); ctx.stroke();
+      ctx.fillText(v.toFixed(2), L - 8, Y(v));
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let d = 0; d <= DAYS; d += 15) ctx.fillText(d + 'd', X(d), T + gh + 8);
+    ctx.fillText('time (days)', L + gw / 2, T + gh + 26);
+
+    ctx.save();
+    ctx.translate(13, T + gh / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('severity (arbitrary units)', 0, 0);
+    ctx.restore();
+
+    function line(arr, colour, width, dash){
+      if (arr.length < 2) return;
+      ctx.beginPath(); ctx.setLineDash(dash || []);
+      arr.forEach((v, i2) => i2 ? ctx.lineTo(X(i2), Y(v)) : ctx.moveTo(X(i2), Y(v)));
+      ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineJoin = 'round';
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    line(use, '#64748b', 1.6, [4, 4]);
+    line(sym, '#f59e0b', 2.4);
+    line(inf, '#8b5cf6', 2.8);
+
+    const key = [['#8b5cf6', 'inflammation'], ['#f59e0b', 'felt symptoms'], ['#64748b', 'reliever use']];
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = '11.5px -apple-system,Segoe UI,Roboto,sans-serif';
+    let kx = L + 4;
+    key.forEach(([c, lab]) => {
+      ctx.fillStyle = c; ctx.fillRect(kx, T - 15, 14, 3);
+      ctx.fillStyle = '#b4c6e0'; ctx.fillText(lab, kx + 19, T - 13);
+      kx += ctx.measureText(lab).width + 42;
+    });
+
+    if (mode === 'laba' && inf.length > 8) {
+      const d = inf.length - 1;
+      ctx.strokeStyle = 'rgba(244,63,94,.5)'; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(X(d), Y(sym[d])); ctx.lineTo(X(d), Y(inf[d])); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#f43f5e'; ctx.textAlign = 'right'; ctx.font = 'bold 11px -apple-system,sans-serif';
+      ctx.fillText('the gap the patient cannot feel', X(d) - 8, Y((sym[d] + inf[d]) / 2));
+    }
+  }
+  drawLoop = paint;
+
+  function tick(){
+    if (!running) return;
+    if (t < DAYS) { step(); paint(); readouts(); }
+    else { running = false; }
+    if (running) raf = setTimeout(tick, 55);
+  }
+
+  function setMode(m){
+    mode = m;
+    ['saba', 'laba', 'mart'].forEach(k => {
+      const b = document.getElementById('mode' + k[0].toUpperCase() + k.slice(1));
+      if (b) b.setAttribute('aria-pressed', String(k === m));
+    });
+    const d = MODES[m];
+    const card = document.getElementById('loopCard');
+    card.className = 'card ' + d.cls;
+    document.getElementById('loopTitle').innerHTML =
+      '<span class="dot ' + d.cls + '"></span>' + d.name;
+    document.getElementById('loopDesc').innerHTML = d.desc;
+    reset();
+  }
+
+  document.getElementById('modeSaba').addEventListener('click', () => setMode('saba'));
+  document.getElementById('modeLaba').addEventListener('click', () => setMode('laba'));
+  document.getElementById('modeMart').addEventListener('click', () => setMode('mart'));
+  document.getElementById('loopRun').addEventListener('click', () => {
+    if (running) { running = false; clearTimeout(raf); return; }
+    if (t >= DAYS) reset();
+    running = true; tick();
+  });
+  document.getElementById('loopReset').addEventListener('click', () => {
+    running = false; clearTimeout(raf); reset();
+  });
+
+  setMode('saba');
+})();
+
+/* =========================================================================
+   Slide 19 - onset and duration kinetics
+   Difference of two exponentials, each curve normalised to its own peak so
+   the comparison is of shape (onset and duration), not of maximal effect.
+   ========================================================================= */
+let drawKin = () => {};
+(function kinetics(){
+  const cv = document.getElementById('kinCanvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const HOURS = 14;
+
+  const DRUGS = [
+    { id:'kSalb', name:'Salbutamol',  on:0.05, off:1.9,  colour:'#10b981', shown:true },
+    { id:'kSalm', name:'Salmeterol',  on:0.46, off:7.4,  colour:'#f59e0b', shown:true },
+    { id:'kForm', name:'Formoterol',  on:0.06, off:7.0,  colour:'#8b5cf6', shown:true }
+  ];
+  // E(t) = exp(-t/off) - exp(-t/on), normalised to its own maximum.
+  function effect(d, t){
+    const tp = (Math.log(d.off) - Math.log(d.on)) / (1 / d.on - 1 / d.off);
+    const peak = Math.exp(-tp / d.off) - Math.exp(-tp / d.on);
+    return Math.max(0, (Math.exp(-t / d.off) - Math.exp(-t / d.on)) / peak);
+  }
+
+  function paint(){
+    const dpr = window.devicePixelRatio || 1;
+    const w = cv.clientWidth || 600, h = cv.clientHeight || 340;
+    if (w < 10 || h < 10) return;
+    cv.width = w * dpr; cv.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const L = 46, R = 16, T = 24, B = 44;
+    const gw = w - L - R, gh = h - T - B;
+    const X = t => L + (t / HOURS) * gw;
+    const Y = v => T + (1 - v) * gh;
+
+    ctx.strokeStyle = '#1b2b47'; ctx.lineWidth = 1;
+    ctx.fillStyle = '#7e93b4'; ctx.font = '11px -apple-system,Segoe UI,Roboto,sans-serif';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let v = 0; v <= 1.0001; v += 0.25) {
+      ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(L + gw, Y(v)); ctx.stroke();
+      ctx.fillText((v * 100).toFixed(0) + '%', L - 7, Y(v));
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let t = 0; t <= HOURS; t += 2) ctx.fillText(t + 'h', X(t), T + gh + 7);
+    ctx.fillText('time after inhalation', L + gw / 2, T + gh + 25);
+    ctx.save();
+    ctx.translate(12, T + gh / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('bronchodilation (% of own peak)', 0, 0);
+    ctx.restore();
+
+    // Rescue threshold: useful relief needs ~50% effect within minutes.
+    ctx.strokeStyle = 'rgba(148,163,184,.65)'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(L, Y(0.5)); ctx.lineTo(L + gw, Y(0.5)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    DRUGS.forEach(d => {
+      if (!d.shown) return;
+      ctx.beginPath();
+      for (let px = 0; px <= gw; px++) {
+        const t = (px / gw) * HOURS;
+        const v = effect(d, t);
+        px ? ctx.lineTo(L + px, Y(v)) : ctx.moveTo(L + px, Y(v));
+      }
+      ctx.strokeStyle = d.colour; ctx.lineWidth = 2.6; ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      // Mark where each curve first crosses the rescue threshold.
+      let tc = null;
+      for (let t = 0; t < HOURS; t += 0.01) {
+        if (effect(d, t) >= 0.5) { tc = t; break; }
+      }
+      if (tc !== null) {
+        ctx.fillStyle = d.colour;
+        ctx.beginPath(); ctx.arc(X(tc), Y(0.5), 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold 10.5px -apple-system,sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText(tc < 0.25 ? (tc * 60).toFixed(0) + ' min' : tc.toFixed(1) + ' h', X(tc), Y(0.5) - 7);
+      }
+    });
+
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = '11.5px -apple-system,Segoe UI,Roboto,sans-serif';
+    let kx = L + 6;
+    DRUGS.filter(d => d.shown).forEach(d => {
+      ctx.fillStyle = d.colour; ctx.fillRect(kx, T - 11, 14, 3);
+      ctx.fillStyle = '#b4c6e0'; ctx.fillText(d.name, kx + 19, T - 9);
+      kx += ctx.measureText(d.name).width + 40;
+    });
+  }
+  drawKin = paint;
+
+  DRUGS.forEach(d => {
+    const b = document.getElementById(d.id);
+    if (!b) return;
+    b.addEventListener('click', () => {
+      d.shown = !d.shown;
+      b.setAttribute('aria-pressed', String(d.shown));
+      paint();
+    });
+  });
+  paint();
+})();
+
+/* =========================================================================
+   QR code encoder
+   Self-contained (no library, works offline). Byte mode, UTF-8, error
+   correction level M (about 15% of the code can be obscured and it still
+   scans), versions 1-10, so up to 213 bytes: ample for any poll URL.
+   Follows ISO/IEC 18004: Reed-Solomon over GF(256) with polynomial 0x11D,
+   block interleaving, all eight masks scored by the four standard penalty
+   rules, lowest penalty kept.
+   ========================================================================= */
+const QR = (function(){
+  // Level M only, indexed by version (index 0 unused).
+  const ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
+  const NUM_BLOCKS    = [0,  1,  1,  1,  2,  2,  4,  4,  4,  5,  5];
+  const FORMAT_M = 0;                       // the two ECL format bits for M are 00
+
+  function rawModules(ver){
+    let r = (16 * ver + 128) * ver + 64;
+    if (ver >= 2) {
+      const n = Math.floor(ver / 7) + 2;
+      r -= (25 * n - 10) * n - 55;
+      if (ver >= 7) r -= 36;
+    }
+    return r;
+  }
+  const dataCodewords = ver => Math.floor(rawModules(ver) / 8) - ECC_PER_BLOCK[ver] * NUM_BLOCKS[ver];
+
+  function gfMul(x, y){
+    let z = 0;
+    for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; }
+    return z;
+  }
+  function rsDivisor(d){
+    const r = new Array(d).fill(0);
+    r[d - 1] = 1;
+    let root = 1;
+    for (let i = 0; i < d; i++) {
+      for (let j = 0; j < d; j++) { r[j] = gfMul(r[j], root); if (j + 1 < d) r[j] ^= r[j + 1]; }
+      root = gfMul(root, 2);
+    }
+    return r;
+  }
+  function rsRemainder(data, div){
+    const r = new Array(div.length).fill(0);
+    for (const b of data) {
+      const f = b ^ r.shift();
+      r.push(0);
+      div.forEach((c, i) => { r[i] ^= gfMul(c, f); });
+    }
+    return r;
+  }
+  function alignPositions(ver, size){
+    if (ver === 1) return [];
+    const n = Math.floor(ver / 7) + 2;
+    const step = Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2;
+    const res = [6];
+    for (let p = size - 7; res.length < n; p -= step) res.splice(1, 0, p);
+    return res;
+  }
+
+  const MASKS = [
+    (x, y) => (x + y) % 2 === 0,
+    (x, y) => y % 2 === 0,
+    (x, y) => x % 3 === 0,
+    (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0,
+    (x, y) => x * y % 2 + x * y % 3 === 0,
+    (x, y) => (x * y % 2 + x * y % 3) % 2 === 0,
+    (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0
+  ];
+  const FINDER_LIKE = [[1,0,1,1,1,0,1,0,0,0,0], [0,0,0,0,1,0,1,1,1,0,1]];
+
+  function encode(text){
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let ver = 1;
+    while (ver <= 10 && 4 + (ver < 10 ? 8 : 16) + bytes.length * 8 > dataCodewords(ver) * 8) ver++;
+    if (ver > 10) throw new Error('QR: text too long (' + bytes.length + ' bytes)');
+
+    // 1. Bit stream: mode, count, data, terminator, byte padding, pad codewords.
+    const bits = [];
+    const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+    put(0b0100, 4);
+    put(bytes.length, ver < 10 ? 8 : 16);
+    bytes.forEach(b => put(b, 8));
+    const cap = dataCodewords(ver) * 8;
+    put(0, Math.min(4, cap - bits.length));
+    put(0, (8 - bits.length % 8) % 8);
+    for (let pad = 0xEC; bits.length < cap; pad ^= 0xEC ^ 0x11) put(pad, 8);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
+
+    // 2. Split into blocks, append Reed-Solomon codewords, interleave.
+    const nb = NUM_BLOCKS[ver], el = ECC_PER_BLOCK[ver], raw = Math.floor(rawModules(ver) / 8);
+    const nShort = nb - raw % nb, shortLen = Math.floor(raw / nb), div = rsDivisor(el);
+    const blocks = [];
+    for (let i = 0, k = 0; i < nb; i++) {
+      const dat = data.slice(k, k + shortLen - el + (i < nShort ? 0 : 1));
+      k += dat.length;
+      const ecc = rsRemainder(dat, div);
+      if (i < nShort) dat.push(0);                // placeholder, skipped below
+      blocks.push(dat.concat(ecc));
+    }
+    const cw = [];
+    for (let i = 0; i < blocks[0].length; i++)
+      blocks.forEach((b, j) => { if (i !== shortLen - el || j >= nShort) cw.push(b[i]); });
+
+    // 3. Function patterns.
+    const size = ver * 4 + 17;
+    const m  = Array.from({ length: size }, () => new Array(size).fill(false));
+    const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+    const set = (x, y, dark) => { m[y][x] = dark; fn[y][x] = true; };
+    for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    const finder = (cx, cy) => {
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;
+        if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4);
+      }
+    };
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    const ap = alignPositions(ver, size), na = ap.length;
+    for (let i = 0; i < na; i++) for (let j = 0; j < na; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++)
+        set(ap[i] + dx, ap[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    const drawFormat = mask => {
+      const d = (FORMAT_M << 3) | mask;
+      let rem = d;
+      for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      const b = ((d << 10) | rem) ^ 0x5412;
+      const bit = i => ((b >>> i) & 1) === 1;
+      for (let i = 0; i <= 5; i++) set(8, i, bit(i));
+      set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i));
+      for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i));
+      set(8, size - 8, true);                    // the fixed dark module
+    };
+    drawFormat(0);                               // reserve the area
+    if (ver >= 7) {
+      let rem = ver;
+      for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+      const b = (ver << 12) | rem;
+      for (let i = 0; i < 18; i++) {
+        const dark = ((b >>> i) & 1) === 1, a = size - 11 + i % 3, c = Math.floor(i / 3);
+        set(a, c, dark); set(c, a, dark);
+      }
+    }
+
+    // 4. Codewords in the two-column zigzag, right to left, skipping column 6.
+    let bi = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let v = 0; v < size; v++) for (let j = 0; j < 2; j++) {
+        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - v : v;
+        if (!fn[y][x] && bi < cw.length * 8) { m[y][x] = ((cw[bi >>> 3] >>> (7 - (bi & 7))) & 1) === 1; bi++; }
+      }
+    }
+
+    // 5. Choose the mask with the lowest penalty.
+    const applyMask = k => {
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++)
+        if (!fn[y][x] && MASKS[k](x, y)) m[y][x] = !m[y][x];
+    };
+    const penalty = () => {
+      let p = 0, dark = 0;
+      const line = get => {
+        let run = 1;
+        for (let i = 1; i <= size; i++) {
+          if (i < size && get(i) === get(i - 1)) run++;
+          else { if (run >= 5) p += run - 2; run = 1; }
+        }
+        for (let i = 0; i + 11 <= size; i++)
+          FINDER_LIKE.forEach(pat => { if (pat.every((v, k) => (get(i + k) ? 1 : 0) === v)) p += 40; });
+      };
+      for (let y = 0; y < size; y++) line(x => m[y][x]);
+      for (let x = 0; x < size; x++) line(y => m[y][x]);
+      for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) {
+        const c = m[y][x];
+        if (c === m[y][x + 1] && c === m[y + 1][x] && c === m[y + 1][x + 1]) p += 3;
+      }
+      m.forEach(r => r.forEach(c => { if (c) dark++; }));
+      const total = size * size;
+      return p + (Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
+    };
+    let best = 0, bestP = Infinity;
+    for (let k = 0; k < 8; k++) {
+      applyMask(k); drawFormat(k);
+      const pk = penalty();
+      if (pk < bestP) { bestP = pk; best = k; }
+      applyMask(k);                              // XOR again to undo
+    }
+    applyMask(best); drawFormat(best);
+    return { version: ver, size, mask: best, modules: m };
+  }
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  function svg(text, label){
+    const q = encode(text), quiet = 4, n = q.size + quiet * 2;
+    let d = '';
+    for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++)
+      if (q.modules[y][x]) d += 'M' + (x + quiet) + ' ' + (y + quiet) + 'h1v1h-1z';
+    return '<svg viewBox="0 0 ' + n + ' ' + n + '" role="img" aria-label="' + esc(label || ('QR code: ' + text)) + '">' +
+      '<rect width="' + n + '" height="' + n + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+  }
+  return { encode, svg, _rs: { rsDivisor, rsRemainder }, _dataCodewords: dataCodewords };
+})();
+
+/* =========================================================================
+   Live polls (slides 6, 17 and 20) and the global QR button
+   Each poll's code opens this same file at #poll=N, which shows a phone
+   answer page instead of the deck: no server, no sign-in, works on GitHub
+   Pages. A page with no server cannot send answers back, so the room result
+   comes from a show of hands tallied with keys 1-4. To collect phone votes
+   centrally instead, "Poll link..." points the code at an external poll
+   (Mentimeter, Slido, Forms and the like); the link is kept in this
+   browser's localStorage.
+   ========================================================================= */
+const PAGES_URL = 'https://johncashton55-source.github.io/lab-simulations/deoh201-asthma-2026.html';
+const POLLS = [
+  { q: 'Vagal reflex bronchoconstriction is produced by acetylcholine acting on which receptor on bronchial smooth muscle?',
+    opts: ['&beta;&#8322; adrenoceptor', 'M&#8323; muscarinic receptor', '&alpha;&#8321; adrenoceptor', 'Nicotinic receptor'],
+    ans: 1,
+    why: 'Vagal efferents release ACh onto <strong>M&#8323;</strong> receptors: G<sub>q</sub> &rarr; IP&#8323;/Ca&sup2;&#8314; &rarr; contraction. Ipratropium and tiotropium block this receptor. &beta;&#8322; does the opposite, and is stimulated, not blocked, to open the airway.' },
+  { q: 'A patient on salbutamol alone now needs it on most days and says they feel fine once they use it. What does this pattern most strongly indicate?',
+    opts: ['Good control: the reliever is doing its job', 'Under-treated airway inflammation that needs an inhaled corticosteroid', 'A LABA should be added on its own', '&beta;&#8322; receptors are being up-regulated'],
+    ans: 1,
+    why: 'Frequent reliever use marks <strong>uncontrolled inflammation</strong> and predicts exacerbations and death. A LABA alone masks symptoms and is contraindicated; regular SABA <em>down</em>-regulates &beta;&#8322; receptors. The fix is an anti-inflammatory: ICS, ideally ICS&ndash;formoterol MART.' },
+  { q: 'Why can formoterol, but not salmeterol, act as the reliever in a budesonide + formoterol MART inhaler?',
+    opts: ['Formoterol lasts much longer than salmeterol', 'Formoterol has a rapid onset (about 1&ndash;3 min) as well as a long duration', 'Salmeterol is a &beta;&#8322; antagonist', 'Formoterol has no systemic adverse effects'],
+    ans: 1,
+    why: 'Both last about 12 h, so duration is not the difference. Salmeterol takes about <strong>20 min</strong> to act, far too slow for rescue. Formoterol acts within minutes, so one inhaler can relieve symptoms and deliver the steroid with every puff.' }
+];
+const LETTERS = 'ABCD';
+const votes = POLLS.map(() => [0, 0, 0, 0]);
+const ORIG_TITLE = document.title;
+
+function deckUrl(){
+  // From disk a file:/// address means nothing to a phone, so point at the published copy.
+  return /^https?:$/.test(location.protocol) ? location.href.split('#')[0] : PAGES_URL;
+}
+const linkKey = n => 'deoh201-2026.pollLink.' + n;
+function getLink(n){ try { return localStorage.getItem(linkKey(n)) || ''; } catch (e) { return ''; } }
+function storeLink(n, v){ try { if (v) localStorage.setItem(linkKey(n), v); else localStorage.removeItem(linkKey(n)); } catch (e) {} }
+function pollUrl(n){ return getLink(n) || deckUrl() + '#poll=' + (n + 1); }
+
+function optionButtons(P, withCounts){
+  return P.opts.map((o, i) =>
+    '<button class="popt' + (i === P.ans ? ' correct' : '') + '" data-i="' + i + '"' +
+    (withCounts ? ' title="Click to add a vote, Shift-click to remove one"' : '') + '>' +
+    '<span class="fill"></span><span class="letter">' + LETTERS[i] + '</span><span>' + o + '</span>' +
+    (withCounts ? '<span class="n">0</span>' : '<span></span>') + '</button>').join('');
+}
+function whyCard(P){
+  return '<div class="card beta poll-why" style="box-shadow:none; padding:.65em .9em">' +
+    '<h3 style="font-size:1em"><span class="dot beta"></span>Answer ' + LETTERS[P.ans] + '</h3><p>' + P.why + '</p></div>';
+}
+const pollSlide = n => slides.find(s => s.dataset.poll === String(n));
+function currentPoll(){
+  const s = slides[idx];
+  return s && s.classList.contains('poll') && !document.body.classList.contains('student') ? +s.dataset.poll : -1;
+}
+
+function paintQr(n){
+  const s = pollSlide(n);
+  if (!s) return;
+  const url = pollUrl(n), external = !!getLink(n);
+  s.querySelector('[data-qr]').innerHTML = QR.svg(url, 'QR code for poll ' + (n + 1));
+  s.querySelector('[data-url]').textContent = url.replace(/^https?:\/\//, '');
+  s.querySelector('[data-cap]').textContent = external ? 'Scan to vote' : 'Scan to answer';
+  s.querySelector('[data-note]').textContent = external
+    ? 'Linked to your external poll.'
+    : 'Each phone checks its own answer. Tally hands with keys 1\u20134.' +
+      (location.protocol === 'file:' ? ' Opened from disk: the code points to the published copy.' : '');
+}
+
+function tally(n){
+  const s = pollSlide(n), v = votes[n], total = v.reduce((a, b) => a + b, 0);
+  s.querySelectorAll('.popt').forEach((b, i) => {
+    const pct = total ? Math.round(v[i] / total * 100) : 0;
+    b.querySelector('.n').textContent = total ? v[i] + ' \u00b7 ' + pct + '%' : '0';
+    b.querySelector('.fill').style.width = (total ? v[i] / total * 100 : 0) + '%';
+  });
+  s.querySelector('[data-total]').textContent = total + (total === 1 ? ' vote' : ' votes');
+}
+function vote(n, i, delta){
+  votes[n][i] = Math.max(0, votes[n][i] + delta);
+  tally(n);
+}
+function reveal(n, force){
+  const s = pollSlide(n);
+  const on = force !== undefined ? force : !s.classList.contains('revealed');
+  s.classList.toggle('revealed', on);
+  s.querySelector('[data-act=reveal]').setAttribute('aria-pressed', String(on));
+}
+
+slides.filter(s => s.classList.contains('poll')).forEach(s => {
+  const n = +s.dataset.poll, P = POLLS[n];
+  s.querySelector('[data-poll-body]').innerHTML =
+    '<div class="poll-grid">' +
+      '<div class="card">' +
+        '<p class="poll-q">' + P.q + '</p>' +
+        '<div class="poll-opts">' + optionButtons(P, true) + '</div>' +
+        '<div class="poll-meta"><span data-total>0 votes</span> &middot; keys 1&ndash;4 add a vote, Shift removes one</div>' +
+        whyCard(P) +
+      '</div>' +
+      '<div class="card qr-side">' +
+        '<div class="qr-cap" data-cap></div>' +
+        '<div class="qr-box" data-qr></div>' +
+        '<div class="qr-url" data-url></div>' +
+        '<div class="qr-note" data-note></div>' +
+        '<div style="display:flex; gap:.45em; flex-wrap:wrap; justify-content:center">' +
+          '<button class="btn poll-btn" data-act="reveal" aria-pressed="false">Reveal (R)</button>' +
+          '<button class="btn" data-act="reset">Reset tally</button>' +
+          '<button class="btn" data-act="link">Poll link&hellip;</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  s.querySelectorAll('.popt').forEach(b => b.addEventListener('click', e => vote(n, +b.dataset.i, e.shiftKey ? -1 : 1)));
+  s.querySelector('[data-act=reveal]').addEventListener('click', () => reveal(n));
+  s.querySelector('[data-act=reset]').addEventListener('click', () => { votes[n] = [0, 0, 0, 0]; tally(n); reveal(n, false); });
+  s.querySelector('[data-act=link]').addEventListener('click', () => {
+    const v = window.prompt('Paste a live poll link for poll ' + (n + 1) + ' (Mentimeter, Slido, Forms\u2026).\nLeave blank to use the built-in answer page.', getLink(n));
+    if (v === null) return;                      // cancelled
+    const t = v.trim();
+    if (t && !/^https?:\/\/\S+$/i.test(t)) { window.alert('That does not look like a web link (it must start with http:// or https://).'); return; }
+    storeLink(n, t);
+    paintQr(n);
+  });
+  paintQr(n);
+  tally(n);
+});
+
+/* ---------- global QR overlay ---------------------------------------- */
+const qrModal = document.getElementById('qrModal');
+const qrBtn = document.getElementById('qrBtn');
+const qrIsOpen = () => qrModal.classList.contains('open');
+function toggleQr(force){
+  const open = force !== undefined ? force : !qrIsOpen();
+  if (open) {
+    const url = deckUrl();
+    document.getElementById('qrModalCode').innerHTML = QR.svg(url, 'QR code for this lecture');
+    document.getElementById('qrModalUrl').textContent = url;
+    document.getElementById('qrModalNote').textContent = location.protocol === 'file:'
+      ? 'Opened from disk: the code points to the published copy on GitHub Pages.' : '';
+  }
+  qrModal.classList.toggle('open', open);
+  qrModal.setAttribute('aria-hidden', String(!open));
+  qrBtn.setAttribute('aria-pressed', String(open));
+  (open ? document.getElementById('qrModalClose') : qrBtn).focus();
+}
+qrBtn.addEventListener('click', () => toggleQr());
+document.getElementById('qrModalClose').addEventListener('click', () => toggleQr(false));
+qrModal.addEventListener('click', e => { if (e.target === qrModal) toggleQr(false); });
+
+/* ---------- phone answer page (#poll=N) ------------------------------ */
+function renderStudent(n){
+  const P = POLLS[n], el = document.getElementById('student');
+  el.innerHTML =
+    '<div class="kicker">DEOH201 &middot; Drugs for Asthma &middot; poll ' + (n + 1) + ' of ' + POLLS.length + '</div>' +
+    '<div class="card poll">' +
+      '<p class="poll-q">' + P.q + '</p>' +
+      '<div class="poll-opts">' + optionButtons(P, false) + '</div>' +
+      '<div class="verdict" hidden></div>' +
+      whyCard(P) +
+    '</div>' +
+    '<p style="margin-top:1em; font-size:.88em; color:var(--text-dim)">Tap an answer. It is checked on this phone and is not sent anywhere.</p>';
+  const card = el.querySelector('.poll'), verdict = el.querySelector('.verdict');
+  el.querySelectorAll('.popt').forEach(b => b.addEventListener('click', () => {
+    el.querySelectorAll('.popt').forEach(o => o.classList.toggle('chosen', o === b));
+    card.classList.add('revealed');
+    const right = +b.dataset.i === P.ans;
+    verdict.hidden = false;
+    verdict.style.color = right ? 'var(--beta)' : 'var(--danger)';
+    verdict.textContent = right ? 'Correct.' : 'Not quite: the answer is ' + LETTERS[P.ans] + '.';
+  }));
+  document.title = 'Poll ' + (n + 1) + ' \u00b7 ' + ORIG_TITLE;
+}
+function route(){
+  const m = /^#poll=(\d+)$/.exec(location.hash);
+  const n = m ? +m[1] - 1 : -1;
+  const on = n >= 0 && n < POLLS.length;
+  const was = document.body.classList.contains('student');
+  document.body.classList.toggle('student', on);
+  if (on) { if (qrIsOpen()) toggleQr(false); toggleNotes(false); renderStudent(n); window.scrollTo(0, 0); }
+  else if (was) { document.getElementById('student').innerHTML = ''; document.title = ORIG_TITLE; show(idx); }
+}
+window.addEventListener('hashchange', route);
+
+/* =========================================================================
+   Boot
+   ========================================================================= */
+let rt = null;
+window.addEventListener('resize', () => {
+  clearTimeout(rt);
+  rt = setTimeout(() => { drawLoop(); drawKin(); }, 110);
+});
+show(0);
+route();
+</script>
+</body>
+</html>
