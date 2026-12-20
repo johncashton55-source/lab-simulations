@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEOH201: Asthma Pharmacology &amp; The SMART Feedback Loop — Interactive Scrollytelling</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --ink: #0f172a;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+
+      /* Semantic Pharmacology Palette */
+      --beta: #0f766e;         /* Sympathetic / beta-2 bronchodilation */
+      --beta-light: #ccfbf1;
+      --inflam: #4f46e5;       /* Airway inflammation / ICS */
+      --inflam-light: #e0e7ff;
+      --danger: #dc2626;       /* Open-loop SABA overuse / exacerbation */
+      --danger-light: #fee2e2;
+      --amber: #d97706;        /* Bronchospasm / warning */
+      --amber-light: #fef3c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      line-height: 1.65;
+    }
+
+    /* Top Navigation Bar */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 0.7rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .top-nav a {
+      color: #5eead4;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+
+    .course-tag {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      letter-spacing: 0.03em;
+    }
+
+    .progress-track {
+      position: fixed;
+      top: 45px;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: #1e293b;
+      z-index: 49;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--beta), var(--inflam));
+      transition: width 0.15s ease-out;
+    }
+
+    /* Hero Header */
+    .hero {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 3.5rem 1.5rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      background: var(--beta-light);
+      color: var(--beta);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+      color: var(--ink);
+      line-height: 1.18;
+      margin-bottom: 0.85rem;
+      max-width: 24ch;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 68ch;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1.4rem;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Scrollytelling Two-Column Grid */
+    .scrolly-wrapper {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) minmax(420px, 1.25fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    /* Left Narrative Steps */
+    .narrative-col {
+      display: flex;
+      flex-direction: column;
+      gap: 45vh;
+      padding-bottom: 20vh;
+    }
+
+    .step-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-left: 5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1.75rem;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      opacity: 0.45;
+      transform: translateY(6px);
+      transition: all 0.3s ease;
+    }
+
+    .step-card.active {
+      opacity: 1;
+      transform: translateY(0);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
+    }
+
+    .step-card[data-theme="beta"].active { border-left-color: var(--beta); }
+    .step-card[data-theme="pk"].active { border-left-color: #0284c7; }
+    .step-card[data-theme="danger"].active { border-left-color: var(--danger); }
+    .step-card[data-theme="amber"].active { border-left-color: var(--amber); }
+    .step-card[data-theme="inflam"].active { border-left-color: var(--inflam); }
+
+    .step-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .step-card h2 {
+      font-size: 1.38rem;
+      color: var(--ink);
+      margin-bottom: 0.75rem;
+      line-height: 1.28;
+    }
+
+    .step-card p {
+      margin-bottom: 0.9rem;
+      font-size: 0.98rem;
+    }
+
+    .callout {
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-top: 0.75rem;
+    }
+
+    .callout.beta { background: var(--beta-light); color: #115e59; }
+    .callout.danger { background: var(--danger-light); color: #991b1b; }
+    .callout.inflam { background: var(--inflam-light); color: #3730a3; }
+    .callout.amber { background: var(--amber-light); color: #92400e; }
+
+    /* Right Sticky Interactive Stage */
+    .stage-col {
+      position: sticky;
+      top: 72px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+    }
+
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .stage-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+
+    .stage-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+    }
+
+    .panel {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Controls inside Stage */
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 0.9rem 0;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-main);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #e2e8f0;
+    }
+
+    .btn.active-beta {
+      background: var(--beta);
+      color: #fff;
+      border-color: var(--beta);
+    }
+
+    .btn.active-danger {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .btn.active-inflam {
+      background: var(--inflam);
+      color: #fff;
+      border-color: var(--inflam);
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-top: 0.9rem;
+    }
+
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 0.15rem;
+    }
+
+    svg.diagram {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .slider-group {
+      margin: 0.75rem 0;
+    }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--beta);
+    }
+
+    /* Footer */
+    footer {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .disclaimer-note {
+      width: 100%;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    @media (max-width: 900px) {
+      .scrolly-wrapper {
+        grid-template-columns: 1fr;
+      }
+      .stage-col {
+        position: relative;
+        top: 0;
+        order: -1;
+      }
+      .narrative-col {
+        gap: 2rem;
+        padding-bottom: 2rem;
+      }
+      .step-card {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <a href="index.html">&larr; Back to Lab Simulations</a>
+    <span class="course-tag">DEOH201 Pharmacology &bull; University of Otago</span>
+  </nav>
+  <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+
+  <header class="hero">
+    <span class="eyebrow">Interactive Scrollytelling Lesson</span>
+    <h1>Why Treating Bronchospasm Alone Fails—And How SMART Therapy Closes the Loop</h1>
+    <p>
+      Scroll through the physiology of &beta;<sub>2</sub>-adrenoceptors, the pharmacokinetics of short- vs. long-acting agonists, why the traditional SABA-first step-up model trapped patients in worsening inflammation, and how ICS + Formoterol (MART/AIR) turns symptom relief into automatic disease control.
+    </p>
+    <div class="legend-bar">
+      <span class="legend-pill"><span class="dot" style="background:var(--beta)"></span> &beta;<sub>2</sub> Bronchodilation (Sympathetic)</span>
+      <span class="legend-pill"><span class="dot" style="background:var(--amber)"></span> M<sub>3</sub> / Trigger Bronchospasm</span>
+      <span class="legend-pill"><span class="dot" style="background:var(--inflam)"></span> Airway Inflammation &amp; ICS Suppression</span>
+      <span class="legend-pill"><span class="dot" style="background:var(--danger)"></span> Open-Loop Overuse / Exacerbation Risk</span>
+    </div>
+  </header>
+
+  <main class="scrolly-wrapper">
+    <!-- LEFT COLUMN: SCROLLING NARRATIVE -->
+    <div class="narrative-col">
+
+      <!-- STEP 1 -->
+      <section class="step-card active" data-step="1" data-theme="beta">
+        <div class="step-num">Chapter 01 &bull; Airway Physiology &amp; &beta;<sub>2</sub> Receptors</div>
+        <h2>Two Distinct Problems Inside Every Asthmatic Bronchiole</h2>
+        <p>
+          Across ~2,400 km of conducting airways, bronchial diameter is governed by smooth muscle tone. <strong>&beta;<sub>2</sub>-adrenoceptors</strong> couple to G<sub>s</sub> proteins, elevating intracellular cAMP, activating PKA, and relaxing airway smooth muscle.
+        </p>
+        <p>
+          In asthma, however, acute smooth muscle spasm sits on top of <strong>chronic eosinophilic airway inflammation</strong>—mucosal oedema, epithelial shedding, and mucus hypersecretion. Because airflow resistance scales inversely with the fourth power of radius (<em>R &prop; 1/r<sup>4</sup></em>), even modest mucosal swelling magnifies bronchoconstriction dramatically.
+        </p>
+        <div class="callout beta">
+          <strong>Try it on the right:</strong> Toggle between a healthy airway, an acute attack, and what happens when a &beta;<sub>2</sub>-agonist relaxes muscle without clearing mucosal inflammation.
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="step-card" data-step="2" data-theme="pk">
+        <div class="step-num">Chapter 02 &bull; Pharmacokinetics &amp; Receptor Kinetics</div>
+        <h2>Onset vs. Duration: Why Formoterol Is Different</h2>
+        <p>
+          Not all &beta;<sub>2</sub>-agonists behave alike at the airway membrane:
+        </p>
+        <p>
+          &bull; <strong>Salbutamol (SABA):</strong> Hydrophilic, diffuses rapidly through aqueous airway fluid to reach &beta;<sub>2</sub> receptors within <strong>1&ndash;3 minutes</strong>, but washes out within <strong>4&ndash;6 hours</strong>.<br />
+          &bull; <strong>Salmeterol (Conventional LABA):</strong> Very lipophilic long side-chain anchors into the lipid bilayer exo-site; sustains bronchodilation for <strong>12 hours</strong>, but takes <strong>~20 minutes</strong> to reach effective onset—too slow for acute rescue.<br />
+          &bull; <strong>Formoterol (Rapid-Onset LABA):</strong> Moderately lipophilic—partitions into the membrane depot for <strong>12-hour duration</strong> while retaining enough aqueous availability to activate &beta;<sub>2</sub> receptors within <strong>1&ndash;3 minutes</strong>.
+        </p>
+        <div class="callout amber">
+          <strong>Key PK Insight:</strong> Formoterol is the <em>only</em> widely used LABA fast enough to act as an emergency reliever as well as a maintenance controller.
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="step-card" data-step="3" data-theme="danger">
+        <div class="step-num">Chapter 03 &bull; The Legacy Step-Up Trap</div>
+        <h2>Why &ldquo;SABA As Needed, Add ICS Later&rdquo; Failed Patients</h2>
+        <p>
+          For decades, guidelines started mild asthma on an <strong>as-needed SABA reliever</strong> (salbutamol), adding a separate inhaled corticosteroid (ICS) preventer only if symptoms persisted.
+        </p>
+        <p>
+          Because salbutamol relieves bronchospasm in minutes, patients learned a powerful behavioural habit: <em>wheeze &rarr; puff blue inhaler &rarr; feel better</em>. Meanwhile, the separate brown ICS inhaler felt like it &ldquo;did nothing&rdquo; immediately, so adherence collapsed.
+        </p>
+        <p>
+          Worse, unopposed SABA use creates a <strong>dangerous open feedback loop</strong>: inflammation progresses silently, &beta;<sub>2</sub>-receptors down-regulate (tachyphylaxis), rescue puffs become more frequent, and airway hyper-responsiveness escalates toward fatal exacerbations—even in supposedly &ldquo;mild&rdquo; asthma.
+        </p>
+        <div class="callout danger">
+          <strong>Epidemiological Red Flag:</strong> Dispensing &ge;3 SABA canisters/year sharply increases severe exacerbation risk; &ge;12 canisters/year markedly elevates asthma mortality.
+        </div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="step-card" data-step="4" data-theme="amber">
+        <div class="step-num">Chapter 04 &bull; The LABA Monotherapy Lesson</div>
+        <h2>Masking Symptoms Without Treating Inflammation Is Lethal</h2>
+        <p>
+          When long-acting &beta;<sub>2</sub>-agonists (salmeterol or formoterol) were initially tested <strong>without an inhaled steroid</strong>, clinical trials revealed a spike in asthma-related deaths.
+        </p>
+        <p>
+          Sustained 12-hour bronchodilation suppressed the early warning signs of airway narrowing while eosinophilic inflammation, mucus plugging, and airway remodelling continued unchecked beneath the surface.
+        </p>
+        <div class="callout amber">
+          <strong>Rule of Modern Asthma Pharmacology:</strong> &beta;<sub>2</sub>-agonists must <em>never</em> be used as monotherapy in asthma—bronchodilation must always be paired with anti-inflammatory ICS delivery.
+        </div>
+      </section>
+
+      <!-- STEP 5 -->
+      <section class="step-card" data-step="5" data-theme="inflam">
+        <div class="step-num">Chapter 05 &bull; The SMART / MART Breakthrough</div>
+        <h2>Closing the Feedback Loop with ICS + Formoterol</h2>
+        <p>
+          <strong>SMART</strong> (Single-inhaler Maintenance And Reliever Therapy, also termed <strong>MART</strong> or <strong>AIR</strong>) combines an inhaled corticosteroid (e.g., <strong>budesonide</strong>) with rapid-onset <strong>formoterol</strong> in a single device.
+        </p>
+        <p>
+          Instead of fighting human behaviour, SMART harnesses it:
+        </p>
+        <p>
+          1. When airway inflammation flares (from pollen, cold air, or viral infection), symptoms rise.<br />
+          2. The patient reaches for their reliever for fast formoterol bronchodilation.<br />
+          3. <strong>Every rescue puff automatically delivers a micro-dose of budesonide</strong> straight to the inflamed mucosa at the exact moment inflammation is spiking—suppressing cytokine transcription and preventing an exacerbation before it snowballs.
+        </p>
+        <div class="callout inflam">
+          <strong>Closed-Loop Control:</strong> Symptom escalation now automatically up-titrates anti-inflammatory steroid delivery, then tapers back down as the airway calms.
+        </div>
+      </section>
+
+      <!-- STEP 6 -->
+      <section class="step-card" data-step="6" data-theme="beta">
+        <div class="step-num">Chapter 06 &bull; Interactive 12-Month Trajectory Lab</div>
+        <h2>Compare Regimens Under Environmental Triggers</h2>
+        <p>
+          Use the simulator on the right to expose a patient to recurring allergen/viral triggers over 12 months and compare four clinical strategies:
+        </p>
+        <p>
+          &bull; <strong>SABA PRN Only:</strong> Rapid symptom spikes, unchecked inflammation climb, receptor desensitisation, and severe attacks.<br />
+          &bull; <strong>LABA Monotherapy:</strong> Flat symptom perception masking dangerous underlying inflammation.<br />
+          &bull; <strong>Separate ICS + SABA (Low Adherence):</strong> Typical real-world drop-off in preventer use.<br />
+          &bull; <strong>SMART (ICS + Formoterol):</strong> Automatic anti-inflammatory surge during every flare, keeping airway inflammation suppressed all year.
+        </p>
+      </section>
+
+    </div>
+
+    <!-- RIGHT COLUMN: STICKY VISUAL STAGE -->
+    <aside class="stage-col">
+      <div class="stage-header">
+        <span class="stage-title" id="stageTitle">1. Bronchiole Cross-Section &amp; Poiseuille Resistance</span>
+        <span class="stage-badge" id="stageBadge">Physiology</span>
+      </div>
+
+      <!-- PANEL 1: AIRWAY CROSS-SECTION -->
+      <div class="panel active" id="panel-1">
+        <svg class="diagram" viewBox="0 0 460 270">
+          <defs>
+            <radialGradient id="lumenGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#e0f2fe" />
+            </radialGradient>
+          </defs>
+          <!-- Outer Smooth Muscle Ring -->
+          <circle id="muscleRing" cx="160" cy="135" r="102" fill="#0f766e" opacity="0.22" stroke="#0f766e" stroke-width="6" />
+          <!-- Inflamed Submucosa Ring -->
+          <circle id="edemaRing" cx="160" cy="135" r="78" fill="#4f46e5" opacity="0.25" />
+          <!-- Mucus Layer -->
+          <circle id="mucusRing" cx="160" cy="135" r="68" fill="#f59e0b" opacity="0.28" />
+          <!-- Airway Lumen -->
+          <circle id="lumenCircle" cx="160" cy="135" r="68" fill="url(#lumenGrad)" stroke="#0284c7" stroke-width="2" />
+
+          <text x="160" y="131" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" id="lumenLabel">Normal Lumen</text>
+          <text x="160" y="149" text-anchor="middle" font-size="11" fill="#475569" id="radiusSubLabel">Radius: 100% &bull; Resistance: 1.0&times;</text>
+
+          <!-- Annotations -->
+          <line x1="258" y1="105" x2="295" y2="75" stroke="#0f766e" stroke-width="1.5" />
+          <text x="300" y="72" font-size="11.5" font-weight="700" fill="#0f766e">Smooth Muscle (&beta;2 / M3)</text>
+          <text x="300" y="86" font-size="10.5" fill="#475569">Relaxes via Gs &rarr; cAMP</text>
+
+          <line x1="236" y1="145" x2="295" y2="145" stroke="#4f46e5" stroke-width="1.5" />
+          <text x="300" y="142" font-size="11.5" font-weight="700" fill="#4f46e5">Mucosal Oedema (ICS target)</text>
+          <text x="300" y="156" font-size="10.5" fill="#475569">Swelling &amp; mucus hypersecretion</text>
+
+          <text x="300" y="210" font-size="11" font-weight="700" fill="#0f172a">Poiseuille&rsquo;s Law:</text>
+          <text x="300" y="226" font-size="11" fill="#475569">Resistance &prop; 1 / radius&sup4;</text>
+        </svg>
+
+        <div class="control-row">
+          <button class="btn active-beta" onclick="setAirwayState('normal', this)">Healthy Airway</button>
+          <button class="btn" onclick="setAirwayState('attack', this)">Untreated Attack</button>
+          <button class="btn" onclick="setAirwayState('sabaOnly', this)">SABA Rescue Only</button>
+          <button class="btn" onclick="setAirwayState('icsControlled', this)">ICS + &beta;2 Controlled</button>
+        </div>
+
+        <div class="metric-grid">
+          <div class="metric-box">
+            <div class="metric-label">Lumen Radius</div>
+            <div class="metric-val" id="mRadius">100%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Airflow Resistance</div>
+            <div class="metric-val" id="mResist">1.0&times;</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Mucosal Oedema</div>
+            <div class="metric-val" id="mEdema">Low</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: PK CURVES -->
+      <div class="panel" id="panel-2">
+        <svg class="diagram" viewBox="0 0 460 265">
+          <!-- Axes -->
+          <line x1="50" y1="215" x2="435" y2="215" stroke="#94a3b8" stroke-width="1.5" />
+          <line x1="50" y1="25" x2="50" y2="215" stroke="#94a3b8" stroke-width="1.5" />
+          <!-- Therapeutic Threshold -->
+          <line x1="50" y1="145" x2="435" y2="145" stroke="#64748b" stroke-dasharray="5,4" stroke-width="1.2" />
+          <text x="432" y="139" text-anchor="end" font-size="10" font-weight="600" fill="#64748b">Bronchodilation Threshold</text>
+
+          <!-- Y label -->
+          <text x="16" y="125" transform="rotate(-90 16,125)" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">&beta;2 Receptor Occupancy / Effect</text>
+
+          <!-- X ticks -->
+          <text x="50" y="232" text-anchor="middle" font-size="10.5" fill="#475569">0m</text>
+          <text x="115" y="232" text-anchor="middle" font-size="10.5" fill="#475569">20m</text>
+          <text x="180" y="232" text-anchor="middle" font-size="10.5" fill="#475569">2h</text>
+          <text x="260" y="232" text-anchor="middle" font-size="10.5" fill="#475569">6h</text>
+          <text x="355" y="232" text-anchor="middle" font-size="10.5" fill="#475569">12h</text>
+          <text x="425" y="232" text-anchor="middle" font-size="10.5" fill="#475569">16h</text>
+
+          <!-- Salbutamol Curve (Fast onset, short 4-6h) -->
+          <path d="M 50 215 Q 58 45 78 45 Q 145 50 250 190 T 310 215" fill="none" stroke="#0284c7" stroke-width="3" />
+          <!-- Salmeterol Curve (Slow 20m onset, 12h duration) -->
+          <path d="M 50 215 Q 95 205 125 95 Q 190 55 310 85 Q 375 135 425 205" fill="none" stroke="#d97706" stroke-width="3" stroke-dasharray="6,3" />
+          <!-- Formoterol Curve (Fast 1-3m onset + 12h duration) -->
+          <path d="M 50 215 Q 58 40 82 40 Q 195 45 315 78 Q 380 130 430 205" fill="none" stroke="#0f766e" stroke-width="3.5" />
+
+          <!-- Legend inside SVG -->
+          <rect x="220" y="18" width="212" height="66" rx="8" fill="#ffffff" stroke="#e2e8f0" />
+          <line x1="230" y1="34" x2="252" y2="34" stroke="#0f766e" stroke-width="3.5" />
+          <text x="258" y="38" font-size="10.5" font-weight="700" fill="#0f766e">Formoterol (1-3m onset, 12h)</text>
+
+          <line x1="230" y1="52" x2="252" y2="52" stroke="#0284c7" stroke-width="3" />
+          <text x="258" y="56" font-size="10.5" font-weight="700" fill="#0284c7">Salbutamol (1-3m onset, 4-6h)</text>
+
+          <line x1="230" y1="70" x2="252" y2="70" stroke="#d97706" stroke-width="3" stroke-dasharray="5,3" />
+          <text x="258" y="74" font-size="10.5" font-weight="700" fill="#d97706">Salmeterol (~20m onset, 12h)</text>
+        </svg>
+
+        <div class="metric-grid">
+          <div class="metric-box">
+            <div class="metric-label">Salbutamol</div>
+            <div class="metric-val" style="color:#0284c7; font-size:0.95rem;">Rescue Only</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Salmeterol</div>
+            <div class="metric-val" style="color:#d97706; font-size:0.95rem;">Maintenance Only</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Formoterol</div>
+            <div class="metric-val" style="color:#0f766e; font-size:0.95rem;">Both (SMART)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 3: OPEN LOOP SABA -->
+      <div class="panel" id="panel-3">
+        <svg class="diagram" viewBox="0 0 460 275">
+          <defs>
+            <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L7,3 z" fill="#dc2626" />
+            </marker>
+          </defs>
+          <text x="230" y="26" text-anchor="middle" font-size="12.5" font-weight="800" fill="#dc2626">DANGEROUS OPEN LOOP: SABA MONOTHERAPY</text>
+
+          <!-- Cycle Boxes -->
+          <rect x="145" y="42" width="170" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
+          <text x="230" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">1. Symptoms / Wheeze</text>
+
+          <rect x="295" y="118" width="150" height="46" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" />
+          <text x="370" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="#075985">2. SABA Rescue Puff</text>
+          <text x="370" y="153" text-anchor="middle" font-size="10" fill="#0369a1">(Temporary relief)</text>
+
+          <rect x="135" y="205" width="190" height="48" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8" />
+          <text x="230" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">3. Inflammation Worsens</text>
+          <text x="230" y="241" text-anchor="middle" font-size="10" fill="#b91c1c">+ &beta;2 Receptor Tolerance</text>
+
+          <rect x="15" y="118" width="150" height="46" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8" />
+          <text x="90" y="138" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">4. Rebound Attacks</text>
+          <text x="90" y="153" text-anchor="middle" font-size="10" fill="#b91c1c">(More SABA needed)</text>
+
+          <!-- Arrows -->
+          <path d="M 315 68 Q 370 78 370 112" fill="none" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arrowRed)" />
+          <path d="M 370 164 Q 365 215 332 225" fill="none" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arrowRed)" />
+          <path d="M 135 225 Q 95 215 90 170" fill="none" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arrowRed)" />
+          <path d="M 90 118 Q 95 78 139 68" fill="none" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arrowRed)" />
+
+          <!-- Center Warning -->
+          <text x="230" y="137" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">ZERO</text>
+          <text x="230" y="151" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7f1d1d">Anti-Inflammatory</text>
+          <text x="230" y="164" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7f1d1d">Control</text>
+        </svg>
+      </div>
+
+      <!-- PANEL 4: LABA MONOTHERAPY -->
+      <div class="panel" id="panel-4">
+        <svg class="diagram" viewBox="0 0 460 270">
+          <text x="230" y="25" text-anchor="middle" font-size="12" font-weight="800" fill="#b45309">LABA MONOTHERAPY: SILENT PROGRESSION</text>
+          <line x1="50" y1="215" x2="430" y2="215" stroke="#94a3b8" stroke-width="1.5" />
+          <line x1="50" y1="40" x2="50" y2="215" stroke="#94a3b8" stroke-width="1.5" />
+
+          <!-- Rising hidden inflammation -->
+          <path d="M 55 185 Q 180 155 290 95 T 415 48" fill="none" stroke="#4f46e5" stroke-width="3.5" />
+          <text x="245" y="88" font-size="11" font-weight="700" fill="#4f46e5">Unchecked Airway Inflammation</text>
+
+          <!-- Masked symptoms -->
+          <path d="M 55 185 L 330 175 L 365 55" fill="none" stroke="#d97706" stroke-width="3" stroke-dasharray="6,4" />
+          <text x="195" y="198" font-size="11" font-weight="700" fill="#b45309">Patient Symptom Perception (Masked by 12h LABA)</text>
+
+          <!-- Catastrophic spike -->
+          <circle cx="365" cy="55" r="7" fill="#dc2626" />
+          <text x="352" y="45" text-anchor="end" font-size="11" font-weight="800" fill="#dc2626">Sudden Severe / Fatal Attack</text>
+        </svg>
+      </div>
+
+      <!-- PANEL 5: CLOSED LOOP SMART -->
+      <div class="panel" id="panel-5">
+        <svg class="diagram" viewBox="0 0 460 275">
+          <defs>
+            <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L7,3 z" fill="#0f766e" />
+            </marker>
+          </defs>
+          <text x="230" y="26" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f766e">CLOSED LOOP: SMART (ICS + FORMOTEROL)</text>
+
+          <rect x="140" y="42" width="180" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
+          <text x="230" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">1. Trigger &rarr; Symptoms Rise</text>
+
+          <rect x="290" y="116" width="155" height="48" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8" />
+          <text x="367" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#115e59">2. Reliever Puff Taken</text>
+          <text x="367" y="151" text-anchor="middle" font-size="10" fill="#0f766e">Formoterol + Budesonide</text>
+
+          <rect x="130" y="205" width="200" height="48" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.8" />
+          <text x="230" y="226" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">3. Steroid Dose Auto-Scales</text>
+          <text x="230" y="241" text-anchor="middle" font-size="10" fill="#4338ca">Suppresses inflammatory surge</text>
+
+          <rect x="15" y="116" width="155" height="48" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.8" />
+          <text x="92" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#115e59">4. Airway Stabilises</text>
+          <text x="92" y="151" text-anchor="middle" font-size="10" fill="#0f766e">Fewer exacerbations</text>
+
+          <path d="M 320 68 Q 370 78 367 110" fill="none" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrowGreen)" />
+          <path d="M 367 164 Q 362 215 336 225" fill="none" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrowGreen)" />
+          <path d="M 130 225 Q 95 215 92 170" fill="none" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrowGreen)" />
+          <path d="M 92 116 Q 97 78 134 68" fill="none" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrowGreen)" />
+
+          <text x="230" y="136" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f766e">AUTOMATIC</text>
+          <text x="230" y="150" text-anchor="middle" font-size="10.5" font-weight="700" fill="#115e59">Anti-Inflammatory</text>
+          <text x="230" y="163" text-anchor="middle" font-size="10.5" font-weight="700" fill="#115e59">Feedback</text>
+        </svg>
+      </div>
+
+      <!-- PANEL 6: INTERACTIVE 12-MONTH SANDBOX -->
+      <div class="panel" id="panel-6">
+        <div class="control-row" style="margin-top:0;">
+          <button class="btn active-danger" id="reg-saba" onclick="selectRegimen('saba')">SABA PRN Only</button>
+          <button class="btn" id="reg-laba" onclick="selectRegimen('laba')">LABA Alone</button>
+          <button class="btn" id="reg-sep" onclick="selectRegimen('sep')">Separate ICS + SABA</button>
+          <button class="btn" id="reg-smart" onclick="selectRegimen('smart')">SMART (ICS + Formoterol)</button>
+        </div>
+
+        <div class="slider-group">
+          <label>
+            <span>Allergen / Viral Trigger Exposure</span>
+            <span id="trigVal">Moderate (55%)</span>
+          </label>
+          <input type="range" id="trigSlider" min="15" max="95" value="55" oninput="updateSandbox()" />
+        </div>
+
+        <svg class="diagram" viewBox="0 0 460 225" id="sandboxSvg">
+          <line x1="40" y1="190" x2="440" y2="190" stroke="#94a3b8" stroke-width="1.5" />
+          <line x1="40" y1="20" x2="40" y2="190" stroke="#94a3b8" stroke-width="1.5" />
+          <line x1="40" y1="65" x2="440" y2="65" stroke="#dc2626" stroke-dasharray="4,4" stroke-width="1" />
+          <text x="436" y="60" text-anchor="end" font-size="9.5" font-weight="700" fill="#dc2626">Exacerbation Threshold</text>
+
+          <path id="simInflamPath" fill="none" stroke="#4f46e5" stroke-width="3" />
+          <path id="simSympPath" fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="5,3" />
+          <g id="simFlares"></g>
+
+          <text x="240" y="212" text-anchor="middle" font-size="10.5" fill="#475569">Months 1 &rarr; 12</text>
+          <rect x="52" y="14" width="245" height="24" rx="5" fill="#ffffff" stroke="#e2e8f0" />
+          <line x1="60" y1="26" x2="76" y2="26" stroke="#4f46e5" stroke-width="3" />
+          <text x="80" y="30" font-size="10" font-weight="700" fill="#4f46e5">Airway Inflammation</text>
+          <line x1="178" y1="26" x2="194" y2="26" stroke="#d97706" stroke-width="2.5" stroke-dasharray="4,2" />
+          <text x="198" y="30" font-size="10" font-weight="700" fill="#b45309">Symptom Burden</text>
+        </svg>
+
+        <div class="metric-grid">
+          <div class="metric-box">
+            <div class="metric-label">Severe Attacks / Yr</div>
+            <div class="metric-val" id="simAttacks">3.4</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">&beta;2 Sensitivity</div>
+            <div class="metric-val" id="simSens">62%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Disease Control</div>
+            <div class="metric-val" id="simStatus" style="color:var(--danger); font-size:0.95rem;">Poor</div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <footer>
+    <span>DEOH201 Pharmacology &bull; Asthma Pathophysiology &amp; Therapeutics</span>
+    <span>Self-contained single-file educational simulation</span>
+    <div class="disclaimer-note">
+      This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
+    </div>
+  </footer>
+
+  <script>
+    const stageMeta = {
+      1: { title: "1. Bronchiole Cross-Section & Poiseuille Resistance", badge: "Physiology" },
+      2: { title: "2. β2-Agonist Pharmacokinetics: Onset vs. Duration", badge: "PK / PD" },
+      3: { title: "3. The Dangerous Open Loop of SABA Overuse", badge: "Clinical Risk" },
+      4: { title: "4. Why LABA Monotherapy Increases Mortality", badge: "Clinical Trials" },
+      5: { title: "5. SMART / MART Closed Anti-Inflammatory Loop", badge: "Modern Guideline" },
+      6: { title: "6. Interactive 12-Month Regimen Trajectory Lab", badge: "Sandbox" }
+    };
+
+    const cards = document.querySelectorAll(".step-card");
+    const panels = document.querySelectorAll(".panel");
+
+    function activateStep(stepNum) {
+      cards.forEach(c => c.classList.toggle("active", c.dataset.step === String(stepNum)));
+      panels.forEach(p => p.classList.toggle("active", p.id === `panel-${stepNum}`));
+      if (stageMeta[stepNum]) {
+        document.getElementById("stageTitle").textContent = stageMeta[stepNum].title;
+        document.getElementById("stageBadge").textContent = stageMeta[stepNum].badge;
+      }
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          activateStep(entry.target.dataset.step);
+        }
+      });
+    }, { rootMargin: "-30% 0px -45% 0px", threshold: 0.1 });
+
+    cards.forEach(card => observer.observe(card));
+
+    // Scroll progress bar
+    window.addEventListener("scroll", () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    });
+
+    // Panel 1: Airway State Controls
+    function setAirwayState(state, btn) {
+      document.querySelectorAll("#panel-1 .btn").forEach(b => b.className = "btn");
+      const states = {
+        normal: { rMuscle: 102, rEdema: 78, rLumen: 68, edemaOp: 0.22, label: "Normal Lumen", radPct: "100%", res: "1.0×", edema: "Low", btnClass: "active-beta" },
+        attack: { rMuscle: 86, rEdema: 68, rLumen: 36, edemaOp: 0.78, label: "Acute Attack", radPct: "53%", res: "12.7×", edema: "Severe", btnClass: "active-danger" },
+        sabaOnly: { rMuscle: 102, rEdema: 84, rLumen: 50, edemaOp: 0.78, label: "Partial Relief Only", radPct: "74%", res: "3.4×", edema: "Unchanged!", btnClass: "active-danger" },
+        icsControlled: { rMuscle: 102, rEdema: 76, rLumen: 66, edemaOp: 0.25, label: "Protected Airway", radPct: "97%", res: "1.1×", edema: "Suppressed", btnClass: "active-inflam" }
+      };
+      const s = states[state];
+      btn.classList.add(s.btnClass);
+      document.getElementById("muscleRing").setAttribute("r", s.rMuscle);
+      document.getElementById("edemaRing").setAttribute("r", s.rEdema);
+      document.getElementById("edemaRing").setAttribute("opacity", s.edemaOp);
+      document.getElementById("lumenCircle").setAttribute("r", s.rLumen);
+      document.getElementById("mucusRing").setAttribute("r", s.rLumen);
+      document.getElementById("lumenLabel").textContent = s.label;
+      document.getElementById("radiusSubLabel").textContent = `Radius: ${s.radPct} • Resistance: ${s.res}`;
+      document.getElementById("mRadius").textContent = s.radPct;
+      document.getElementById("mResist").textContent = s.res;
+      document.getElementById("mEdema").textContent = s.edema;
+    }
+
+    // Panel 6: 12-Month Trajectory Sandbox
+    let currentRegimen = "saba";
+
+    function selectRegimen(reg) {
+      currentRegimen = reg;
+      ["saba", "laba", "sep", "smart"].forEach(r => {
+        const el = document.getElementById(`reg-${r}`);
+        el.className = "btn";
+        if (r === reg) {
+          el.classList.add(r === "smart" ? "active-inflam" : (r === "sep" ? "active-beta" : "active-danger"));
+        }
+      });
+      updateSandbox();
+    }
+
+    function updateSandbox() {
+      const trig = Number(document.getElementById("trigSlider").value);
+      const label = trig < 35 ? `Mild (${trig}%)` : (trig < 70 ? `Moderate (${trig}%)` : `High (${trig}%)`);
+      document.getElementById("trigVal").textContent = label;
+
+      const pts = 24;
+      let inflamD = "";
+      let sympD = "";
+      let flaresHtml = "";
+      let flareCount = 0;
+
+      for (let i = 0; i <= pts; i++) {
+        const x = 40 + (i / pts) * 400;
+        const seasonal = Math.sin((i / pts) * Math.PI * 3) * 0.5 + 0.5;
+        const shock = (trig / 100) * (0.45 + 0.55 * seasonal);
+
+        let inflam = 0.25;
+        let symp = 0.25;
+
+        if (currentRegimen === "saba") {
+          inflam = Math.min(0.95, 0.30 + (i / pts) * 0.45 * (trig / 60) + shock * 0.28);
+          symp = Math.min(0.96, inflam * 0.92 + (i % 4 === 0 ? shock * 0.22 : 0));
+        } else if (currentRegimen === "laba") {
+          inflam = Math.min(0.96, 0.32 + (i / pts) * 0.48 * (trig / 60) + shock * 0.26);
+          symp = Math.min(0.95, 0.22 + (inflam > 0.78 ? (inflam - 0.78) * 3.5 : 0.05));
+        } else if (currentRegimen === "sep") {
+          inflam = Math.min(0.82, 0.28 + (i / pts) * 0.20 * (trig / 60) + shock * 0.25);
+          symp = Math.min(0.85, inflam * 0.85);
+        } else {
+          // SMART closed loop: steroid scales dynamically with trigger shocks
+          inflam = Math.min(0.42, 0.20 + shock * 0.18);
+          symp = Math.min(0.40, 0.18 + shock * 0.16);
+        }
+
+        const yInf = 190 - inflam * 155;
+        const ySym = 190 - symp * 155;
+        inflamD += (i === 0 ? `M ${x} ${yInf}` : ` L ${x} ${yInf}`);
+        sympD += (i === 0 ? `M ${x} ${ySym}` : ` L ${x} ${ySym}`);
+
+        if (inflam > 0.74 && i % 4 === 0) {
+          flareCount++;
+          flaresHtml += `<circle cx="${x}" cy="${yInf}" r="5" fill="#dc2626" stroke="#fff" stroke-width="1.5" />`;
+        }
+      }
+
+      document.getElementById("simInflamPath").setAttribute("d", inflamD);
+      document.getElementById("simSympPath").setAttribute("d", sympD);
+      document.getElementById("simFlares").innerHTML = flaresHtml;
+
+      const stats = {
+        saba: { attacks: (flareCount * 0.9 + trig / 35).toFixed(1), sens: `${Math.max(38, Math.round(82 - trig * 0.4))}%`, status: "High Risk", color: "var(--danger)" },
+        laba: { attacks: (flareCount * 0.85 + trig / 40).toFixed(1), sens: `${Math.max(35, Math.round(75 - trig * 0.4))}%`, status: "Masked Danger", color: "var(--amber)" },
+        sep:  { attacks: (flareCount * 0.5 + trig / 65).toFixed(1), sens: `${Math.max(65, Math.round(92 - trig * 0.2))}%`, status: "Suboptimal", color: "var(--amber)" },
+        smart:{ attacks: (0.2 + trig / 250).toFixed(1), sens: "96%", status: "Closed-Loop Control", color: "var(--beta)" }
+      };
+
+      const st = stats[currentRegimen];
+      document.getElementById("simAttacks").textContent = st.attacks;
+      document.getElementById("simSens").textContent = st.sens;
+      const statusEl = document.getElementById("simStatus");
+      statusEl.textContent = st.status;
+      statusEl.style.color = st.color;
+    }
+
+    updateSandbox();
+  </script>
+</body>
+</html>
