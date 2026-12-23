@@ -3665,9 +3665,19 @@ updateScore();
     });
   }
 
+  /* Activation without the keyboard. Inside an Lt iframe a keypress never
+     reaches this document unless the frame already has focus, and Firefox
+     binds Ctrl+Shift+E to its own Network Monitor, so the shortcut alone is
+     not enough. Adding #edit to the end of the URL opens edit mode directly. */
+  function hashWantsEdit() { return /(^|[#&])edit\b/.test(location.hash); }
+  if (hashWantsEdit()) enter();
+  window.addEventListener('hashchange', function () {
+    if (hashWantsEdit() && !active) enter();
+  });
+
   document.addEventListener('keydown', function (ev) {
     var mod = ev.ctrlKey || ev.metaKey;
-    if (mod && ev.shiftKey && (ev.key === 'E' || ev.key === 'e')) {
+    if (mod && ev.shiftKey && (ev.key === 'E' || ev.key === 'e' || ev.code === 'KeyE')) {
       ev.preventDefault();
       active ? exit() : enter();
       return;
