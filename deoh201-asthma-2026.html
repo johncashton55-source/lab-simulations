@@ -2337,7 +2337,8 @@ function optionButtons(P, withCounts){
   return P.opts.map((o, i) =>
     '<button class="popt' + (i === P.ans ? ' correct' : '') + '" data-i="' + i + '"' +
     (withCounts ? ' title="Click to add a vote, Shift-click to remove one"' : '') + '>' +
-    '<span class="fill"></span><span class="letter">' + LETTERS[i] + '</span><span>' + o + '</span>' +
+    '<span class="fill"></span><span class="letter">' + LETTERS[i] + '</span>' +
+    '<span class="opt-text">' + o + '</span>' +
     (withCounts ? '<span class="n">0</span>' : '<span></span>') + '</button>').join('');
 }
 function whyCard(P){
@@ -2383,6 +2384,7 @@ function reveal(n, force){
   s.querySelector('[data-act=reveal]').setAttribute('aria-pressed', String(on));
 }
 
+function buildPollSlides(){
 slides.filter(s => s.classList.contains('poll')).forEach(s => {
   const n = +s.dataset.poll, P = POLLS[n];
   s.querySelector('[data-poll-body]').innerHTML =
@@ -2419,6 +2421,44 @@ slides.filter(s => s.classList.contains('poll')).forEach(s => {
   paintQr(n);
   tally(n);
 });
+}
+buildPollSlides();
+
+/* =====================================================================
+   Authoring-mode hooks
+
+   Poll copy lives in POLLS and is rendered onto the projector slides, so
+   edits made on a slide are read back into the array and travel with the
+   saved file. Vote tallies are runtime state and are not touched.
+   ===================================================================== */
+window.__simEditable = ['.poll-q', '.poll-why p', '.popt .opt-text'];
+/* edit the label span, not the whole button, so typing cannot merge the
+   letter, fill and count spans the renderer relies on */
+window.__simSkip = ['.popt'];
+
+window.__simHarvest = function () {
+  const txt = n => (n ? n.innerHTML.trim() : '');
+  slides.filter(s => s.classList.contains('poll')).forEach(s => {
+    const n = +s.dataset.poll, P = POLLS[n];
+    if (!P) return;
+    const q = s.querySelector('.poll-q');
+    if (q && txt(q)) P.q = txt(q);
+    const why = s.querySelector('.poll-why p');
+    if (why && txt(why)) P.why = txt(why);
+    s.querySelectorAll('.popt').forEach(b => {
+      const i = +b.dataset.i;
+      const lab = b.querySelector('.opt-text');
+      if (lab && txt(lab) && P.opts[i] !== undefined) P.opts[i] = txt(lab);
+    });
+  });
+};
+
+window.__simCopyData = function () { return { POLLS: POLLS }; };
+
+window.__simRebuild = function () {
+  buildPollSlides();
+  if (typeof route === 'function') route();
+};
 
 /* ---------- global QR overlay ---------------------------------------- */
 const qrModal = document.getElementById('qrModal');
@@ -2551,6 +2591,9 @@ route();
     /* A button whose label is split into harvestable spans is edited span
        by span, so typing cannot merge the spans the harvester needs. */
     if (node.tagName === 'BUTTON' && node.querySelector('.btn-name')) return true;
+    /* selectors a page asks never to be made editable directly */
+    var sk = (window.__simSkip || []).join(',');
+    if (sk && node.matches(sk)) return true;
     if (node.closest('svg')) return true;             /* SVG text is not editable */
     if (!node.textContent || !node.textContent.trim()) return true;
     if (node.querySelector('canvas,svg,input,select,textarea')) return true;

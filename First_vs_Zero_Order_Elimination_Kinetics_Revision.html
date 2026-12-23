@@ -996,6 +996,9 @@ requestAnimationFrame(renderLoop);
     /* A button whose label is split into harvestable spans is edited span
        by span, so typing cannot merge the spans the harvester needs. */
     if (node.tagName === 'BUTTON' && node.querySelector('.btn-name')) return true;
+    /* selectors a page asks never to be made editable directly */
+    var sk = (window.__simSkip || []).join(',');
+    if (sk && node.matches(sk)) return true;
     if (node.closest('svg')) return true;             /* SVG text is not editable */
     if (!node.textContent || !node.textContent.trim()) return true;
     if (node.querySelector('canvas,svg,input,select,textarea')) return true;

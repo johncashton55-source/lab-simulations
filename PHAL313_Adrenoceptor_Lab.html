@@ -1391,6 +1391,39 @@ function renderRecord(){
     (saved.pairResults?.length?'<section class="card"><h2>Pressure and the baroreflex</h2>'+saved.pairResults.filter(Boolean).map(v=>'<p>'+esc(v)+'</p>').join('')+'</section>':'')+(benchRecord()?'<section class="card"><h2>Live experiment</h2><pre style="white-space:pre-wrap">'+esc(benchRecord())+'</pre></section>':'')+seriesNotebook()+(saved.mixFinding?'<section class="card"><h2>Live experiment observation</h2><p>'+esc(saved.mixFinding)+'</p></section>':'')+'<section class="card"><h2>Guided activities</h2>'+items+'<div class="actions"><button class="primary" id="exportRecord">Download lab record</button></div>'+
     '<p class="muted compact" style="margin-top:.65rem">Progress is kept in this browser when local storage is available. Download a copy to keep your work or submit it through your course page.</p></section>';
 }
+/* =====================================================================
+   Authoring-mode hooks
+
+   This page rebuilds its whole body from templates on every navigation,
+   so only the lesson currently on screen can be harvested. Edit a
+   lesson, leave Edit Mode, move to the next one and edit again: each
+   pass is read back into `lessons` before anything re-renders.
+   ===================================================================== */
+window.__simEditable=['.desk-title h1','.desk-title p','.option span','.hint p','.feedback p'];
+window.__simSkip=['.option'];
+
+window.__simHarvest=function(){
+  const txt=n=>n?n.textContent.trim():'';
+  const l=lessons.find(x=>x===current);
+  if(!l) return;
+  const h=document.querySelector('.desk-title h1');
+  if(h&&txt(h)) l.title=txt(h);
+  const d=document.querySelector('.desk-title p:not(.eyebrow)');
+  if(d&&txt(d)) l.intro=txt(d);
+  const opts=document.querySelectorAll('#predictionForm .option span');
+  if(opts.length===l.options.length){
+    opts.forEach((s,i)=>{ if(txt(s)) l.options[i]=txt(s); });
+  }
+  const hint=document.querySelector('.hint p');
+  if(hint&&txt(hint)) l.hint=txt(hint);
+  const fb=document.querySelector('.callout.feedback p:last-of-type');
+  if(fb&&txt(fb)) l.feedback=txt(fb);
+};
+
+window.__simCopyData=function(){ return { lessons: lessons }; };
+
+window.__simRebuild=function(){ navigate(current.id,false); };
+
 function navigate(id,focus=true){
   cancelAnimationFrame(pairFrame);
   if(active){active.resumePlay=active.playing;active.playing=false;}
@@ -1779,6 +1812,9 @@ requestAnimationFrame(frame);
     /* A button whose label is split into harvestable spans is edited span
        by span, so typing cannot merge the spans the harvester needs. */
     if (node.tagName === 'BUTTON' && node.querySelector('.btn-name')) return true;
+    /* selectors a page asks never to be made editable directly */
+    var sk = (window.__simSkip || []).join(',');
+    if (sk && node.matches(sk)) return true;
     if (node.closest('svg')) return true;             /* SVG text is not editable */
     if (!node.textContent || !node.textContent.trim()) return true;
     if (node.querySelector('canvas,svg,input,select,textarea')) return true;
