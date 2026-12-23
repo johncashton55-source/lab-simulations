@@ -719,6 +719,16 @@ function invertMatrix(M) {
 /* =====================================================================
    3. STATE AND THE DATA GRID
    ===================================================================== */
+
+/* Instructor-facing guidance text, kept as data so the authoring mode can
+   edit it and save it. Each entry is [heading, body]. */
+var MESSAGES = {
+  noSeriesA:    ['No Drug A series', 'Set one treatment group\u2019s role to \u201CDrug A series\u201D.'],
+  tooFewPoints: ['Not enough points to fit', 'A 4PL fit needs at least four non-zero concentrations with readings.'],
+  needBoth:     ['Need both series', 'Set one group to \u201CDrug A series\u201D and another to \u201CDrug A + B series\u201D.'],
+  ebUnknown:    ['E<sub>B</sub> unknown', 'Add Drug B fixed-dose wells, or switch to manual entry.']
+};
+
 var ROLES = [
   ['none', 'not used'],
   ['ctrl', 'Vehicle control'],
@@ -1005,6 +1015,53 @@ function colStats(respByRep, ci) {
    ===================================================================== */
 var lastCombo = null;
 
+/* =====================================================================
+   Authoring-mode hooks
+
+   Almost everything this tool writes to the page is a computed result,
+   which cannot be edited meaningfully: it is recalculated from the
+   student's own data on the next render. So the guard that keeps
+   script-written elements out of Edit Mode stays ON here, and only the
+   four guidance messages above are opted back in. A message can be
+   edited whenever it is on screen, which is when its condition is met.
+
+   The role names in the Role dropdowns are deliberately not covered:
+   they render as <option> elements, which contentEditable cannot edit.
+   ===================================================================== */
+window.__simKeepGuard = true;
+window.__simEditable = ['#single-status', '#combo-status',
+                        '#single-status strong', '#combo-status strong'];
+
+window.__simHarvest = function () {
+  /* Map each status element to the message currently displayed in it, by
+     matching the heading, so an edit is written back to the right entry
+     and a computed status is never mistaken for a guidance message. */
+  ['single-status', 'combo-status'].forEach(function (id) {
+    var box = el(id);
+    if (!box) return;
+    var strong = box.querySelector('strong');
+    if (!strong) return;
+    var clone = box.cloneNode(true);
+    var s2 = clone.querySelector('strong');
+    if (s2) s2.parentNode.removeChild(s2);
+    var head = strong.innerHTML.trim();
+    var body = clone.innerHTML.trim();
+    if (!head && !body) return;
+    for (var key in MESSAGES) {
+      if (!Object.prototype.hasOwnProperty.call(MESSAGES, key)) continue;
+      if (box.dataset.msgKey === key) {
+        if (head) MESSAGES[key][0] = head;
+        if (body) MESSAGES[key][1] = body;
+        return;
+      }
+    }
+  });
+};
+
+window.__simCopyData = function () { return { MESSAGES: MESSAGES, ROLES: ROLES }; };
+
+window.__simRebuild = function () { recompute(); };
+
 function recompute() {
   var xctrl = controlEndpoint(), x0 = meanT0();
   var gs = el('grid-status');
@@ -1092,7 +1149,8 @@ function renderSingle() {
   if (!s) {
     tbl.innerHTML = ''; reps.innerHTML = '';
     st.className = 'status-line status-warn';
-    st.innerHTML = '<strong>No Drug A series</strong>Set one treatment group\u2019s role to \u201CDrug A series\u201D.';
+    st.dataset.msgKey = 'noSeriesA';
+    st.innerHTML = '<strong>' + MESSAGES.noSeriesA[0] + '</strong>' + MESSAGES.noSeriesA[1];
     drawSingle(null, null);
     return;
   }
@@ -1103,7 +1161,8 @@ function renderSingle() {
   if (!pooled) {
     tbl.innerHTML = '';
     st.className = 'status-line status-warn';
-    st.innerHTML = '<strong>Not enough points to fit</strong>A 4PL fit needs at least four non-zero concentrations with readings.';
+    st.dataset.msgKey = 'tooFewPoints';
+    st.innerHTML = '<strong>' + MESSAGES.tooFewPoints[0] + '</strong>' + MESSAGES.tooFewPoints[1];
   } else {
     var ab = absIC(pooled);
     tbl.innerHTML =
@@ -1121,6 +1180,7 @@ function renderSingle() {
 
     var ics = perRep.filter(Boolean).map(function (f) { return f.ic50; });
     st.className = 'status-line status-info';
+    delete st.dataset.msgKey;
     st.innerHTML = '<strong>' + potencyLabel() + ' = ' + fmt(pooled.ic50, 4) + ' \u00B5M</strong>' +
       'Pooled 4PL across ' + s.nrep + ' replicates, ' + pooled.n + ' points. ' +
       (ics.length > 1 ? 'Replicate ' + potencyLabel() + ' mean ' + fmt(mean(ics), 4) +
@@ -1167,14 +1227,16 @@ function renderCombo() {
   if (!A || !AB) {
     el('tbl-combo').innerHTML = ''; el('tbl-excess').innerHTML = '';
     st.className = 'status-line status-warn';
-    st.innerHTML = '<strong>Need both series</strong>Set one group to \u201CDrug A series\u201D and another to \u201CDrug A + B series\u201D.';
+    st.dataset.msgKey = 'needBoth';
+    st.innerHTML = '<strong>' + MESSAGES.needBoth[0] + '</strong>' + MESSAGES.needBoth[1];
     drawOverlay(null); drawBars(null); drawExcess(null);
     lastCombo = null;
     return;
   }
   if (!isFinite(eb)) {
     st.className = 'status-line status-warn';
-    st.innerHTML = '<strong>E<sub>B</sub> unknown</strong>Add Drug B fixed-dose wells, or switch to manual entry.';
+    st.dataset.msgKey = 'ebUnknown';
+    st.innerHTML = '<strong>' + MESSAGES.ebUnknown[0] + '</strong>' + MESSAGES.ebUnknown[1];
   }
 
   var xctrl = controlEndpoint(), x0 = meanT0();
@@ -1254,6 +1316,7 @@ function renderCombo() {
   if (tt) {
     var syn = isFinite(ciVal) && ciVal < 1;
     st.className = 'status-line ' + (tt.p < 0.05 ? (syn ? 'status-safe' : 'status-bad') : 'status-warn');
+    delete st.dataset.msgKey;
     st.innerHTML = '<strong>' + tt.test + ' t-test on log\u2081\u2080(' + absLabel() + '): t = ' +
       fmt(tt.t, 3) + ', df = ' + fmt(tt.df, 2) + ', p = ' + fmtP(tt.p) + '</strong>' +
       'Observed combination vs Bliss prediction. CI = ' + fmt(ciVal, 3) + ' (' + ciVerdict(ciVal) + '). ' +
@@ -1264,6 +1327,7 @@ function renderCombo() {
     /* Drug B alone already passes the target, so no absolute potency exists
        for the prediction and no combination index can be formed. */
     st.className = 'status-line status-warn';
+    delete st.dataset.msgKey;
     st.innerHTML = '<strong>No combination index: E<sub>B</sub> = ' + fmt(eb, 2) +
       ' already exceeds the 50% threshold</strong>' +
       'The fixed dose of Drug B alone suppresses more than half of control growth, so the ' +
@@ -1272,6 +1336,7 @@ function renderCombo() {
       'unaffected \u2014 read the comparison there instead, or anchor Drug B at a lower dose.';
   } else if (isFinite(eb)) {
     st.className = 'status-line status-info';
+    delete st.dataset.msgKey;
     st.innerHTML = '<strong>CI = ' + fmt(ciVal, 3) + ' (' + ciVerdict(ciVal) + ')</strong>' +
       'At least two replicate fits per condition are needed for the t-test.';
   }
@@ -1977,8 +2042,13 @@ loadExample();
     if (node.closest('svg')) return true;             /* SVG text is not editable */
     if (!node.textContent || !node.textContent.trim()) return true;
     if (node.querySelector('canvas,svg,input,select,textarea')) return true;
-    /* Anything a script writes to, unless the page can harvest it back */
-    if (!hasHarvest) {
+    /* A page may opt specific elements back in as editable */
+    var optIn = (window.__simEditable || []).join(',');
+    if (optIn && node.matches(optIn)) return false;
+    /* Anything a script writes to, unless the page can harvest it back.
+       A page with a harvest hook may still ask to keep this guard, and
+       opt in only the elements it can genuinely save. */
+    if (!hasHarvest || window.__simKeepGuard) {
       var n = node;
       while (n && n !== document.body) {
         if (n.id && (jsDriven[n.id] || pristine[n.id] === '')) return true;

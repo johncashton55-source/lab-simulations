@@ -1086,8 +1086,13 @@
     if (node.closest('svg')) return true;             /* SVG text is not editable */
     if (!node.textContent || !node.textContent.trim()) return true;
     if (node.querySelector('canvas,svg,input,select,textarea')) return true;
-    /* Anything a script writes to, unless the page can harvest it back */
-    if (!hasHarvest) {
+    /* A page may opt specific elements back in as editable */
+    var optIn = (window.__simEditable || []).join(',');
+    if (optIn && node.matches(optIn)) return false;
+    /* Anything a script writes to, unless the page can harvest it back.
+       A page with a harvest hook may still ask to keep this guard, and
+       opt in only the elements it can genuinely save. */
+    if (!hasHarvest || window.__simKeepGuard) {
       var n = node;
       while (n && n !== document.body) {
         if (n.id && (jsDriven[n.id] || pristine[n.id] === '')) return true;
