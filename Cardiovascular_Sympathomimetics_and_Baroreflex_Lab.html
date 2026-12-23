@@ -349,9 +349,47 @@
     header h1 { font-size: 1.7rem; }
     .step { margin-bottom: 35vh; padding: 1.25rem; }
   }
+
+  /* ---- Invisible authoring mode: hidden from students by default ---- */
+  #edit-toolbar { display: none; }
+  body.edit-mode #edit-toolbar {
+    display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+    background: #0f172a; color: #f8fafc;
+    padding: 0.4rem 16px; box-sizing: border-box;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35);
+    font-size: 0.82rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  body.edit-mode { padding-top: 2.6rem; }
+  #edit-badge { font-weight: 700; letter-spacing: 0.02em; }
+  #edit-hint { color: #94a3b8; font-size: 0.74rem; margin-left: auto; }
+  #edit-status { color: #5eead4; font-size: 0.74rem; font-weight: 600; }
+  #edit-toolbar button {
+    font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    border: 1.5px solid #5eead4; border-radius: 7px;
+    background: #134e4a; color: #f0fdfa; padding: 0.25rem 0.7rem;
+  }
+  #edit-toolbar button:hover { background: #115e59; }
+  #edit-toolbar #edit-save { border-color: #fbbf24; background: #78350f; color: #fef3c7; }
+  #edit-toolbar #edit-save:hover { background: #92400e; }
+  #edit-toolbar #edit-close { border-color: #94a3b8; background: #1e293b; color: #e2e8f0; }
+  body.edit-mode [contenteditable="true"]:hover { outline: 1px dashed #0f766e; outline-offset: 2px; }
+  body.edit-mode [contenteditable="true"]:focus { outline: 2px solid #0f766e; outline-offset: 2px; }
 </style>
 </head>
 <body>
+<!-- Instructor authoring toolbar. Hidden (display:none) unless edit mode is
+     toggled with Ctrl/Cmd+Shift+E, so students never see it inside Lt. -->
+<div id="edit-toolbar" role="toolbar" aria-label="Instructor edit mode">
+  <span id="edit-badge">Edit Mode &mdash; Click any text to edit</span>
+  <button type="button" id="edit-save">Save to original file</button>
+  <button type="button" id="edit-download">Download Updated HTML</button>
+  <button type="button" id="edit-close">Exit (Ctrl+Shift+E)</button>
+  <span id="edit-status"></span>
+  <span id="edit-hint">Logic paused while editing. Script-updated readouts are not editable.</span>
+</div>
+
 
 <nav class="top-nav">
   <a href="index.html" class="return-btn">&larr; Return to Lab Simulations Menu</a>
@@ -590,6 +628,18 @@
   This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
 </footer>
 
+<script>
+/* Authoring mode: record which id'd containers are empty in the source,
+   BEFORE this page's own script fills them in. The exporter restores them,
+   so a saved copy regenerates its controls instead of shipping duplicates. */
+(function () {
+  window.__simPristine = {};
+  var all = document.querySelectorAll('[id]');
+  for (var i = 0; i < all.length; i++) {
+    if (all[i].innerHTML === '') window.__simPristine[all[i].id] = '';
+  }
+}());
+</script>
 <script>
 "use strict";
 /* ============================================================
@@ -1269,6 +1319,279 @@ nextBeat();
 resizeCanvas();   // allocates the ring buffers and prefills one screen of trace
 applyLocks();
 requestAnimationFrame(frame);
+</script>
+
+<script>
+/* =====================================================================
+   Invisible authoring mode (generic)
+   ---------------------------------------------------------------------
+   Ctrl/Cmd+Shift+E toggles instructor copy-editing. The toolbar is hidden
+   by default, so students never see it inside Lt. Self-contained: no
+   dependencies, no build step, nothing page-specific required.
+
+   If a page defines window.__simHarvest / __simCopyData / __simRebuild,
+   this module uses them so that script-built copy can be edited too.
+   Without those hooks it deliberately leaves script-built and
+   script-updated text alone, because edits to it could not be saved.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var toolbar = document.getElementById('edit-toolbar');
+  if (!toolbar) return;
+
+  var statusEl = document.getElementById('edit-status');
+  var active = false;
+  var OVERRIDE_ID = 'sim-copy-overrides';
+
+  /* Captured before the page's own script ran: ids that were empty in the
+     source are containers this page fills in at load time. */
+  var pristine = window.__simPristine || {};
+  var hasHarvest = typeof window.__simHarvest === 'function';
+
+  /* Ids the page's own script writes to. Their contents are recomputed, so
+     editing them could never be saved. */
+  var jsDriven = {};
+  (function () {
+    var txt = '';
+    var scripts = document.getElementsByTagName('script');
+    for (var i = 0; i < scripts.length; i++) {
+      if (!scripts[i].src) txt += scripts[i].textContent;
+    }
+    var all = document.querySelectorAll('[id]');
+    for (var j = 0; j < all.length; j++) {
+      var id = all[j].id;
+      if (id && id.indexOf('edit-') !== 0 && txt.indexOf("'" + id + "'") >= 0) {
+        jsDriven[id] = true;
+      }
+    }
+  }());
+
+  function say(msg, bad) {
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    statusEl.style.color = bad ? '#fca5a5' : '#5eead4';
+  }
+
+  var EDITABLE = [
+    'h1', 'h2', 'h3', 'h4', 'h5', 'p', 'li', 'summary', 'caption',
+    'th', 'td', 'label', 'button', 'figcaption', 'blockquote', 'dt', 'dd'
+  ].join(',');
+
+  function skip(node) {
+    if (toolbar.contains(node)) return true;
+    if (node.closest('svg')) return true;             /* SVG text is not editable */
+    if (!node.textContent || !node.textContent.trim()) return true;
+    if (node.querySelector('canvas,svg,input,select,textarea')) return true;
+    /* Anything a script writes to, unless the page can harvest it back */
+    if (!hasHarvest) {
+      var n = node;
+      while (n && n !== document.body) {
+        if (n.id && (jsDriven[n.id] || pristine[n.id] === '')) return true;
+        n = n.parentElement;
+      }
+    }
+    return false;
+  }
+
+  function editableNodes() {
+    var out = [];
+    var all = document.querySelectorAll(EDITABLE);
+    for (var i = 0; i < all.length; i++) if (!skip(all[i])) out.push(all[i]);
+    return out;
+  }
+
+  /* Pause any requestAnimationFrame loop while editing, so a render loop
+     cannot overwrite the text under the caret. Queued callbacks are
+     rescheduled on exit, so the loop resumes rather than dying. */
+  var realRaf = window.requestAnimationFrame;
+  var rafQueue = [];
+  function pauseLoops() {
+    if (!realRaf) return;
+    window.requestAnimationFrame = function (cb) { rafQueue.push(cb); return 0; };
+  }
+  function resumeLoops() {
+    if (!realRaf) return;
+    window.requestAnimationFrame = realRaf;
+    var q = rafQueue.slice();
+    rafQueue.length = 0;
+    for (var i = 0; i < q.length; i++) realRaf.call(window, q[i]);
+  }
+
+  function enter() {
+    if (active) return;
+    active = true;
+    window.__editMode = true;
+    pauseLoops();
+    document.body.classList.add('edit-mode');
+    editableNodes().forEach(function (n) {
+      n.setAttribute('contenteditable', 'true');
+      n.setAttribute('spellcheck', 'true');
+    });
+  }
+
+  function exit() {
+    if (!active) return;
+    active = false;
+    if (window.__simHarvest) window.__simHarvest();
+    var ce = document.querySelectorAll('[contenteditable]');
+    for (var i = 0; i < ce.length; i++) {
+      ce[i].removeAttribute('contenteditable');
+      ce[i].removeAttribute('spellcheck');
+    }
+    document.body.classList.remove('edit-mode');
+    window.__editMode = false;
+    if (window.__simRebuild) window.__simRebuild();
+    resumeLoops();
+  }
+
+  /* While editing, a click edits the label rather than firing the page's
+     own logic. Capture phase runs before the element's own handler. */
+  document.addEventListener('click', function (ev) {
+    if (!active) return;
+    if (toolbar.contains(ev.target)) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+  }, true);
+
+  function overrideBlock() {
+    if (typeof window.__simCopyData !== 'function') return '';
+    var json = JSON.stringify(window.__simCopyData(), null, 1).replace(/</g, '\\u003c');
+    var keys = Object.keys(window.__simCopyData());
+    var lines = '';
+    for (var i = 0; i < keys.length; i++) {
+      lines += '  swap(window.' + keys[i] + ', copy.' + keys[i] + ');\n';
+    }
+    return '\n<script id="' + OVERRIDE_ID + '">\n' +
+      '/* Instructor copy edits, written by the authoring mode. */\n' +
+      '(function () {\n' +
+      '  var copy = ' + json + ';\n' +
+      '  function swap(live, saved) {\n' +
+      '    if (!live || !saved) return;\n' +
+      '    live.length = 0;\n' +
+      '    Array.prototype.push.apply(live, saved);\n' +
+      '  }\n' + lines +
+      '  if (window.__simRebuild) window.__simRebuild();\n' +
+      '}());\n' +
+      '<\/script>\n';
+  }
+
+  function buildExportHtml() {
+    exit();
+
+    /* Empty the containers this page fills at load, so the exported file
+       regenerates them instead of shipping duplicates. */
+    var filled = {};
+    Object.keys(pristine).forEach(function (id) {
+      var node = document.getElementById(id);
+      if (node) { filled[id] = node.innerHTML; node.innerHTML = pristine[id]; }
+    });
+    var tbDisplay = toolbar.style.display;
+    toolbar.style.display = 'none';
+
+    var old = document.getElementById(OVERRIDE_ID);
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+
+    var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+    toolbar.style.display = tbDisplay;
+    if (window.__simRebuild) {
+      window.__simRebuild();
+    } else {
+      /* No rebuild hook: put the generated markup back as it was. */
+      Object.keys(filled).forEach(function (id) {
+        var node = document.getElementById(id);
+        if (node) node.innerHTML = filled[id];
+      });
+    }
+
+    var block = overrideBlock();
+    if (!block) return html;
+    /* Some of these files are minified and carry no </body> tag. */
+    var cut = html.lastIndexOf('<\/body>');
+    if (cut < 0) cut = html.lastIndexOf('<\/html>');
+    return cut < 0 ? html + block : html.slice(0, cut) + block + html.slice(cut);
+  }
+
+  function fileName() {
+    return decodeURIComponent(location.pathname.split('/').pop() || '') || 'simulation.html';
+  }
+
+  function download() {
+    var html = buildExportHtml();
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = fileName();
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say('Downloaded a copy to your Downloads folder.');
+  }
+
+  /* ---- In-place saving (File System Access API: Chrome and Edge) ---- */
+  var handle = null;
+  var canSaveInPlace = typeof window.showSaveFilePicker === 'function';
+
+  function ensurePermission(h) {
+    if (!h.queryPermission) return Promise.resolve('granted');
+    return h.queryPermission({ mode: 'readwrite' }).then(function (p) {
+      return p === 'granted' ? p : h.requestPermission({ mode: 'readwrite' });
+    });
+  }
+
+  function saveInPlace() {
+    if (!canSaveInPlace) { download(); return; }
+    var html = buildExportHtml();
+    var chain = handle
+      ? ensurePermission(handle).then(function (p) {
+          if (p !== 'granted') throw new Error('permission');
+          return handle;
+        })
+      : window.showSaveFilePicker({
+          suggestedName: fileName(),
+          types: [{ description: 'HTML file', accept: { 'text/html': ['.html'] } }]
+        }).then(function (h) { handle = h; return h; });
+
+    chain.then(function (h) {
+      return h.createWritable().then(function (w) {
+        return w.write(new Blob([html], { type: 'text/html;charset=utf-8' }))
+          .then(function () { return w.close(); });
+      });
+    }).then(function () {
+      var t = new Date();
+      say('Saved to ' + (handle.name || fileName()) + ' at ' +
+          ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2) + '.');
+    })['catch'](function (err) {
+      if (err && err.name === 'AbortError') { say('Save cancelled.'); return; }
+      handle = null;
+      say('Could not save in place (' + ((err && err.name) || 'error') + '). Use Download instead.', true);
+    });
+  }
+
+  document.addEventListener('keydown', function (ev) {
+    var mod = ev.ctrlKey || ev.metaKey;
+    if (mod && ev.shiftKey && (ev.key === 'E' || ev.key === 'e')) {
+      ev.preventDefault();
+      active ? exit() : enter();
+      return;
+    }
+    if (active && mod && (ev.key === 'S' || ev.key === 's')) {
+      ev.preventDefault();
+      canSaveInPlace ? saveInPlace() : download();
+    }
+  });
+
+  var saveBtn = document.getElementById('edit-save');
+  if (saveBtn) {
+    if (canSaveInPlace) saveBtn.onclick = saveInPlace;
+    else saveBtn.style.display = 'none';
+  }
+  document.getElementById('edit-download').onclick = download;
+  document.getElementById('edit-close').onclick = exit;
+}());
 </script>
 </body>
 </html>
