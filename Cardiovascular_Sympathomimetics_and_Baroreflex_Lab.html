@@ -1375,11 +1375,15 @@ requestAnimationFrame(frame);
 
   var EDITABLE = [
     'h1', 'h2', 'h3', 'h4', 'h5', 'p', 'li', 'summary', 'caption',
-    'th', 'td', 'label', 'button', 'figcaption', 'blockquote', 'dt', 'dd'
+    'th', 'td', 'label', 'button', 'figcaption', 'blockquote', 'dt', 'dd',
+    '.btn-name', '.btn-sub', '.act-sub'
   ].join(',');
 
   function skip(node) {
     if (toolbar.contains(node)) return true;
+    /* A button whose label is split into harvestable spans is edited span
+       by span, so typing cannot merge the spans the harvester needs. */
+    if (node.tagName === 'BUTTON' && node.querySelector('.btn-name')) return true;
     if (node.closest('svg')) return true;             /* SVG text is not editable */
     if (!node.textContent || !node.textContent.trim()) return true;
     if (node.querySelector('canvas,svg,input,select,textarea')) return true;

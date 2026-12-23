@@ -2133,14 +2133,15 @@ function refresh() {
  * Controls
  * ------------------------------------------------------------------ */
 // Presets
-(function buildPresets() {
+function buildPresets() {
   var row = el('preset-row');
   PRESETS.forEach(function (pre) {
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'preset-btn';
     b.dataset.key = pre.key;
-    b.innerHTML = pre.name + ' <span class="btn-sub">p<i>K</i><sub>a</sub> ' + pre.pka.toFixed(1) + '</span>';
+    b.innerHTML = '<span class="btn-name">' + pre.name + '</span>' +
+                  ' <span class="btn-sub">p<i>K</i><sub>a</sub> ' + pre.pka.toFixed(1) + '</span>';
     b.addEventListener('click', function () {
       S.type = pre.type;
       S.pka = pre.pka;
@@ -2156,7 +2157,8 @@ function refresh() {
     });
     row.appendChild(b);
   });
-})();
+}
+buildPresets();
 
 function syncTypeButtons() {
   var btns = el('type-bar').querySelectorAll('.mode-btn');
@@ -3159,7 +3161,7 @@ function setRenalDrug(key, uph) {
   updateRenalSim(false);
 }
 
-(function buildRenalDrugs() {
+function buildRenalDrugs() {
   var bar = el('renal-drug-bar');
   RENAL_DRUGS.forEach(function (d) {
     var b = document.createElement('button');
@@ -3177,7 +3179,8 @@ function setRenalDrug(key, uph) {
     seedTubule();
     updateRenalSim(true);
   });
-})();
+}
+buildRenalDrugs();
 
 el('scenario-grid').addEventListener('click', function (ev) {
   var btn = ev.target.closest('.scenario-btn');
@@ -3256,7 +3259,7 @@ var QUESTIONS = [
 
 var quizAnswered = {};
 
-(function buildQuiz() {
+function buildQuiz() {
   var wrap = el('quiz');
   QUESTIONS.forEach(function (q, qi) {
     var block = document.createElement('div');
@@ -3299,12 +3302,76 @@ var quizAnswered = {};
     block.append(head, stem, opts, ex);
     wrap.appendChild(block);
   });
-})();
+}
+buildQuiz();
 
 function updateScore() {
   var n = Object.keys(quizAnswered).length;
   el('quiz-score').textContent = n + ' of ' + QUESTIONS.length + ' answered';
 }
+
+/* =====================================================================
+   Authoring-mode hooks
+   ===================================================================== */
+window.__simHarvest = function () {
+  function txt(n) { return n ? n.textContent.trim() : ''; }
+  function html(n) { return n ? n.innerHTML.trim() : ''; }
+
+  var pb = el('preset-row').querySelectorAll('.preset-btn');
+  for (var i = 0; i < pb.length; i++) {
+    for (var j = 0; j < PRESETS.length; j++) {
+      if (PRESETS[j].key !== pb[i].dataset.key) continue;
+      var nm = txt(pb[i].querySelector('.btn-name'));
+      if (nm) PRESETS[j].name = nm;
+    }
+  }
+
+  var rb = el('renal-drug-bar').querySelectorAll('.mode-btn');
+  for (var k = 0; k < rb.length; k++) {
+    for (var m = 0; m < RENAL_DRUGS.length; m++) {
+      if (RENAL_DRUGS[m].key !== rb[k].dataset.drug) continue;
+      var rn = txt(rb[k].querySelector('.btn-name'));
+      if (rn) RENAL_DRUGS[m].name = rn;
+    }
+  }
+
+  var qs = el('quiz').querySelectorAll('.question');
+  if (qs.length === QUESTIONS.length) {
+    for (var q = 0; q < qs.length; q++) {
+      var t = html(qs[q].querySelector('h3'));
+      if (t) QUESTIONS[q].title = t;
+      var st = html(qs[q].querySelector('.stem'));
+      if (st) QUESTIONS[q].stem = st;
+      var ex = html(qs[q].querySelector('.explain'));
+      if (ex) QUESTIONS[q].explain = ex;
+      var opts = qs[q].querySelectorAll('.option');
+      if (opts.length === QUESTIONS[q].options.length) {
+        for (var o = 0; o < opts.length; o++) {
+          /* the rendered option carries an "A." prefix the data does not */
+          var ov = txt(opts[o]).replace(/^[A-Z]\.\s*/, '');
+          if (ov) QUESTIONS[q].options[o] = ov;
+        }
+      }
+    }
+  }
+};
+
+window.__simCopyData = function () {
+  return { PRESETS: PRESETS, RENAL_DRUGS: RENAL_DRUGS, QUESTIONS: QUESTIONS };
+};
+
+window.__simRebuild = function () {
+  ['preset-row', 'renal-drug-bar', 'quiz'].forEach(function (id) {
+    var n = el(id);
+    if (n) n.innerHTML = '';
+  });
+  quizAnswered = {};
+  buildPresets();
+  buildRenalDrugs();
+  buildQuiz();
+  updateScore();
+  refresh();
+};
 
 el('quiz-reset').addEventListener('click', function () {
   quizAnswered = {};
@@ -3390,11 +3457,15 @@ updateScore();
 
   var EDITABLE = [
     'h1', 'h2', 'h3', 'h4', 'h5', 'p', 'li', 'summary', 'caption',
-    'th', 'td', 'label', 'button', 'figcaption', 'blockquote', 'dt', 'dd'
+    'th', 'td', 'label', 'button', 'figcaption', 'blockquote', 'dt', 'dd',
+    '.btn-name', '.btn-sub', '.act-sub'
   ].join(',');
 
   function skip(node) {
     if (toolbar.contains(node)) return true;
+    /* A button whose label is split into harvestable spans is edited span
+       by span, so typing cannot merge the spans the harvester needs. */
+    if (node.tagName === 'BUTTON' && node.querySelector('.btn-name')) return true;
     if (node.closest('svg')) return true;             /* SVG text is not editable */
     if (!node.textContent || !node.textContent.trim()) return true;
     if (node.querySelector('canvas,svg,input,select,textarea')) return true;

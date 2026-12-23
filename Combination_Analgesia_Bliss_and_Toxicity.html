@@ -785,7 +785,8 @@ function buildPresets() {
     b.type = 'button';
     b.className = 'mode-btn';
     b.dataset.base = String(p.value);
-    b.innerHTML = p.label + ' <span class="btn-sub">' + p.value + '/10</span>';
+    b.innerHTML = '<span class="btn-name">' + p.label + '</span>' +
+                  ' <span class="btn-sub">' + p.value + '/10</span>';
     b.onclick = function () {
       state.base = p.value;
       el('slider-base').value = String(p.value);
@@ -805,7 +806,7 @@ function buildDrugButtons() {
     b.id = 'btn-' + a.id;
     b.setAttribute('aria-pressed', 'false');
     b.title = a.mech + ' \u2014 ' + Math.round(a.e * 100) + '% fractional pain reduction';
-    b.innerHTML = '<span>' + a.name +
+    b.innerHTML = '<span><span class="btn-name">' + a.name + '</span>' +
       ' <span class="btn-sub">' + Math.round(a.e * 100) + '%</span></span>';
     b.onclick = function () {
       state.on[a.id] = !state.on[a.id];
@@ -1243,6 +1244,68 @@ buildDrugButtons();
 buildScenarios();
 buildQuiz();
 
+/* =====================================================================
+   Authoring-mode hooks
+   ===================================================================== */
+window.__simHarvest = function () {
+  function txt(n) { return n ? n.textContent.trim() : ''; }
+
+  AGENTS.forEach(function (a) {
+    var b = el('btn-' + a.id);
+    if (!b) return;
+    var nm = txt(b.querySelector('.btn-name'));
+    if (nm) a.name = nm;
+  });
+
+  var pb = el('preset-row').querySelectorAll('.mode-btn');
+  if (pb.length === PRESETS.length) {
+    for (var i = 0; i < pb.length; i++) {
+      var pv = txt(pb[i].querySelector('.btn-name'));
+      if (pv) PRESETS[i].label = pv;
+    }
+  }
+
+  SCENARIOS.forEach(function (s) {
+    var b = el('scen-' + s.id);
+    if (b && txt(b)) s.label = txt(b);
+  });
+
+  var qs = el('quiz').querySelectorAll('.question');
+  if (qs.length === QUIZ.length) {
+    for (var k = 0; k < qs.length; k++) {
+      var qv = txt(qs[k].querySelector('.q-text'));
+      if (qv) QUIZ[k].q = qv.replace(/^\s*\d+\.\s*/, '');
+      var wv = txt(qs[k].querySelector('.explain'));
+      if (wv) QUIZ[k].why = wv;
+      var opts = qs[k].querySelectorAll('.option');
+      if (opts.length === QUIZ[k].opts.length) {
+        for (var m = 0; m < opts.length; m++) {
+          var ov = txt(opts[m]);
+          if (ov) QUIZ[k].opts[m] = ov;
+        }
+      }
+    }
+  }
+};
+
+window.__simCopyData = function () {
+  return { AGENTS: AGENTS, PRESETS: PRESETS, SCENARIOS: SCENARIOS, QUIZ: QUIZ };
+};
+
+window.__simRebuild = function () {
+  ['preset-row', 'drug-col-op', 'drug-col-nonop', 'scenario-row', 'quiz'].forEach(function (id) {
+    var n = el(id);
+    if (n) n.innerHTML = '';
+  });
+  answered = 0;
+  el('quiz-score').textContent = '0 of ' + QUIZ.length + ' answered';
+  buildPresets();
+  buildDrugButtons();
+  buildScenarios();
+  buildQuiz();
+  render();
+};
+
 el('slider-base').addEventListener('input', function (e) {
   state.base = parseFloat(e.target.value);
   state.scenario = null;
@@ -1319,11 +1382,15 @@ render();
 
   var EDITABLE = [
     'h1', 'h2', 'h3', 'h4', 'h5', 'p', 'li', 'summary', 'caption',
-    'th', 'td', 'label', 'button', 'figcaption', 'blockquote', 'dt', 'dd'
+    'th', 'td', 'label', 'button', 'figcaption', 'blockquote', 'dt', 'dd',
+    '.btn-name', '.btn-sub', '.act-sub'
   ].join(',');
 
   function skip(node) {
     if (toolbar.contains(node)) return true;
+    /* A button whose label is split into harvestable spans is edited span
+       by span, so typing cannot merge the spans the harvester needs. */
+    if (node.tagName === 'BUTTON' && node.querySelector('.btn-name')) return true;
     if (node.closest('svg')) return true;             /* SVG text is not editable */
     if (!node.textContent || !node.textContent.trim()) return true;
     if (node.querySelector('canvas,svg,input,select,textarea')) return true;

@@ -1278,7 +1278,8 @@ function buildDrugButtons() {
       b.type = 'button';
       b.className = 'drug-btn';
       b.dataset.key = d.key;
-      b.innerHTML = d.name + (d.sub ? ' <span class="btn-sub">' + d.sub + '</span>' : '');
+      b.innerHTML = '<span class="btn-name">' + d.name + '</span>' +
+                    (d.sub ? ' <span class="btn-sub">' + d.sub + '</span>' : '');
       b.onclick = function () {
         S.drug = d.key; S.sel = d.sel; S.dose = d.dose;
         S.central = !!d.central; S.irreversible = !!d.irreversible;
@@ -1346,6 +1347,54 @@ window.addEventListener('resize', function () {
 buildDrugButtons();
 buildQuiz();
 
+/* =====================================================================
+   Authoring-mode hooks: let the instructor edit the copy that this
+   script builds, and carry those edits into the saved file.
+   ===================================================================== */
+window.__simHarvest = function () {
+  function txt(n) { return n ? n.textContent.trim() : ''; }
+
+  var btns = el('drug-row').querySelectorAll('.drug-btn');
+  for (var i = 0; i < btns.length; i++) {
+    for (var j = 0; j < DRUGS.length; j++) {
+      if (DRUGS[j].key !== btns[i].dataset.key) continue;
+      var nm = txt(btns[i].querySelector('.btn-name'));
+      var sb = txt(btns[i].querySelector('.btn-sub'));
+      if (nm) DRUGS[j].name = nm;
+      if (sb || DRUGS[j].sub) DRUGS[j].sub = sb;
+    }
+  }
+
+  var qs = el('quiz').querySelectorAll('.question');
+  if (qs.length === QUIZ.length) {
+    for (var k = 0; k < qs.length; k++) {
+      var qv = txt(qs[k].querySelector('.q-text'));
+      if (qv) QUIZ[k].q = qv.replace(/^\s*\d+\.\s*/, '');
+      var wv = txt(qs[k].querySelector('.explain'));
+      if (wv) QUIZ[k].why = wv;
+      var opts = qs[k].querySelectorAll('.option');
+      if (opts.length === QUIZ[k].opts.length) {
+        for (var m = 0; m < opts.length; m++) {
+          var ov = txt(opts[m]);
+          if (ov) QUIZ[k].opts[m] = ov;
+        }
+      }
+    }
+  }
+};
+
+window.__simCopyData = function () { return { DRUGS: DRUGS, QUIZ: QUIZ }; };
+
+window.__simRebuild = function () {
+  el('drug-row').innerHTML = '';
+  el('quiz').innerHTML = '';
+  answered = 0;
+  el('quiz-score').textContent = '0 of ' + QUIZ.length + ' answered';
+  buildDrugButtons();
+  buildQuiz();
+  refresh();
+};
+
 /* Start on a real preset rather than setting S.drug by hand, so the lit button
    and the slider positions cannot disagree at load. */
 function selectDrug(key) {
@@ -1412,11 +1461,15 @@ drawNapqi();
 
   var EDITABLE = [
     'h1', 'h2', 'h3', 'h4', 'h5', 'p', 'li', 'summary', 'caption',
-    'th', 'td', 'label', 'button', 'figcaption', 'blockquote', 'dt', 'dd'
+    'th', 'td', 'label', 'button', 'figcaption', 'blockquote', 'dt', 'dd',
+    '.btn-name', '.btn-sub', '.act-sub'
   ].join(',');
 
   function skip(node) {
     if (toolbar.contains(node)) return true;
+    /* A button whose label is split into harvestable spans is edited span
+       by span, so typing cannot merge the spans the harvester needs. */
+    if (node.tagName === 'BUTTON' && node.querySelector('.btn-name')) return true;
     if (node.closest('svg')) return true;             /* SVG text is not editable */
     if (!node.textContent || !node.textContent.trim()) return true;
     if (node.querySelector('canvas,svg,input,select,textarea')) return true;
