@@ -1618,7 +1618,7 @@ requestAnimationFrame(tick);
     '.q-text', '.option', '.explain',
     '.notes summary', '.notes-body p', 'footer.sim-footer',
     '.ghost-btn', '.act-btn', '.return-btn'
-  ].join(',');
+  ].concat(window.__simEditable || []).join(',');
 
   var toolbar = document.getElementById('edit-toolbar');
   var active = false;

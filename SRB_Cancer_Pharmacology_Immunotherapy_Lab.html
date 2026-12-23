@@ -180,7 +180,7 @@ function frame(now){if(now-last<80){requestAnimationFrame(frame);return}let dt=M
     'h1', 'h2', 'h3', 'h4', 'h5', 'p', 'li', 'summary', 'caption',
     'th', 'td', 'label', 'button', 'figcaption', 'blockquote', 'dt', 'dd',
     '.btn-name', '.btn-sub', '.act-sub'
-  ].join(',');
+  ].concat(window.__simEditable || []).join(',');
 
   function skip(node) {
     if (toolbar.contains(node)) return true;

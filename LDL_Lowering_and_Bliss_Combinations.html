@@ -2130,6 +2130,7 @@ const els = {
 // Build the risk-factor controls. Each click advances to the next state and
 // wraps, so a two-state factor behaves as a toggle and adiposity steps through
 // its three BMI / waist categories.
+function buildRiskFactors() {
 RISK_FACTORS.forEach(f => {
   const b = document.createElement('button');
   b.type = 'button';
@@ -2149,8 +2150,11 @@ RISK_FACTORS.forEach(f => {
   });
   els.rfGrid.appendChild(b);
 });
+}
+buildRiskFactors();
 
 // Build the stack list
+function buildStack() {
 AGENTS.forEach((a, i) => {
   const li = document.createElement('li');
   li.className = 'stack-item';
@@ -2165,6 +2169,49 @@ AGENTS.forEach((a, i) => {
     updateSim();
   });
 });
+}
+buildStack();
+
+/* =====================================================================
+   Authoring-mode hooks
+   ===================================================================== */
+window.__simEditable = ['.stack-text strong', '.stack-text > span', '.rf-name'];
+
+window.__simHarvest = function () {
+  const txt = n => (n ? n.textContent.trim() : '');
+
+  els.list.querySelectorAll('.stack-item').forEach((li, i) => {
+    if (!AGENTS[i]) return;
+    const nm = txt(li.querySelector('.stack-text strong'));
+    const mech = txt(li.querySelector('.stack-text > span'));
+    if (nm) AGENTS[i].name = nm;
+    if (mech) AGENTS[i].mech = mech;
+  });
+
+  els.rfGrid.querySelectorAll('.rf-btn').forEach(b => {
+    const f = RISK_FACTORS.filter(x => x.id === b.dataset.rf)[0];
+    if (!f) return;
+    const nm = txt(b.querySelector('.rf-name'));
+    if (nm) f.name = nm;
+  });
+};
+
+window.__simCopyData = function () {
+  return { AGENTS: AGENTS, RISK_FACTORS: RISK_FACTORS, TRIALS: TRIALS };
+};
+
+window.__simRebuild = function () {
+  els.rfGrid.innerHTML = '';
+  els.list.innerHTML = '';
+  buildRiskFactors();
+  buildStack();
+  /* restore which agents were switched on before the rebuild */
+  AGENTS.forEach((a, i) => {
+    const cb = document.getElementById('ag' + i);
+    if (cb) cb.checked = !!sim.on[i];
+  });
+  updateSim();
+};
 
 function compute(base, on) {
   const levels = [base];
@@ -2803,7 +2850,7 @@ document.querySelectorAll('.quiz-card[data-quiz="1"], .quiz-card[data-quiz="3"]'
     'h1', 'h2', 'h3', 'h4', 'h5', 'p', 'li', 'summary', 'caption',
     'th', 'td', 'label', 'button', 'figcaption', 'blockquote', 'dt', 'dd',
     '.btn-name', '.btn-sub', '.act-sub'
-  ].join(',');
+  ].concat(window.__simEditable || []).join(',');
 
   function skip(node) {
     if (toolbar.contains(node)) return true;

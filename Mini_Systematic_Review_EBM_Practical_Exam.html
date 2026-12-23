@@ -1152,6 +1152,52 @@ RECORDS.forEach(function (r) {
   extBox.appendChild(buildRecordCard(r, false));
 });
 
+/* =====================================================================
+   Authoring-mode hooks
+
+   Records are rendered twice (screening and extraction) from one array,
+   so harvesting reads the screening cards only and the rebuild redraws
+   both. The student's tagging and typed answers live in `saved`, which
+   is untouched here.
+   ===================================================================== */
+window.__simHarvest = function () {
+  function txt(n) { return n ? n.textContent.trim() : ''; }
+
+  RECORDS.forEach(function (r) {
+    const card = document.getElementById('rec-' + r.id);
+    if (!card) return;
+
+    const titleEl = card.querySelector('.rec-title');
+    if (titleEl) {
+      /* .rec-title also contains the citation block, so drop that first */
+      const clone = titleEl.cloneNode(true);
+      const cite = clone.querySelector('.rec-cite');
+      if (cite) cite.parentNode.removeChild(cite);
+      const tv = clone.textContent.trim();
+      if (tv) r.title = tv;
+    }
+
+    const body = card.querySelector('.excerpt-body');
+    if (body) {
+      const ps = body.querySelectorAll('p');
+      if (ps.length > 0 && txt(ps[0])) r.abstract = txt(ps[0]);
+      if (ps.length > 1 && txt(ps[1])) r.design = txt(ps[1]);
+    }
+  });
+};
+
+window.__simCopyData = function () {
+  return { RECORDS: RECORDS, EXCLUSION_REASONS: EXCLUSION_REASONS };
+};
+
+window.__simRebuild = function () {
+  recBox.innerHTML = '';
+  RECORDS.forEach(function (r) { recBox.appendChild(buildRecordCard(r, true)); });
+  extBox.innerHTML = '';
+  RECORDS.forEach(function (r) { extBox.appendChild(buildRecordCard(r, false)); });
+  updateTallies();
+};
+
 function pct(ev, n) {
   const e = parseFloat(ev), t = parseFloat(n);
   if (!isFinite(e) || !isFinite(t) || t <= 0) return '\u2013';
@@ -1461,7 +1507,7 @@ document.getElementById('reset-all').addEventListener('click', function () {
     'h1', 'h2', 'h3', 'h4', 'h5', 'p', 'li', 'summary', 'caption',
     'th', 'td', 'label', 'button', 'figcaption', 'blockquote', 'dt', 'dd',
     '.btn-name', '.btn-sub', '.act-sub'
-  ].join(',');
+  ].concat(window.__simEditable || []).join(',');
 
   function skip(node) {
     if (toolbar.contains(node)) return true;
