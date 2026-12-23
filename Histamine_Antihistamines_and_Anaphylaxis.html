@@ -31,7 +31,7 @@
     font-size: 16px;
   }
 
-  .top-nav { background: #0f172a; padding: 0.4rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .top-nav { background: #0f172a; padding: 0.4rem 16px; border-bottom: 1px solid rgba(255,255,255,0.1); }
   .return-btn {
     display: inline-flex; align-items: center; gap: 0.4rem;
     background: rgba(255, 255, 255, 0.12); color: #f8fafc;
@@ -44,17 +44,26 @@
   header.page-head {
     background: linear-gradient(135deg, #0f172a 0%, var(--accent-dark) 100%);
     color: #f8fafc; text-align: center;
-    padding: 0.33rem 1.5rem 0.3rem;
+    padding: 0.33rem 16px 0.3rem;
   }
   header.page-head h1 { margin: 0; font-size: 1.12rem; line-height: 1.25; }
   header.page-head p { margin: 0 auto; max-width: 110ch; color: #cbd5e1; font-size: 0.76rem; line-height: 1.35; }
 
-  main { max-width: 1240px; margin: 0 auto; padding: 0.24rem 1.1rem 0.9rem; }
+  /* ---- Lt (kuraCloud) iframe fit: nothing may clip left or right ---- */
+  html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+
+  main {
+    width: 100%; max-width: 1240px; margin: 0 auto;
+    padding: 12px 16px;
+    box-sizing: border-box; overflow-x: hidden;
+  }
 
   .card {
     background: var(--card-bg); border: 1px solid var(--border);
     border-radius: 10px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-    padding: 0.42rem 0.9rem; margin-bottom: 0.54rem;
+    padding: 0.42rem 14px; margin-bottom: 0.54rem;
+    width: 100%; max-width: 100%; box-sizing: border-box;
+    overflow-x: hidden; overflow-wrap: break-word;
   }
 
   /* ---- Static labels: plain text, never button-like ---- */
@@ -102,6 +111,7 @@
     border: 1.5px solid #94a3b8; border-radius: 7px;
     background: #ffffff; color: #1e293b;
     padding: 0.3rem 0.55rem; text-align: left;
+    max-width: 100%; white-space: normal; overflow-wrap: break-word;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
     transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease,
                 transform 0.08s ease, box-shadow 0.15s ease;
@@ -159,7 +169,6 @@
   .slider-val { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700; }
 
   /* ---- Layout grids ---- */
-  .split-55 { display: grid; grid-template-columns: 55fr 45fr; gap: 0.9rem; align-items: start; }
   .split-40 { display: grid; grid-template-columns: 40fr 60fr; gap: 0.9rem; align-items: start; }
   .ctrl-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; align-items: start; margin-bottom: 0.36rem; }
 
@@ -169,14 +178,21 @@
   }
 
   canvas { width: 100%; display: block; }
-  svg.fig { width: 100%; display: block; }
+  svg.fig { width: 100%; max-width: 100%; display: block; }
 
-  /* ---- Readouts: flat, square, never button-like ---- */
-  .outcomes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; margin-bottom: 0.27rem; }
-  .outcome { background: #f1f5f9; border: none; border-top: 3px solid #cbd5e1; border-radius: 0; padding: 0.18rem 0.45rem; }
-  .outcome-name { display: block; font-size: 0.63rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); line-height: 1.3; }
-  .outcome-val { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
-  .outcome-note { font-size: 0.66rem; color: var(--text-muted); line-height: 1.3; }
+  /* Section 01 figures are capped so controls, skin, curve and the summary
+     callout all fit inside a single ~750px Lt viewport without scrolling. */
+  #skin-svg { max-height: 210px; }
+  #tc-canvas { max-height: 210px; }
+
+  /* ---- Rescue simulator: interventions beside the live readouts ---- */
+  .rescue-grid {
+    display: grid; grid-template-columns: 40fr 60fr;
+    gap: 0.9rem; align-items: start; margin-bottom: 0.4rem;
+  }
+  .gauge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem 0.9rem; }
+  .body-wrap { width: 100%; max-width: 100%; }
+  #body-svg { max-height: 210px; }
 
   /* ---- Vital gauges: zero-baseline horizontal bars ---- */
   .gauge { margin-bottom: 0.3rem; }
@@ -218,8 +234,13 @@
 
   /* ---- Tier ladder ---- */
   .tier-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; align-items: start; }
-  .tier-list { margin: 0.1rem 0 0; padding-left: 1.05rem; font-size: 0.76rem; line-height: 1.45; }
-  .tier-list li { margin-bottom: 0.1rem; }
+  /* Regimens read as a spaced bullet list, never a dense inline paragraph */
+  .tier-list {
+    margin: 0.2rem 0 0.3rem; padding-left: 1.1rem;
+    font-size: 0.78rem; line-height: 1.5; list-style: disc;
+  }
+  .tier-list li { margin-bottom: 0.34rem; overflow-wrap: break-word; }
+  .tier-list li:last-child { margin-bottom: 0; }
   .med-bar { display: grid; grid-template-columns: 7.2rem 1fr 2.6rem; align-items: center; gap: 0.4rem; font-size: 0.7rem; margin-bottom: 0.2rem; }
   .med-track { height: 13px; background: #e2e8f0; }
   .med-fill { height: 100%; width: 0; transition: width 0.35s ease, background 0.35s ease; }
@@ -289,9 +310,9 @@
   }
 
   @media (max-width: 900px) {
-    .split-55, .split-40, .ctrl-3, .guide, .tier-body { grid-template-columns: 1fr; }
+    .split-40, .ctrl-3, .guide, .tier-body, .rescue-grid { grid-template-columns: 1fr; }
     .guide { gap: 0.4rem; }
-    .outcomes { grid-template-columns: repeat(2, 1fr); }
+    .gauge-grid { grid-template-columns: repeat(2, 1fr); }
     header.page-head h1 { font-size: 1.05rem; }
   }
 </style>
@@ -316,7 +337,7 @@
 
   <div class="guide">
     <div class="guide-row"><span class="guide-tag">1. Do this</span>
-      <p>Pick <strong>Cromoglicate</strong>, set timing to <strong>After</strong>, then switch to <strong>Before</strong>.</p></div>
+      <p><strong>Cromoglicate</strong> + <strong>After</strong> is already selected. Now switch the timing to <strong>Before</strong>.</p></div>
     <div class="guide-row"><span class="guide-tag">2. Watch this</span>
       <p>Given after degranulation it changes nothing; given before, the granules never release.</p></div>
     <div class="guide-row"><span class="guide-tag">3. Takeaway</span>
@@ -331,6 +352,11 @@
     <div>
       <span class="field-label">Timing relative to allergen</span>
       <div class="btn-col" id="timing-col"></div>
+      <span class="field-label">Skin animation</span>
+      <div class="btn-row">
+        <button class="ghost-btn" type="button" id="trigger-btn">Trigger allergen &#9656;</button>
+        <button class="ghost-btn" type="button" id="reset-skin">Reset skin</button>
+      </div>
       <div class="note-box" id="timing-note">Choose when the drug is given.</div>
     </div>
     <div>
@@ -409,17 +435,12 @@
 
         <text x="180" y="243" font-size="8.5" fill="#475569" text-anchor="middle" id="skin-caption">Resting skin &mdash; trigger the allergen to begin</text>
       </svg>
-
-      <div class="btn-row" style="margin-top:0.3rem">
-        <button class="ghost-btn" type="button" id="trigger-btn">Trigger allergen &#9656;</button>
-        <button class="ghost-btn" type="button" id="reset-skin">Reset skin</button>
-      </div>
     </div>
 
     <div>
-      <div class="panel-title">Time course &mdash; skin response and H1 occupancy</div>
-      <canvas id="tc-canvas" height="236"
-              aria-label="Time course of skin response and H1 receptor occupancy over two hours, both on a zero to one hundred percent scale"></canvas>
+      <div class="panel-title">Time course &mdash; wheal response and H1 occupancy</div>
+      <canvas id="tc-canvas" height="210"
+              aria-label="Time course of wheal response and H1 receptor occupancy over two hours, both on a zero to one hundred percent scale"></canvas>
       <div class="status-line status-info" id="tc-status" role="status">
         <strong>No drug selected</strong>
         Pick a drug class to overlay its effect on the histamine response.
@@ -465,38 +486,85 @@
 
   <div class="guide">
     <div class="guide-row"><span class="guide-tag">1. Do this</span>
-      <p>Start anaphylaxis, then try the antihistamine and the corticosteroid before adrenaline.</p></div>
+      <p>Start anaphylaxis, then try the antihistamine, the corticosteroid and fluids before adrenaline.</p></div>
     <div class="guide-row"><span class="guide-tag">2. Watch this</span>
       <p>Only adrenaline moves blood pressure, airway calibre and cardiac output at once.</p></div>
     <div class="guide-row"><span class="guide-tag">3. Takeaway</span>
       <p>Adrenaline is the first-line rescue. The others are adjuncts, never substitutes.</p></div>
   </div>
 
-  <div class="outcomes">
-    <div class="outcome">
-      <span class="outcome-name">Systolic BP</span>
-      <div class="outcome-val" id="v-bp">120</div>
-      <div class="outcome-note" id="v-bp-note">mmHg &mdash; normal</div>
+  <!-- Interventions and the four readouts sit side by side, so the vitals
+       visibly move as each drug is given, with no scrolling. -->
+  <div class="rescue-grid">
+    <div>
+      <span class="field-label">Rescue interventions</span>
+      <div class="btn-col">
+        <button class="act-btn rescue" type="button" id="rx-adren" disabled>
+          Give IM adrenaline (auto-injector)
+          <span class="act-sub">&#945;&#8321; + &#946;&#8321; + &#946;&#8322; &mdash; first-line rescue</span>
+        </button>
+        <button class="act-btn" type="button" id="rx-anti" disabled>
+          Give antihistamine (IV / oral)
+          <span class="act-sub">H1 inverse agonist &mdash; urticaria and itch only</span>
+        </button>
+        <button class="act-btn" type="button" id="rx-steroid" disabled>
+          Give corticosteroid (IV hydrocortisone)
+          <span class="act-sub">Genomic transcription &mdash; onset in hours</span>
+        </button>
+        <button class="act-btn" type="button" id="rx-fluid" disabled>
+          Give IV fluid bolus (crystalloid)
+          <span class="act-sub">Refills the leaking circulation &mdash; adjunct</span>
+        </button>
+      </div>
+      <div class="btn-row" style="margin-top:0.3rem">
+        <button class="ghost-btn" type="button" id="start-ana">Start anaphylaxis &#9656;</button>
+        <button class="ghost-btn" type="button" id="reset-ana">Reset patient</button>
+      </div>
     </div>
-    <div class="outcome">
-      <span class="outcome-name">Heart rate</span>
-      <div class="outcome-val" id="v-hr">75</div>
-      <div class="outcome-note" id="v-hr-note">bpm &mdash; sinus</div>
-    </div>
-    <div class="outcome">
-      <span class="outcome-name">Airway calibre</span>
-      <div class="outcome-val" id="v-aw">100%</div>
-      <div class="outcome-note" id="v-aw-note">patent</div>
-    </div>
-    <div class="outcome">
-      <span class="outcome-name">Mediator storm</span>
-      <div class="outcome-val" id="v-md">0%</div>
-      <div class="outcome-note" id="v-md-note">no degranulation</div>
+
+    <div>
+      <span class="field-label">Physiological readouts &mdash; all scales start at zero</span>
+      <div class="gauge-grid">
+        <div class="gauge">
+          <div class="gauge-head"><span>Systolic BP</span><span class="gauge-val" id="g-bp-val">120 mmHg</span></div>
+          <div class="gauge-track">
+            <div class="gauge-fill" id="g-bp"></div>
+            <div class="gauge-mark" id="g-bp-mark" data-label="90 shock"></div>
+          </div>
+          <div class="gauge-scale"><span id="v-bp-note">mmHg &mdash; adequate</span><span>180</span></div>
+        </div>
+
+        <div class="gauge">
+          <div class="gauge-head"><span>Heart rate</span><span class="gauge-val" id="g-hr-val">75 bpm</span></div>
+          <div class="gauge-track">
+            <div class="gauge-fill" id="g-hr"></div>
+            <div class="gauge-mark" id="g-hr-mark" data-label="120 tachy"></div>
+          </div>
+          <div class="gauge-scale"><span id="v-hr-note">bpm &mdash; sinus</span><span>200</span></div>
+        </div>
+
+        <div class="gauge">
+          <div class="gauge-head"><span>Airway calibre</span><span class="gauge-val" id="g-aw-val">100%</span></div>
+          <div class="gauge-track">
+            <div class="gauge-fill" id="g-aw"></div>
+            <div class="gauge-mark" id="g-aw-mark" data-label="50 critical"></div>
+          </div>
+          <div class="gauge-scale"><span id="v-aw-note">patent</span><span>100%</span></div>
+        </div>
+
+        <div class="gauge">
+          <div class="gauge-head"><span>Mediator storm</span><span class="gauge-val" id="g-md-val">0%</span></div>
+          <div class="gauge-track">
+            <div class="gauge-fill" id="g-md"></div>
+            <div class="gauge-mark" id="g-md-mark" data-label="60 severe"></div>
+          </div>
+          <div class="gauge-scale"><span id="v-md-note">quiet</span><span>100%</span></div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="split-55">
-    <div>
+  <div class="body-wrap">
       <svg class="fig" id="body-svg" viewBox="0 0 640 250" role="img"
            aria-label="Translucent horizontal body showing heart, systemic blood vessels and lungs with live blood flow">
         <defs>
@@ -570,75 +638,13 @@
         <!-- blood flow dots are injected here -->
         <g id="flow-grp"></g>
       </svg>
-    </div>
-
-    <div>
-      <div class="panel-title">Vital gauges (all scales start at zero)</div>
-
-      <div class="gauge">
-        <div class="gauge-head"><span>Systolic BP</span><span class="gauge-val" id="g-bp-val">120 mmHg</span></div>
-        <div class="gauge-track">
-          <div class="gauge-fill" id="g-bp"></div>
-          <div class="gauge-mark" id="g-bp-mark" data-label="90 shock"></div>
-        </div>
-        <div class="gauge-scale"><span>0</span><span>180 mmHg</span></div>
-      </div>
-
-      <div class="gauge">
-        <div class="gauge-head"><span>Heart rate</span><span class="gauge-val" id="g-hr-val">75 bpm</span></div>
-        <div class="gauge-track">
-          <div class="gauge-fill" id="g-hr"></div>
-          <div class="gauge-mark" id="g-hr-mark" data-label="120 tachy"></div>
-        </div>
-        <div class="gauge-scale"><span>0</span><span>200 bpm</span></div>
-      </div>
-
-      <div class="gauge">
-        <div class="gauge-head"><span>Airway calibre</span><span class="gauge-val" id="g-aw-val">100%</span></div>
-        <div class="gauge-track">
-          <div class="gauge-fill" id="g-aw"></div>
-          <div class="gauge-mark" id="g-aw-mark" data-label="50 critical"></div>
-        </div>
-        <div class="gauge-scale"><span>0</span><span>100%</span></div>
-      </div>
-
-      <div class="gauge">
-        <div class="gauge-head"><span>Mediator storm</span><span class="gauge-val" id="g-md-val">0%</span></div>
-        <div class="gauge-track">
-          <div class="gauge-fill" id="g-md"></div>
-          <div class="gauge-mark" id="g-md-mark" data-label="60 severe"></div>
-        </div>
-        <div class="gauge-scale"><span>0</span><span>100%</span></div>
-      </div>
-
-      <span class="field-label">Rescue interventions</span>
-      <div class="btn-col">
-        <button class="act-btn" type="button" id="rx-anti" disabled>
-          Give antihistamine (IV / oral)
-          <span class="act-sub">Cetirizine or promethazine &mdash; H1 blockade only</span>
-        </button>
-        <button class="act-btn" type="button" id="rx-steroid" disabled>
-          Give corticosteroid (IV hydrocortisone)
-          <span class="act-sub">Genomic transcription &mdash; onset in hours</span>
-        </button>
-        <button class="act-btn rescue" type="button" id="rx-adren" disabled>
-          Give IM adrenaline (auto-injector)
-          <span class="act-sub">&#945;&#8321; + &#946;&#8321; + &#946;&#8322; &mdash; first-line rescue</span>
-        </button>
-      </div>
-
-      <div class="btn-row" style="margin-top:0.3rem">
-        <button class="ghost-btn" type="button" id="start-ana">Start anaphylaxis &#9656;</button>
-        <button class="ghost-btn" type="button" id="reset-ana">Reset patient</button>
-      </div>
-
-      <div class="status-line status-safe" id="ana-status" role="status" style="margin-top:0.3rem">
-        <strong>Patient stable</strong>
-        Start the anaphylaxis scenario to begin.
-      </div>
-      <div class="note-box" id="clock-note" hidden></div>
-    </div>
   </div>
+
+  <div class="status-line status-safe" id="ana-status" role="status" style="margin-top:0.3rem">
+    <strong>Patient stable</strong>
+    Start the anaphylaxis scenario to begin.
+  </div>
+  <div class="note-box" id="clock-note" hidden></div>
 </section>
 
 <!-- ======================= CONCEPT CHECK ======================= -->
@@ -679,31 +685,34 @@ function el(id) { return document.getElementById(id); }
 var DRUGS = [
   {
     id: 'none', name: 'No drug', sub: 'histamine unopposed',
-    block: 0, stabilise: 0, onset: 0,
+    block: 0, stabilise: 0, lag: 0, t50: 0,
     chips: [],
     note: 'The full triple response: flush, flare and wheal.'
   },
   {
-    id: 'gen2', name: '2nd-gen H1 inverse agonist', sub: 'cetirizine, loratadine',
-    block: 0.85, stabilise: 0, onset: 25,
-    chips: [['No sedation', 'on-good'], ['P-gp excluded from CNS', 'on-good']],
-    note: 'Competitive <b>H1 inverse agonist</b>. Peripheral only: P-glycoprotein pumps it back out of the CNS, so no sedation.'
+    id: 'gen2', name: '2nd-gen selective H1 inverse agonist', sub: 'cetirizine, loratadine',
+    /* oral: absorption lag then Tmax about 60-120 min */
+    block: 0.85, stabilise: 0, lag: 20, t50: 75,
+    chips: [['No sedation', 'on-good'], ['P-gp excluded from CNS', 'on-good'], ['Oral Tmax 60\u2013120 min', 'on-warn']],
+    note: 'Selective <b>H1 inverse agonist</b>: it stabilises the inactive receptor conformation rather than merely displacing histamine. Peripheral only, because P-glycoprotein pumps it back out of the CNS, so no sedation.'
   },
   {
-    id: 'gen1', name: '1st-gen sedating H1 / M1 antagonist', sub: 'promethazine, cyclizine',
-    block: 0.85, stabilise: 0, onset: 20,
-    chips: [['Sedation', 'on-bad'], ['Antimuscarinic dry mouth', 'on-warn'], ['Vestibular: anti-motion-sickness', 'on-good']],
-    note: 'Equivalent H1 block peripherally, but it <b>crosses the blood-brain barrier</b>: central H1 block sedates, vestibular H1/M1 block treats motion sickness, and peripheral M1 block dries secretions.'
+    id: 'gen1', name: '1st-gen non-selective H1 inverse agonist / M1 blocker', sub: 'promethazine, cyclizine',
+    /* oral: faster than 2nd-gen, Tmax about 30-60 min */
+    block: 0.85, stabilise: 0, lag: 12, t50: 42,
+    chips: [['Sedation', 'on-bad'], ['Antimuscarinic dry mouth', 'on-warn'], ['Vestibular: anti-motion-sickness', 'on-good'], ['Oral Tmax 30\u201360 min', 'on-warn']],
+    note: 'Also an <b>H1 inverse agonist</b>, but non-selective: it <b>crosses the blood-brain barrier</b>, so central H1 block sedates, vestibular H1/M1 block treats motion sickness, and peripheral M1 block dries secretions.'
   },
   {
     id: 'cromo', name: 'Sodium cromoglicate', sub: 'mast cell stabiliser',
-    block: 0, stabilise: 0.9, onset: 0,
+    block: 0, stabilise: 0.9, lag: 0, t50: 0,
     chips: [['Prophylaxis only', 'on-warn'], ['No receptor block', 'on-warn']],
     note: 'Stabilises the mast cell membrane so granules are never released. It does <b>nothing</b> to histamine that has already been liberated.'
   }
 ];
 
-var p1 = { drug: 'none', timing: 'before', fired: false };
+/* Default on load matches Step 1 of the guide: cromoglicate, given after. */
+var p1 = { drug: 'cromo', timing: 'after', fired: false };
 
 function drugById(id) {
   for (var i = 0; i < DRUGS.length; i++) if (DRUGS[i].id === id) return DRUGS[i];
@@ -712,16 +721,18 @@ function drugById(id) {
 
 /* Effective parameters, given the timing choice.
    A stabiliser only works if it is on board BEFORE degranulation.
-   A receptor blocker still works afterwards, but it arrives late and
-   histamine already occupies some receptors, so the benefit is partial. */
+   A receptor blocker still works afterwards, but given orally after the
+   allergen it must first be absorbed: the lateness of the benefit is carried
+   by the occupancy kinetics below, not by an arbitrary efficacy penalty. */
 function effective() {
   var d = drugById(p1.drug);
   var before = p1.timing === 'before';
   return {
     drug: d,
-    block: d.block * (before ? 1 : 0.55),
+    block: d.block,
     stabilise: before ? d.stabilise : 0,
-    onset: before ? 0 : d.onset,
+    lag: before ? 0 : d.lag,
+    t50: before ? 0 : d.t50,
     before: before
   };
 }
@@ -741,12 +752,24 @@ function responseAt(t, e) {
   return rawResponse(t) * released * (1 - e.block * occ);
 }
 
-/* Fractional H1 occupancy by the blocking drug at time t */
+/* Fractional H1 occupancy by the blocking drug at time t.
+
+   Given BEFORE: the drug is already absorbed and at steady state, so
+   receptors are occupied when histamine arrives.
+
+   Given AFTER (oral): nothing is absorbed at t = 0. An absorption lag is
+   followed by a sigmoid rise, so occupancy is half-maximal at roughly the
+   drug's Tmax (about 60-120 min for cetirizine or loratadine, 30-60 min for
+   promethazine). The occupancy curve therefore rises only AFTER the 5-minute
+   histamine wheal peak has already passed, which is exactly why the peak is
+   untouched and only the tail of the wheal curve benefits. */
 function occupancyAt(t, e) {
   if (!e.drug.block) return 0;
   if (e.before) return 1;
-  if (t < e.onset) return 0;
-  return 1 - Math.exp(-(t - e.onset) / 12);
+  var u = t - e.lag;
+  if (u <= 0) return 0;
+  var n = 2.5;
+  return Math.pow(u, n) / (Math.pow(e.t50, n) + Math.pow(u, n));
 }
 
 function buildP1Controls() {
@@ -789,7 +812,7 @@ function drawTimeCourse(e) {
 
   /* gy leaves a clear band above the plot for the legend, so the peak
      annotation and the legend can never collide. */
-  var gx = 34, gy = 26, gw = w - gx - 12, gh = h - gy - 30;
+  var gx = 34, gy = 24, gw = w - gx - 12, gh = h - gy - 28;
   var tMax = 120;
   /* y axis locked to 0-100%: never truncated */
   function X(t) { return gx + (t / tMax) * gw; }
@@ -808,7 +831,7 @@ function drawTimeCourse(e) {
   ctx.fillText('time after allergen (min)', gx + gw / 2, gy + gh + 25);
   ctx.save();
   ctx.translate(10, gy + gh / 2); ctx.rotate(-Math.PI / 2);
-  ctx.textAlign = 'center'; ctx.fillText('% of maximum', 0, 0);
+  ctx.textAlign = 'center'; ctx.fillText('Wheal response (% max)', 0, 0);
   ctx.restore();
 
   /* reference: the unopposed response */
@@ -858,7 +881,7 @@ function drawTimeCourse(e) {
 
   /* legend */
   ctx.font = '9px sans-serif'; ctx.textAlign = 'left';
-  var items = [['#cbd5e1', 'no drug'], ['#b91c1c', 'skin response']];
+  var items = [['#cbd5e1', 'no drug'], ['#b91c1c', 'wheal response (% max)']];
   if (e.drug.block) items.push(['#0369a1', 'H1 occupancy']);
   var lxx = gx + 2;
   items.forEach(function (it) {
@@ -947,9 +970,10 @@ function renderP1() {
     body = 'Granule release is prevented, so no mediator reaches the receptor.';
   } else if (!e.before) {
     cls = 'status-warn';
-    title = 'H1 blocker given late \u2014 ' + pk;
-    body = 'The wheal peaks at about 5 min, before an oral drug has absorbed, so the peak is untouched. ' +
-           'The benefit is real but partial, and it only appears in the tail of the curve.';
+    title = 'Oral H1 inverse agonist given late \u2014 ' + pk;
+    body = 'The wheal peaks at about 5 min, while the green occupancy curve is still flat: an oral dose has ' +
+           'not absorbed yet, and it is only half-maximal at its Tmax of ' + e.t50 + ' min. The peak is therefore ' +
+           'untouched, and the real but partial benefit appears only in the tail of the wheal curve.';
   } else {
     cls = 'status-safe';
     title = 'H1 blocker as prophylaxis \u2014 ' + pk;
@@ -1074,7 +1098,7 @@ var ANA = { bp: 56, hr: 142, aw: 32, md: 95 };
 
 var p3 = {
   active: false,
-  given: { anti: false, steroid: false, adren: false },
+  given: { anti: false, steroid: false, adren: false, fluid: false },
   cur: { bp: 120, hr: 75, aw: 100, md: 0 },
   target: { bp: 120, hr: 75, aw: 100, md: 0 },
   steroidClock: 0
@@ -1091,8 +1115,16 @@ function p3Targets() {
 
   /* Corticosteroid: genomic. Deliberately changes nothing acutely. */
 
+  /* IV fluid: refills a circulation emptied by capillary leak. It lifts
+     filling pressure and eases the reflex tachycardia, but it does nothing
+     to vascular tone, the airway or the mediators themselves. */
+  if (p3.given.fluid) { t.bp += 14; t.hr -= 8; }
+
   /* Adrenaline: alpha1 + beta1 + beta2 together. */
-  if (p3.given.adren) { t.bp = 112; t.hr = 98; t.aw = 92; t.md = 24; }
+  if (p3.given.adren) {
+    t.bp = 112; t.hr = 98; t.aw = 92; t.md = 24;
+    if (p3.given.fluid) t.bp += 6;   /* volume plus tone: filling restored */
+  }
 
   return t;
 }
@@ -1109,10 +1141,6 @@ function renderP3() {
   var c = p3.cur;
   var bp = Math.round(c.bp), hr = Math.round(c.hr), aw = Math.round(c.aw), md = Math.round(c.md);
 
-  el('v-bp').textContent = bp;
-  el('v-hr').textContent = hr;
-  el('v-aw').textContent = aw + '%';
-  el('v-md').textContent = md + '%';
   el('g-bp-val').textContent = bp + ' mmHg';
   el('g-hr-val').textContent = hr + ' bpm';
   el('g-aw-val').textContent = aw + '%';
@@ -1148,12 +1176,13 @@ function renderP3() {
   el('rx-beta2').setAttribute('opacity', showRx);
 
   /* buttons */
-  ['anti', 'steroid', 'adren'].forEach(function (k) {
+  ['anti', 'steroid', 'adren', 'fluid'].forEach(function (k) {
     var b = el('rx-' + k);
     b.disabled = !p3.active || p3.given[k];
   });
   el('rx-anti').classList.toggle('fired-bad', p3.given.anti);
   el('rx-steroid').classList.toggle('fired-bad', p3.given.steroid);
+  el('rx-fluid').classList.toggle('fired', p3.given.fluid);
   el('rx-adren').classList.toggle('fired', p3.given.adren);
 
   /* status */
@@ -1174,6 +1203,10 @@ function renderP3() {
   } else if (p3.given.steroid) {
     cls = 'status-bad'; title = 'Too slow for acute rescue: genomic mechanism takes hours';
     body = 'The corticosteroid must enter the nucleus and alter transcription. Nothing changes in the next few minutes.';
+  } else if (p3.given.fluid) {
+    cls = 'status-bad'; title = 'Fluid alone cannot reverse distributive shock';
+    body = 'The bolus refills a circulation emptied by capillary leak and lifts BP a little, but the vessels stay ' +
+           'dilated and leaking and the airway stays narrowed. Fluid is an adjunct to adrenaline, not an alternative.';
   } else {
     cls = 'status-bad'; title = 'Systemic anaphylaxis in progress';
     body = 'Vasodilation, capillary leak and bronchospasm together. Choose an intervention.';
@@ -1243,18 +1276,19 @@ function tick(ts) {
 function wireP3() {
   el('start-ana').onclick = function () {
     p3.active = true;
-    p3.given = { anti: false, steroid: false, adren: false };
+    p3.given = { anti: false, steroid: false, adren: false, fluid: false };
     p3.steroidClock = 0;
     renderP3();
   };
   el('reset-ana').onclick = function () {
     p3.active = false;
-    p3.given = { anti: false, steroid: false, adren: false };
+    p3.given = { anti: false, steroid: false, adren: false, fluid: false };
     p3.steroidClock = 0;
     renderP3();
   };
   el('rx-anti').onclick = function () { p3.given.anti = true; renderP3(); };
   el('rx-steroid').onclick = function () { p3.given.steroid = true; renderP3(); };
+  el('rx-fluid').onclick = function () { p3.given.fluid = true; renderP3(); };
   el('rx-adren').onclick = function () { p3.given.adren = true; renderP3(); };
 }
 
@@ -1345,7 +1379,13 @@ buildQuiz();
 buildFlow();
 wireP3();
 
-el('trigger-btn').onclick = function () { p1.fired = true; renderP1(); };
+/* The trigger button replays the skin cross-section animation only. Every
+   curve and callout is already recalculated the moment a radio is picked. */
+el('trigger-btn').onclick = function () {
+  p1.fired = false;
+  renderP1();
+  window.setTimeout(function () { p1.fired = true; renderP1(); }, 60);
+};
 el('reset-skin').onclick = function () { p1.fired = false; renderP1(); };
 
 var rt = null;
