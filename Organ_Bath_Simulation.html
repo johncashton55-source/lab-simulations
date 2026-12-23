@@ -460,12 +460,16 @@ initSimulation();
     for (var i = 0; i < scripts.length; i++) {
       if (!scripts[i].src) txt += scripts[i].textContent;
     }
-    var all = document.querySelectorAll('[id]');
-    for (var j = 0; j < all.length; j++) {
-      var id = all[j].id;
-      if (id && id.indexOf('edit-') !== 0 && txt.indexOf("'" + id + "'") >= 0) {
-        jsDriven[id] = true;
-      }
+    /* Only ids whose CONTENT the script actually assigns. Merely mentioning
+       an id - to observe it, focus it, show or hide it, read its value -
+       does not mean the script rewrites its text. Treating a mention as
+       "script-written" marked almost every container, and because skip()
+       walks up the ancestor chain that made the headings and paragraphs
+       inside them uneditable too. */
+    var wre = /(?:getElementById|el|\$|qs)\s*\(\s*['"]([^'"]+)['"]\s*\)\s*(?:\.[\w$]+\s*)*\.\s*(?:innerHTML|textContent|innerText)\s*=[^=]/g;
+    var wm;
+    while ((wm = wre.exec(txt))) {
+      if (wm[1].indexOf('edit-') !== 0) jsDriven[wm[1]] = true;
     }
   }());
 
